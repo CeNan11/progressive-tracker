@@ -21,9 +21,9 @@ export default {
           textMuted: 'var(--tracker-text-muted)',
           textDim: 'var(--tracker-text-dim)',
           accentText: 'var(--tracker-accent-text)',
-          success: '#688B46',
-          danger: '#A64B4B',
-          warning: '#C4973B',
+          success: '#10B981',
+          danger: '#EF4444',
+          warning: '#F59E0B',
         }
       }
     },

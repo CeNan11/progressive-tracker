@@ -1,6 +1,10 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export type AppTheme = 'olive' | 'red-black';
+export type AppTheme =
+  | 'midnight-cyan'
+  | 'obsidian-volt'
+  | 'titanium-amber'
+  | 'crimson-noir';
 
 export interface ThemeColors {
   bg: string;
@@ -12,44 +16,131 @@ export interface ThemeColors {
   accentHover: string;
   accentDim: string;
   accentLight: string;
+  accentText: string;
   text: string;
   textMuted: string;
   textDim: string;
   chartGrid: string;
 }
 
-const themeColorMap: Record<AppTheme, ThemeColors> = {
-  olive: {
-    bg: '#28301C',
-    surface: '#323D25',
-    surfaceLight: '#3D4A2E',
-    surfaceHover: '#445334',
-    border: '#485736',
-    accent: '#9A7E3B',
-    accentHover: '#B29246',
-    accentDim: '#7A642E',
-    accentLight: '#D2CF9A',
-    text: '#D2CF9A',
-    textMuted: '#AAA87D',
-    textDim: '#7E7C58',
-    chartGrid: '#3D4A2E',
+export interface ThemeDefinition {
+  id: AppTheme;
+  name: string;
+  shortName: string;
+  description: string;
+  colors: ThemeColors;
+}
+
+export const THEME_ORDER: AppTheme[] = [
+  'midnight-cyan',
+  'obsidian-volt',
+  'titanium-amber',
+  'crimson-noir',
+];
+
+export const DEFAULT_THEME: AppTheme = 'midnight-cyan';
+
+export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
+  'midnight-cyan': {
+    id: 'midnight-cyan',
+    name: 'Midnight Cyan',
+    shortName: 'Midnight',
+    description:
+      'Inspired by Hevy & Whoop: deep obsidian-navy surfaces with crisp electric cyan accents for high gym legibility.',
+    colors: {
+      bg: '#090B10',
+      surface: '#111622',
+      surfaceLight: '#182032',
+      surfaceHover: '#1F2A40',
+      border: '#232D42',
+      accent: '#22D3EE',
+      accentHover: '#67E8F9',
+      accentDim: '#0891B2',
+      accentLight: '#A5F3FC',
+      accentText: '#04141D',
+      text: '#F8FAFC',
+      textMuted: '#94A3B8',
+      textDim: '#64748B',
+      chartGrid: '#1E293B',
+    },
   },
-  'red-black': {
-    bg: '#0C0C0E',
-    surface: '#151518',
-    surfaceLight: '#1E1E23',
-    surfaceHover: '#26262D',
-    border: '#282830',
-    accent: '#E11D48',
-    accentHover: '#F43F5E',
-    accentDim: '#9F1239',
-    accentLight: '#FECDD3',
-    text: '#F4F4F6',
-    textMuted: '#A1A1AA',
-    textDim: '#71717A',
-    chartGrid: '#282830',
+  'obsidian-volt': {
+    id: 'obsidian-volt',
+    name: 'Obsidian Volt',
+    shortName: 'Volt',
+    description:
+      'Athletic performance charcoal paired with high-energy electric volt-lime highlights.',
+    colors: {
+      bg: '#0B0D10',
+      surface: '#14171C',
+      surfaceLight: '#1C2128',
+      surfaceHover: '#242B35',
+      border: '#272E3A',
+      accent: '#C8F902',
+      accentHover: '#D8FF3D',
+      accentDim: '#9BC200',
+      accentLight: '#E8FF99',
+      accentText: '#0B0D10',
+      text: '#F3F4F6',
+      textMuted: '#9CA3AF',
+      textDim: '#6B7280',
+      chartGrid: '#272E3A',
+    },
+  },
+  'titanium-amber': {
+    id: 'titanium-amber',
+    name: 'Titanium Amber',
+    shortName: 'Titanium',
+    description:
+      'Garmin & Raycast inspired brushed dark steel with warm biometric amber-gold indicators.',
+    colors: {
+      bg: '#0E1014',
+      surface: '#171A21',
+      surfaceLight: '#20252F',
+      surfaceHover: '#282F3C',
+      border: '#2C3340',
+      accent: '#F59E0B',
+      accentHover: '#FBBF24',
+      accentDim: '#D97706',
+      accentLight: '#FDE68A',
+      accentText: '#111315',
+      text: '#F3F4F6',
+      textMuted: '#9CA3AF',
+      textDim: '#6B7280',
+      chartGrid: '#2C3340',
+    },
+  },
+  'crimson-noir': {
+    id: 'crimson-noir',
+    name: 'Crimson Noir',
+    shortName: 'Crimson',
+    description:
+      'Stealth pitch-black obsidian with vibrant rose-crimson performance highlights.',
+    colors: {
+      bg: '#0A0A0D',
+      surface: '#131318',
+      surfaceLight: '#1C1C24',
+      surfaceHover: '#24242F',
+      border: '#272732',
+      accent: '#F43F5E',
+      accentHover: '#FB7185',
+      accentDim: '#E11D48',
+      accentLight: '#FECDD3',
+      accentText: '#FFFFFF',
+      text: '#F4F4F6',
+      textMuted: '#A1A1AA',
+      textDim: '#71717A',
+      chartGrid: '#272732',
+    },
   },
 };
+
+function resolveSavedTheme(saved: string | null): AppTheme {
+  if (!saved || saved === 'olive') return DEFAULT_THEME;
+  if (saved === 'red-black') return 'crimson-noir';
+  if (saved in THEME_DEFINITIONS) return saved as AppTheme;
+  return DEFAULT_THEME;
+}
 
 interface ThemeContextType {
   theme: AppTheme;
@@ -58,23 +149,20 @@ interface ThemeContextType {
 }
 
 const ThemeContext = createContext<ThemeContextType>({
-  theme: 'olive',
+  theme: DEFAULT_THEME,
   setTheme: () => {},
-  colors: themeColorMap.olive,
+  colors: THEME_DEFINITIONS[DEFAULT_THEME].colors,
 });
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<AppTheme>('olive');
+  const [theme, setThemeState] = useState<AppTheme>(() =>
+    resolveSavedTheme(typeof window !== 'undefined' ? localStorage.getItem('tracker_theme') : null)
+  );
 
   useEffect(() => {
-    const saved = localStorage.getItem('tracker_theme') as AppTheme;
-    if (saved === 'olive' || saved === 'red-black') {
-      setThemeState(saved);
-      document.documentElement.setAttribute('data-theme', saved);
-    } else {
-      document.documentElement.setAttribute('data-theme', 'olive');
-    }
-  }, []);
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('tracker_theme', theme);
+  }, [theme]);
 
   const setTheme = (newTheme: AppTheme) => {
     setThemeState(newTheme);
@@ -83,7 +171,13 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme, colors: themeColorMap[theme] }}>
+    <ThemeContext.Provider
+      value={{
+        theme,
+        setTheme,
+        colors: THEME_DEFINITIONS[theme].colors,
+      }}
+    >
       {children}
     </ThemeContext.Provider>
   );

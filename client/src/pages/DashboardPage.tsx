@@ -110,10 +110,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   const getWorkoutTypeColor = (type: string) => {
     switch (type.toLowerCase()) {
-      case 'arms': return 'text-rose-300 bg-rose-950/40 border-rose-800/40';
-      case 'back': return 'text-red-300 bg-red-950/40 border-red-800/40';
-      case 'legs': return 'text-emerald-300 bg-emerald-950/40 border-emerald-800/40';
-      case 'rest': return 'text-zinc-300 bg-zinc-800/40 border-zinc-700/40';
+      case 'arms': return 'text-cyan-300 bg-cyan-950/50 border-cyan-700/40';
+      case 'back': return 'text-violet-300 bg-violet-950/50 border-violet-700/40';
+      case 'legs': return 'text-emerald-300 bg-emerald-950/50 border-emerald-700/40';
+      case 'rest': return 'text-slate-300 bg-slate-800/50 border-slate-700/40';
       default: return 'text-tracker-textMuted bg-tracker-surfaceLight border-tracker-border';
     }
   };
@@ -149,7 +149,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   return (
     <div className="space-y-6 pb-12">
       {/* A. Flexible Welcome & Quick-Launch Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-tracker-surface via-tracker-surface to-tracker-accent/15 border border-tracker-border p-6 sm:p-8 shadow-md">
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-tracker-surface via-tracker-surfaceLight/60 to-tracker-accent/10 border border-tracker-border p-6 sm:p-8 shadow-lg">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">

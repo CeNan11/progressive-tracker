@@ -1,8 +1,8 @@
 import React from 'react';
-import { Dumbbell, PlayCircle, Palette } from 'lucide-react';
+import { Dumbbell, PlayCircle } from 'lucide-react';
 import { NavItemKey } from './Sidebar';
 import { Button } from '../common/Button';
-import { useTheme } from '../../context/ThemeContext';
+import { useTheme, THEME_DEFINITIONS, THEME_ORDER } from '../../context/ThemeContext';
 
 interface HeaderProps {
   currentTab: NavItemKey;
@@ -36,8 +36,12 @@ export const Header: React.FC<HeaderProps> = ({
     day: 'numeric'
   }).format(new Date());
 
-  const toggleTheme = () => {
-    setTheme(theme === 'olive' ? 'red-black' : 'olive');
+  const currentThemeDef = THEME_DEFINITIONS[theme];
+  const nextThemeKey = THEME_ORDER[(THEME_ORDER.indexOf(theme) + 1) % THEME_ORDER.length];
+  const nextThemeDef = THEME_DEFINITIONS[nextThemeKey];
+
+  const cycleTheme = () => {
+    setTheme(nextThemeKey);
   };
 
   return (
@@ -59,16 +63,16 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="flex items-center gap-3">
         {/* Quick Theme Switcher */}
         <button
-          onClick={toggleTheme}
-          title={`Switch to ${theme === 'olive' ? 'Red & Black' : 'Dark Olive-Green'}`}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-tracker-surface border border-tracker-border text-xs font-semibold text-tracker-text hover:bg-tracker-surfaceLight transition-colors"
+          onClick={cycleTheme}
+          title={`Switch theme (Next: ${nextThemeDef.name})`}
+          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-tracker-surface border border-tracker-border text-xs font-semibold text-tracker-text hover:bg-tracker-surfaceLight hover:border-tracker-accent/40 transition-colors"
         >
-          <span 
+          <span
             className="w-3 h-3 rounded-full border border-white/20 inline-block shrink-0 shadow-inner"
-            style={{ backgroundColor: theme === 'olive' ? '#9A7E3B' : '#E11D48' }}
+            style={{ backgroundColor: currentThemeDef.colors.accent }}
           />
           <span className="hidden sm:inline">
-            {theme === 'olive' ? 'Dark Olive' : 'Red & Black'}
+            {currentThemeDef.shortName}
           </span>
         </button>
 
