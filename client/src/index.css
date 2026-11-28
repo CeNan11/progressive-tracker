@@ -15,9 +15,9 @@
   --tracker-accent-dim: #0891B2;
   --tracker-accent-light: #A5F3FC;
   --tracker-accent-text: #04141D;
-  --tracker-text: #F8FAFC;
-  --tracker-text-muted: #94A3B8;
-  --tracker-text-dim: #64748B;
+  --tracker-text: #F1F5F9;
+  --tracker-text-muted: #A6B5C9;
+  --tracker-text-dim: #8C9DB5;
   --tracker-scrollbar-track: #090B10;
   --tracker-scrollbar-thumb: #232D42;
   --tracker-scrollbar-hover: #22D3EE;
@@ -36,8 +36,8 @@
   --tracker-accent-light: #E8FF99;
   --tracker-accent-text: #0B0D10;
   --tracker-text: #F3F4F6;
-  --tracker-text-muted: #9CA3AF;
-  --tracker-text-dim: #6B7280;
+  --tracker-text-muted: #ADB5C2;
+  --tracker-text-dim: #909AA9;
   --tracker-scrollbar-track: #0B0D10;
   --tracker-scrollbar-thumb: #272E3A;
   --tracker-scrollbar-hover: #C8F902;
@@ -56,8 +56,8 @@
   --tracker-accent-light: #FDE68A;
   --tracker-accent-text: #111315;
   --tracker-text: #F3F4F6;
-  --tracker-text-muted: #9CA3AF;
-  --tracker-text-dim: #6B7280;
+  --tracker-text-muted: #ADB5C2;
+  --tracker-text-dim: #909AA9;
   --tracker-scrollbar-track: #0E1014;
   --tracker-scrollbar-thumb: #2C3340;
   --tracker-scrollbar-hover: #F59E0B;
@@ -76,8 +76,8 @@
   --tracker-accent-light: #FECDD3;
   --tracker-accent-text: #FFFFFF;
   --tracker-text: #F4F4F6;
-  --tracker-text-muted: #A1A1AA;
-  --tracker-text-dim: #71717A;
+  --tracker-text-muted: #B0B0BC;
+  --tracker-text-dim: #91919F;
   --tracker-scrollbar-track: #0A0A0D;
   --tracker-scrollbar-thumb: #272732;
   --tracker-scrollbar-hover: #F43F5E;
@@ -85,10 +85,14 @@
 
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  font-size: 15px;
+  line-height: 1.55;
   background-color: var(--tracker-bg);
   color: var(--tracker-text);
   margin: 0;
   padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 

@@ -157,12 +157,12 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-tracker-text flex items-center gap-2">
+        <div className="space-y-1 max-w-2xl">
+          <h2 className="text-2xl font-bold tracking-tight text-tracker-text flex items-center gap-2">
             <Dumbbell className="w-5 h-5 text-tracker-accent" />
             Exercise Management
           </h2>
-          <p className="text-xs text-tracker-textMuted mt-1">
+          <p className="text-sm text-tracker-textMuted leading-relaxed">
             Customizable exercise database. Fixed-weight progression targets rep increases.
           </p>
         </div>
@@ -178,7 +178,7 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
       </div>
 
       {successMsg && (
-        <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-700/50 text-emerald-300 text-xs flex items-center gap-2">
+        <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-700/50 text-emerald-300 text-sm flex items-center gap-2">
           <Check className="w-4 h-4" />
           <span>{successMsg}</span>
         </div>
@@ -195,7 +195,7 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
               placeholder="Search exercises..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-tracker-bg border border-tracker-border rounded-xl pl-9 pr-3 py-2 text-xs text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent"
+              className="w-full bg-tracker-bg border border-tracker-border rounded-xl pl-9 pr-3 py-2.5 text-sm text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent"
             />
           </div>
 
@@ -210,7 +210,7 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
                   className={`
                     px-3 py-1.5 rounded-xl text-xs font-semibold transition-all
                     ${isSelected 
-                      ? 'bg-tracker-accent text-white font-bold shadow-sm' 
+                      ? 'bg-tracker-accent text-tracker-accentText font-bold shadow-sm' 
                       : 'bg-tracker-bg text-tracker-textMuted hover:text-tracker-text border border-tracker-border/60'
                     }
                   `}
@@ -247,25 +247,25 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
                   </Badge>
                 </div>
 
-                <div className="space-y-1.5 text-xs text-tracker-textMuted my-3">
-                  <div className="flex justify-between items-center py-1 border-b border-tracker-border/40">
-                    <span className="text-tracker-textDim">Default Weight:</span>
+                <div className="space-y-2 text-[13px] text-tracker-textMuted my-3.5">
+                  <div className="flex justify-between items-center py-1.5 border-b border-tracker-border/40">
+                    <span className="text-tracker-textDim">Default Weight</span>
                     <span className="font-semibold text-tracker-accent font-mono-numbers">{ex.default_weight} kg</span>
                   </div>
-                  <div className="flex justify-between items-center py-1 border-b border-tracker-border/40">
-                    <span className="text-tracker-textDim">Target Rep Range:</span>
+                  <div className="flex justify-between items-center py-1.5 border-b border-tracker-border/40">
+                    <span className="text-tracker-textDim">Target Rep Range</span>
                     <span className="font-semibold text-tracker-text font-mono-numbers">{ex.target_min_reps}–{ex.target_max_reps} reps</span>
                   </div>
-                  <div className="flex justify-between items-center py-1 border-b border-tracker-border/40">
-                    <span className="text-tracker-textDim">Personal Record:</span>
+                  <div className="flex justify-between items-center py-1.5 border-b border-tracker-border/40">
+                    <span className="text-tracker-textDim">Personal Record</span>
                     <span className="font-bold text-amber-300 font-mono-numbers flex items-center gap-1">
-                      <Trophy className="w-3 h-3 text-amber-400" />
+                      <Trophy className="w-3.5 h-3.5 text-amber-400" />
                       {ex.personal_record_reps ? `${ex.personal_record_reps} reps` : 'None yet'}
                     </span>
                   </div>
                   <div className="py-1.5 border-b border-tracker-border/40">
-                    <div className="flex justify-between items-center">
-                      <span className="text-tracker-textDim">Last Reps:</span>
+                    <div className="flex justify-between items-center gap-2">
+                      <span className="text-tracker-textDim">Last Reps</span>
                       {ex.last_performance ? (
                         <span className="font-bold text-tracker-text font-mono-numbers">
                           {ex.last_performance.sets.map(s => s.repetitions).join(' / ')} ({ex.last_performance.total_reps})
@@ -275,10 +275,10 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
                       )}
                     </div>
                     {ex.last_performance && (
-                      <div className="flex justify-between items-center text-[11px] text-tracker-textDim mt-0.5">
+                      <div className="flex justify-between items-center text-xs text-tracker-textDim mt-1">
                         <span>{ex.last_performance.weight_used} kg • {formatDaysAgo(ex.last_performance.workout_date)}</span>
                         {ex.last_performance.last_set_reps !== null && (
-                          <span className="text-amber-300/90 font-semibold">
+                          <span className="text-amber-300 font-semibold">
                             Last set: {ex.last_performance.last_set_reps} reps
                           </span>
                         )}
@@ -288,7 +288,7 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
                 </div>
 
                 {ex.notes && (
-                  <p className="text-[11px] text-tracker-textDim italic line-clamp-2 mb-3 bg-tracker-bg/40 p-2 rounded-lg">
+                  <p className="text-xs text-tracker-textMuted italic leading-relaxed line-clamp-2 mb-3 bg-tracker-bg/50 p-2.5 rounded-lg">
                     "{ex.notes}"
                   </p>
                 )}

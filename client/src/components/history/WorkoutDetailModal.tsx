@@ -81,29 +81,29 @@ export const WorkoutDetailModal: React.FC<WorkoutDetailModalProps> = ({
       ) : session ? (
         <div className="space-y-5">
           {/* Top Session Stats Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-            <div className="p-3 rounded-xl bg-tracker-bg border border-tracker-border">
-              <span className="text-[10px] text-tracker-textDim uppercase font-bold block mb-1">Date</span>
-              <span className="text-xs font-semibold text-tracker-text">{session.workout_date}</span>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
+            <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
+              <span className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block">Date</span>
+              <span className="text-sm font-semibold text-tracker-text block">{session.workout_date}</span>
             </div>
 
-            <div className="p-3 rounded-xl bg-tracker-bg border border-tracker-border">
-              <span className="text-[10px] text-tracker-textDim uppercase font-bold block mb-1">Duration</span>
-              <span className="text-xs font-semibold text-tracker-text">
+            <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
+              <span className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block">Duration</span>
+              <span className="text-sm font-semibold text-tracker-text block">
                 {session.duration_minutes ? `${session.duration_minutes} min` : 'Untimed'}
               </span>
             </div>
 
-            <div className="p-3 rounded-xl bg-tracker-bg border border-tracker-border">
-              <span className="text-[10px] text-tracker-textDim uppercase font-bold block mb-1">Total Reps</span>
-              <span className="text-sm font-extrabold text-tracker-text font-mono-numbers">
+            <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
+              <span className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block">Total Reps</span>
+              <span className="text-base font-extrabold text-tracker-text font-mono-numbers block">
                 {session.total_reps || 0}
               </span>
             </div>
 
-            <div className="p-3 rounded-xl bg-tracker-bg border border-tracker-border">
-              <span className="text-[10px] text-tracker-textDim uppercase font-bold block mb-1">PRs Achieved</span>
-              <span className="text-sm font-extrabold text-amber-300 font-mono-numbers">
+            <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
+              <span className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block">PRs Achieved</span>
+              <span className="text-base font-extrabold text-amber-300 font-mono-numbers block">
                 {session.improvements?.pr_count || 0} 🏆
               </span>
             </div>
@@ -123,10 +123,10 @@ export const WorkoutDetailModal: React.FC<WorkoutDetailModalProps> = ({
                   >
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="w-5 h-5 rounded-full bg-tracker-surface text-[11px] font-bold text-tracker-accent flex items-center justify-center border border-tracker-border">
+                        <span className="w-6 h-6 rounded-full bg-tracker-surface text-xs font-bold text-tracker-accent flex items-center justify-center border border-tracker-border">
                           {idx + 1}
                         </span>
-                        <h4 className="text-sm font-bold text-tracker-text">
+                        <h4 className="text-[15px] font-bold text-tracker-text">
                           {elog.exercise_name}
                         </h4>
                         <Badge variant="default" size="sm">
@@ -134,7 +134,7 @@ export const WorkoutDetailModal: React.FC<WorkoutDetailModalProps> = ({
                         </Badge>
                       </div>
 
-                      <div className="flex items-center gap-2 text-xs">
+                      <div className="flex items-center gap-2 text-xs sm:text-[13px]">
                         <span className="text-tracker-textDim">Weight:</span>
                         <span className="font-bold text-tracker-accent font-mono-numbers">{elog.weight_used} kg</span>
                         <span className="text-tracker-textDim">•</span>
@@ -148,46 +148,46 @@ export const WorkoutDetailModal: React.FC<WorkoutDetailModalProps> = ({
                       {elog.sets?.map((s) => (
                         <div
                           key={s.set_number}
-                          className="px-3 py-1 rounded-lg bg-tracker-surface border border-tracker-border/70 text-xs"
+                          className="px-3 py-1.5 rounded-lg bg-tracker-surface border border-tracker-border/70 text-xs"
                         >
-                          <span className="text-tracker-textDim text-[10px] mr-1">#{s.set_number}</span>
-                          <span className="font-extrabold text-tracker-text font-mono-numbers">{s.repetitions}</span>
-                          <span className="text-tracker-textDim text-[10px] ml-0.5">r</span>
+                          <span className="text-tracker-textDim mr-1">#{s.set_number}</span>
+                          <span className="font-extrabold text-tracker-text font-mono-numbers text-sm">{s.repetitions}</span>
+                          <span className="text-tracker-textDim ml-0.5">r</span>
                         </div>
                       ))}
                     </div>
 
                     {/* Progressive Overload Comparison Tag */}
                     {comparison && (
-                      <div className="pt-2 border-t border-tracker-border/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <div className="pt-2.5 border-t border-tracker-border/40 flex flex-wrap items-center justify-between gap-2 text-xs">
                         <div className="flex items-center gap-2">
                           {comparison.is_personal_record && (
-                            <span className="inline-flex items-center gap-1 text-amber-300 font-bold bg-amber-500/15 border border-amber-500/30 px-2 py-0.5 rounded-md text-[11px]">
-                              <Trophy className="w-3 h-3 text-amber-400" /> New Rep Record!
+                            <span className="inline-flex items-center gap-1 text-amber-300 font-bold bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 rounded-md text-xs">
+                              <Trophy className="w-3.5 h-3.5 text-amber-400" /> New Rep Record!
                             </span>
                           )}
 
                           {comparison.performance_state === 'improved' && comparison.rep_difference !== undefined && (
-                            <span className="inline-flex items-center gap-1 text-emerald-400 font-bold bg-emerald-950/40 border border-emerald-700/40 px-2 py-0.5 rounded-md text-[11px]">
-                              <TrendingUp className="w-3 h-3" /> +{comparison.rep_difference} reps vs prior session
+                            <span className="inline-flex items-center gap-1 text-emerald-400 font-bold bg-emerald-950/40 border border-emerald-700/40 px-2.5 py-0.5 rounded-md text-xs">
+                              <TrendingUp className="w-3.5 h-3.5" /> +{comparison.rep_difference} reps vs prior session
                             </span>
                           )}
 
                           {comparison.performance_state === 'maintained' && (
-                            <span className="inline-flex items-center gap-1 text-tracker-textMuted bg-tracker-surfaceLight border border-tracker-border px-2 py-0.5 rounded-md text-[11px]">
-                              <Minus className="w-3 h-3 text-tracker-accent" /> Rep volume maintained
+                            <span className="inline-flex items-center gap-1 text-tracker-textMuted bg-tracker-surfaceLight border border-tracker-border px-2.5 py-0.5 rounded-md text-xs">
+                              <Minus className="w-3.5 h-3.5 text-tracker-accent" /> Rep volume maintained
                             </span>
                           )}
 
                           {comparison.performance_state === 'decreased' && comparison.rep_difference !== undefined && (
-                            <span className="inline-flex items-center gap-1 text-stone-300 bg-stone-900/60 border border-stone-700/40 px-2 py-0.5 rounded-md text-[11px]">
-                              <TrendingDown className="w-3 h-3 text-stone-400" /> {comparison.rep_difference} reps vs prior session
+                            <span className="inline-flex items-center gap-1 text-stone-300 bg-stone-900/60 border border-stone-700/40 px-2.5 py-0.5 rounded-md text-xs">
+                              <TrendingDown className="w-3.5 h-3.5 text-stone-400" /> {comparison.rep_difference} reps vs prior session
                             </span>
                           )}
                         </div>
 
                         {comparison.previous_total_reps !== undefined && (
-                          <span className="text-[11px] text-tracker-textDim">
+                          <span className="text-xs text-tracker-textDim">
                             Prior: {comparison.previous_total_reps} reps ({comparison.previous_date})
                           </span>
                         )}

@@ -20,15 +20,15 @@ export const StatCard: React.FC<StatCardProps> = ({
 }) => {
   return (
     <div className="group bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 flex items-start justify-between shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:border-tracker-accent/50 hover:bg-tracker-surfaceLight/40 hover:shadow-lg hover:shadow-tracker-accent/10">
-      <div>
-        <p className="text-xs font-medium text-tracker-textMuted uppercase tracking-wider mb-1">
+      <div className="min-w-0 space-y-1">
+        <p className="text-xs font-semibold text-tracker-textMuted uppercase tracking-wider">
           {label}
         </p>
-        <p className="text-2xl sm:text-3xl font-extrabold text-tracker-text font-mono-numbers">
+        <p className="text-2xl sm:text-3xl font-extrabold text-tracker-text font-mono-numbers leading-tight tracking-tight">
           {value}
         </p>
         {(subtext || trend) && (
-          <div className="flex items-center gap-2 mt-1.5 text-xs">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 text-xs leading-normal">
             {trend && (
               <span className={trend.positive ? 'text-emerald-400 font-semibold' : 'text-tracker-textMuted'}>
                 {trend.text}

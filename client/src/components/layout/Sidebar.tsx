@@ -81,7 +81,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             <h1 className="text-base font-extrabold text-tracker-text leading-tight tracking-tight">
               OVERLOAD
             </h1>
-            <p className="text-[11px] font-medium text-tracker-textMuted tracking-wider uppercase">
+            <p className="text-xs font-medium text-tracker-textMuted tracking-wider uppercase">
               Progressive Tracker
             </p>
           </div>
@@ -161,7 +161,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </div>
           <p
             className={`
-              text-[11px] text-tracker-textMuted mt-1.5 leading-relaxed whitespace-nowrap transition-all duration-200
+              text-xs text-tracker-textMuted mt-1.5 leading-relaxed whitespace-nowrap transition-all duration-200
               ${isExpanded ? 'opacity-100 max-h-12 delay-75' : 'opacity-0 max-h-0 mt-0 pointer-events-none'}
             `}
           >

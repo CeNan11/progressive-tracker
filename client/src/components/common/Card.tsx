@@ -29,15 +29,15 @@ export const Card: React.FC<CardProps> = ({
       `}
     >
       {(title || action || subtitle) && (
-        <div className="flex items-start justify-between gap-4 mb-4 pb-3 border-b border-tracker-border/60">
-          <div>
+        <div className="flex flex-wrap items-start justify-between gap-4 mb-5 pb-3.5 border-b border-tracker-border/60">
+          <div className="space-y-1 max-w-2xl">
             {title && (
-              <h3 className="text-base font-bold text-tracker-text flex items-center gap-2">
+              <h3 className="text-lg font-bold tracking-tight text-tracker-text flex items-center gap-2 leading-snug">
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p className="text-xs text-tracker-textMuted mt-0.5">{subtitle}</p>
+              <p className="text-sm text-tracker-textMuted leading-relaxed">{subtitle}</p>
             )}
           </div>
           {action && <div className="shrink-0">{action}</div>}

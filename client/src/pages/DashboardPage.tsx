@@ -191,37 +191,37 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       {/* A. Flexible Welcome & Quick-Launch Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-tracker-surface via-tracker-surfaceLight/60 to-tracker-accent/10 border border-tracker-border p-6 sm:p-8 shadow-lg">
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold uppercase tracking-wider text-tracker-accent">
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="text-xs font-bold uppercase tracking-wider text-tracker-accent">
                 Flexible Rotation
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-tracker-accent/60" />
-              <span className="text-xs text-tracker-textMuted">{formattedDate}</span>
+              <span className="text-xs sm:text-[13px] text-tracker-textMuted">{formattedDate}</span>
             </div>
             
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-tracker-text tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-tracker-text tracking-tight leading-tight">
               {getGreeting()}, <span className="text-tracker-accent">{data.user.username}</span>
             </h1>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1 text-sm text-tracker-textMuted">
+            <div className="flex flex-wrap items-center gap-2.5 text-sm text-tracker-textMuted">
               <span>Up Next in Split:</span>
-              <span className={`px-2.5 py-0.5 rounded-md font-bold text-xs border ${getWorkoutTypeColor(today_schedule.workout_type)}`}>
+              <span className={`px-3 py-1 rounded-lg font-bold text-xs border ${getWorkoutTypeColor(today_schedule.workout_type)}`}>
                 {today_schedule.workout_type}
                 {today_schedule.is_rest ? ' (Optional Rest)' : ' Routine'}
               </span>
               {today_schedule.is_completed_today && (
-                <span className="inline-flex items-center gap-1 text-xs text-emerald-400 font-semibold ml-1">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Logged today
+                <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400 font-semibold">
+                  <CheckCircle2 className="w-4 h-4" /> Logged today
                 </span>
               )}
             </div>
 
             {/* Progressive Overload Greeting & Next Session Rep Target */}
             {nextWorkoutTargets.length > 0 && (
-              <div className="mt-2 p-3.5 rounded-xl bg-tracker-bg/75 border border-tracker-border/80 backdrop-blur-sm space-y-2.5 max-w-2xl">
-                <div className="flex items-start gap-2 text-xs sm:text-sm text-tracker-text leading-relaxed">
-                  <Flame className="w-4 h-4 text-tracker-accent shrink-0 mt-0.5" />
+              <div className="p-4 rounded-xl bg-tracker-bg/75 border border-tracker-border/80 backdrop-blur-sm space-y-3 max-w-2xl">
+                <div className="flex items-start gap-2.5 text-sm text-tracker-text leading-relaxed">
+                  <Flame className="w-4 h-4 text-tracker-accent shrink-0 mt-1" />
                   {targetsWithHistory.length === 0 ? (
                     <p className="text-tracker-textMuted">
                       You don&apos;t have logged history for your{' '}
@@ -243,14 +243,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center gap-1.5">
+                <div className="flex flex-wrap items-center gap-2">
                   {nextWorkoutTargets.map((item) =>
                     item.hasHistory ? (
                       <button
                         key={item.id}
                         type="button"
                         onClick={() => onNavigateToProgress(item.id)}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-tracker-surface border border-tracker-border/80 hover:border-tracker-accent/60 hover:-translate-y-0.5 text-[11px] transition-all duration-150"
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-tracker-surface border border-tracker-border/80 hover:border-tracker-accent/60 hover:-translate-y-0.5 text-xs transition-all duration-150"
                         title={`Last logged: ${item.previousReps} reps @ ${item.weightUsed} kg`}
                       >
                         <span className="font-semibold text-tracker-text">{item.name}</span>
@@ -264,7 +264,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     ) : (
                       <span
                         key={item.id}
-                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-tracker-surface/50 border border-tracker-border/50 text-[11px] text-tracker-textDim"
+                        className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-tracker-surface/50 border border-tracker-border/50 text-xs text-tracker-textDim"
                       >
                         <span className="font-medium text-tracker-textMuted">{item.name}</span>
                         <span>· No history yet</span>
@@ -276,22 +276,22 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             )}
 
             {/* Direct Quick-Start Split Pills (never locked to a calendar day) */}
-            <div className="flex flex-wrap items-center gap-2 pt-2">
-              <span className="text-[11px] uppercase tracking-wider font-bold text-tracker-textDim mr-1">
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <span className="text-xs uppercase tracking-wider font-bold text-tracker-textDim mr-1">
                 Pick any workout:
               </span>
               {templates.map(tpl => (
                 <button
                   key={tpl.id}
                   onClick={() => onStartWorkout(tpl.id, tpl.name)}
-                  className="px-2.5 py-1 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border hover:border-tracker-accent/60 text-xs font-semibold text-tracker-text transition-colors"
+                  className="px-3 py-1.5 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border hover:border-tracker-accent/60 text-xs font-semibold text-tracker-text transition-colors"
                 >
                   {tpl.name}
                 </button>
               ))}
               <button
                 onClick={() => onStartWorkout(undefined, 'Custom')}
-                className="px-2.5 py-1 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border hover:border-tracker-accent/60 text-xs font-semibold text-tracker-accent transition-colors"
+                className="px-3 py-1.5 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border hover:border-tracker-accent/60 text-xs font-semibold text-tracker-accent transition-colors"
               >
                 + Custom
               </button>
@@ -392,50 +392,50 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <div
                   key={ex.id}
                   onClick={() => onNavigateToProgress(ex.id)}
-                  className="group p-3.5 rounded-xl bg-tracker-bg/70 border border-tracker-border/70 hover:-translate-y-1 hover:bg-tracker-surfaceLight/40 hover:border-tracker-accent/60 hover:shadow-lg hover:shadow-tracker-accent/10 cursor-pointer transition-all duration-200 ease-out flex flex-col justify-between gap-2.5"
+                  className="group p-4 rounded-xl bg-tracker-bg/70 border border-tracker-border/70 hover:-translate-y-1 hover:bg-tracker-surfaceLight/40 hover:border-tracker-accent/60 hover:shadow-lg hover:shadow-tracker-accent/10 cursor-pointer transition-all duration-200 ease-out flex flex-col justify-between gap-3"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div>
-                      <h4 className="text-sm font-bold text-tracker-text leading-snug">{ex.name}</h4>
-                      <span className="text-[11px] text-tracker-textDim">{ex.muscle_group}</span>
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-0.5">
+                      <h4 className="text-[15px] font-bold text-tracker-text leading-snug">{ex.name}</h4>
+                      <span className="text-xs text-tracker-textDim block">{ex.muscle_group}</span>
                     </div>
-                    <Badge variant={last ? 'gold' : 'default'} size="sm">
+                    <Badge variant={last ? 'gold' : 'default'} size="sm" className="shrink-0">
                       {last ? `${last.weight_used} kg` : `${ex.default_weight} kg`}
                     </Badge>
                   </div>
 
                   {last ? (
-                    <div className="space-y-1.5">
+                    <div className="space-y-2.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         {last.sets.map((s) => (
                           <span
                             key={s.set_number}
-                            className="px-2 py-0.5 rounded-md bg-tracker-surface border border-tracker-border/60 text-xs font-bold font-mono-numbers text-tracker-text"
+                            className="px-2.5 py-0.5 rounded-md bg-tracker-surface border border-tracker-border/60 text-xs font-bold font-mono-numbers text-tracker-text"
                           >
                             {s.repetitions}
                           </span>
                         ))}
                         <span className="text-xs text-tracker-textMuted font-mono-numbers ml-1">
-                          = <strong className="text-tracker-accent">{last.total_reps}</strong> reps
+                          = <strong className="text-tracker-accent text-sm">{last.total_reps}</strong> reps
                         </span>
                       </div>
 
-                      <div className="flex items-center justify-between text-[11px] text-tracker-textMuted pt-1 border-t border-tracker-border/40">
-                        <span className="flex items-center gap-1">
-                          <History className="w-3 h-3 text-tracker-textDim" />
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tracker-textMuted pt-2 border-t border-tracker-border/40">
+                        <span className="flex items-center gap-1.5">
+                          <History className="w-3.5 h-3.5 text-tracker-textDim" />
                           {formatDaysAgo(last.workout_date)}
                         </span>
-                        <span className="text-amber-300/90 font-semibold flex items-center gap-1">
-                          <Flame className="w-3 h-3 text-amber-400" />
+                        <span className="text-amber-300 font-semibold flex items-center gap-1">
+                          <Flame className="w-3.5 h-3.5 text-amber-400" />
                           Beat {last.total_reps}
-                          {last.last_set_reps !== null ? ` (last set: ${last.last_set_reps})` : ''}
+                          {last.last_set_reps !== null ? ` (last: ${last.last_set_reps})` : ''}
                         </span>
                       </div>
                     </div>
                   ) : (
-                    <div className="text-xs text-tracker-textDim italic pt-1 border-t border-tracker-border/40 flex items-center justify-between">
-                      <span>No reps logged yet</span>
-                      <span className="text-tracker-accent not-italic font-semibold">
+                    <div className="text-xs text-tracker-textDim pt-2 border-t border-tracker-border/40 flex items-center justify-between gap-2">
+                      <span className="italic">No reps logged yet</span>
+                      <span className="text-tracker-accent font-semibold">
                         Target {ex.target_min_reps}–{ex.target_max_reps}
                       </span>
                     </div>
@@ -471,7 +471,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <div
                 key={item.cycle_order}
                 className={`
-                  relative rounded-xl p-3.5 border transition-all duration-200 ease-out text-center flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg hover:shadow-tracker-accent/10
+                  relative rounded-xl p-4 border transition-all duration-200 ease-out text-center flex flex-col justify-between gap-2 hover:-translate-y-1 hover:shadow-lg hover:shadow-tracker-accent/10
                   ${isUpNext 
                     ? 'bg-tracker-accent/15 border-tracker-accent shadow-sm ring-1 ring-tracker-accent/30' 
                     : 'bg-tracker-bg/60 border-tracker-border/70 hover:border-tracker-accent/50 hover:bg-tracker-surfaceLight/40'
@@ -479,13 +479,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 `}
               >
                 {isUpNext && (
-                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-tracker-accent text-tracker-accentText text-[10px] font-extrabold uppercase tracking-wider shadow-sm whitespace-nowrap">
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full bg-tracker-accent text-tracker-accentText text-xs font-extrabold uppercase tracking-wider shadow-sm whitespace-nowrap">
                     Up Next
                   </span>
                 )}
 
-                <div>
-                  <p className="text-[11px] font-semibold text-tracker-textDim uppercase tracking-wider mb-1">
+                <div className="pt-1">
+                  <p className="text-xs font-semibold text-tracker-textDim uppercase tracking-wider mb-1.5">
                     Step {item.cycle_order}
                   </p>
 
@@ -495,7 +495,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     ) : (
                       <Dumbbell className="w-4 h-4 text-tracker-accent" />
                     )}
-                    <span className="text-sm font-bold text-tracker-text">
+                    <span className="text-[15px] font-bold text-tracker-text">
                       {item.workout_type}
                     </span>
                   </div>
@@ -503,7 +503,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
                 <button
                   onClick={() => onStartWorkout(item.template_id || undefined, item.workout_type)}
-                  className={`mt-2 text-[11px] font-bold hover:underline block w-full ${
+                  className={`mt-1 text-xs font-bold hover:underline block w-full ${
                     isUpNext ? 'text-tracker-accent' : 'text-tracker-textMuted hover:text-tracker-text'
                   }`}
                 >
@@ -604,11 +604,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               {templates.map((tpl) => (
                 <div
                   key={tpl.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-tracker-bg/70 border border-tracker-border/60 text-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-tracker-surfaceLight/40 hover:border-tracker-accent/50 hover:shadow-md hover:shadow-tracker-accent/10"
+                  className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-tracker-bg/70 border border-tracker-border/60 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-tracker-surfaceLight/40 hover:border-tracker-accent/50 hover:shadow-md hover:shadow-tracker-accent/10"
                 >
-                  <div>
-                    <p className="font-bold text-tracker-text text-sm">{tpl.name}</p>
-                    <p className="text-[11px] text-tracker-textMuted mt-0.5">
+                  <div className="space-y-0.5">
+                    <p className="font-bold text-tracker-text text-[15px]">{tpl.name}</p>
+                    <p className="text-xs text-tracker-textMuted leading-relaxed">
                       {tpl.last_performed_date
                         ? `Last: ${formatDaysAgo(tpl.last_performed_date)} • ${tpl.last_total_reps || 0} reps`
                         : 'Not trained yet'}
@@ -652,9 +652,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <div
                 key={session.id}
                 onClick={() => onViewSessionDetail(session)}
-                className="group py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-tracker-surfaceLight/50 hover:translate-x-1 px-2.5 rounded-xl cursor-pointer transition-all duration-200 ease-out"
+                className="group py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-tracker-surfaceLight/50 hover:translate-x-1 px-3 rounded-xl cursor-pointer transition-all duration-200 ease-out"
               >
-                <div className="flex items-start sm:items-center gap-3">
+                <div className="flex items-start sm:items-center gap-3.5">
                   <div className="p-2.5 rounded-xl bg-tracker-surfaceLight border border-tracker-border text-tracker-accent shrink-0">
                     {session.workout_type.toLowerCase() === 'rest' ? (
                       <Moon className="w-4 h-4 text-purple-300" />
@@ -662,20 +662,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       <Dumbbell className="w-4 h-4" />
                     )}
                   </div>
-                  <div>
+                  <div className="space-y-1">
                     <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-bold text-tracker-text">
+                      <h4 className="text-[15px] font-bold text-tracker-text">
                         {session.workout_type} Workout
                       </h4>
                       <Badge variant={session.status === 'completed' ? 'gold' : 'default'} size="sm">
                         {session.status}
                       </Badge>
                     </div>
-                    <div className="flex items-center gap-3 mt-1 text-xs text-tracker-textMuted">
+                    <div className="flex flex-wrap items-center gap-3 text-xs text-tracker-textMuted">
                       <span>{session.workout_date} ({formatDaysAgo(session.workout_date)})</span>
                       {session.duration_minutes ? (
                         <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3 text-tracker-textDim" />
+                          <Clock className="w-3.5 h-3.5 text-tracker-textDim" />
                           {session.duration_minutes} min
                         </span>
                       ) : null}
@@ -685,11 +685,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
                 <div className="flex items-center justify-between sm:justify-end gap-6 text-right">
                   {session.workout_type.toLowerCase() !== 'rest' ? (
-                    <div>
-                      <p className="text-sm font-extrabold text-tracker-text font-mono-numbers">
+                    <div className="space-y-0.5">
+                      <p className="text-base font-extrabold text-tracker-text font-mono-numbers">
                         {session.total_reps || 0} reps
                       </p>
-                      <p className="text-[11px] text-tracker-textMuted">
+                      <p className="text-xs text-tracker-textMuted">
                         {session.total_exercises || 0} exercises • {session.total_sets || 0} sets
                       </p>
                     </div>

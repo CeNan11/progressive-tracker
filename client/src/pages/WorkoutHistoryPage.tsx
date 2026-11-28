@@ -62,12 +62,12 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-tracker-text flex items-center gap-2">
+        <div className="space-y-1 max-w-2xl">
+          <h2 className="text-2xl font-bold tracking-tight text-tracker-text flex items-center gap-2">
             <History className="w-5 h-5 text-tracker-accent" />
             Workout History
           </h2>
-          <p className="text-xs text-tracker-textMuted mt-1">
+          <p className="text-sm text-tracker-textMuted leading-relaxed">
             Complete persistent log of all completed training sessions and progressive overload deltas.
           </p>
         </div>
@@ -83,11 +83,11 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
       </div>
 
       {/* Filter Bar */}
-      <Card className="p-3.5">
+      <Card className="p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <Filter className="w-4 h-4 text-tracker-textDim mr-1" />
-            <span className="text-xs text-tracker-textDim font-bold uppercase mr-1">Filter Type:</span>
+            <span className="text-xs text-tracker-textDim font-bold uppercase tracking-wider mr-1">Filter Type:</span>
             {workoutTypes.map((type) => (
               <button
                 key={type}
@@ -95,7 +95,7 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
                 className={`
                   px-3 py-1.5 rounded-xl text-xs font-semibold transition-all
                   ${selectedType === type
-                    ? 'bg-tracker-accent text-white font-bold shadow-sm'
+                    ? 'bg-tracker-accent text-tracker-accentText font-bold shadow-sm'
                     : 'bg-tracker-bg text-tracker-textMuted hover:text-tracker-text border border-tracker-border/60'
                   }
                 `}
@@ -105,7 +105,7 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
             ))}
           </div>
 
-          <div className="text-xs text-tracker-textMuted">
+          <div className="text-xs sm:text-[13px] text-tracker-textMuted">
             Showing <strong className="text-tracker-text">{sessions.length}</strong> sessions
           </div>
         </div>

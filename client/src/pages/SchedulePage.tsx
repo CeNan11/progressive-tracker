@@ -169,12 +169,12 @@ export const SchedulePage: React.FC = () => {
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
       {/* Header Info */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-tracker-text flex items-center gap-2">
+        <div className="space-y-1 max-w-2xl">
+          <h2 className="text-2xl font-bold tracking-tight text-tracker-text flex items-center gap-2">
             <CalendarDays className="w-5 h-5 text-tracker-accent" />
             Flexible Workout Rotation
           </h2>
-          <p className="text-xs text-tracker-textMuted mt-1">
+          <p className="text-sm text-tracker-textMuted leading-relaxed">
             Configure your repeating training order. Rotation advances whenever you log a session — no missed-day penalties if your schedule is irregular.
           </p>
         </div>
@@ -248,12 +248,12 @@ export const SchedulePage: React.FC = () => {
                   </div>
 
                   <div className="w-12 h-12 rounded-xl bg-tracker-bg border border-tracker-border flex flex-col items-center justify-center shrink-0">
-                    <span className="text-[10px] uppercase font-bold text-tracker-textDim">Step</span>
-                    <span className="text-base font-extrabold text-tracker-accent">{idx + 1}</span>
+                    <span className="text-xs uppercase font-bold text-tracker-textDim leading-none">Step</span>
+                    <span className="text-base font-extrabold text-tracker-accent leading-tight mt-0.5">{idx + 1}</span>
                   </div>
 
-                  <div>
-                    <h3 className="text-sm font-bold text-tracker-text flex items-center gap-2">
+                  <div className="space-y-0.5">
+                    <h3 className="text-base font-bold text-tracker-text flex items-center gap-2">
                       {isRest ? (
                         <Moon className="w-4 h-4 text-purple-300" />
                       ) : (
@@ -261,7 +261,7 @@ export const SchedulePage: React.FC = () => {
                       )}
                       Step {idx + 1}: {day.workout_type}
                     </h3>
-                    <p className="text-xs text-tracker-textMuted">
+                    <p className="text-xs sm:text-[13px] text-tracker-textMuted leading-relaxed">
                       {isRest ? 'Rest and muscle recovery day' : `Linked template: ${day.template_name || 'No template selected'}`}
                     </p>
                   </div>
@@ -269,14 +269,14 @@ export const SchedulePage: React.FC = () => {
 
                 {/* Workout Type & Template selectors */}
                 <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3">
-                  <div className="w-32">
-                    <label className="text-[10px] text-tracker-textDim uppercase font-semibold block mb-1">
+                  <div className="w-36">
+                    <label className="text-xs text-tracker-textDim uppercase font-semibold block mb-1">
                       Type
                     </label>
                     <select
                       value={day.workout_type}
                       onChange={(e) => handleTypeChange(idx, e.target.value)}
-                      className="w-full bg-tracker-bg border border-tracker-border rounded-xl px-3 py-1.5 text-xs text-tracker-text focus:outline-none focus:border-tracker-accent"
+                      className="w-full bg-tracker-bg border border-tracker-border rounded-xl px-3 py-2 text-xs font-medium text-tracker-text focus:outline-none focus:border-tracker-accent"
                     >
                       <option value="Arms">Arms</option>
                       <option value="Back">Back</option>
@@ -289,14 +289,14 @@ export const SchedulePage: React.FC = () => {
                   </div>
 
                   {!isRest && (
-                    <div className="w-44">
-                      <label className="text-[10px] text-tracker-textDim uppercase font-semibold block mb-1">
+                    <div className="w-48">
+                      <label className="text-xs text-tracker-textDim uppercase font-semibold block mb-1">
                         Exercise Template
                       </label>
                       <select
                         value={day.template_id || ''}
                         onChange={(e) => handleTemplateChange(idx, e.target.value)}
-                        className="w-full bg-tracker-bg border border-tracker-border rounded-xl px-3 py-1.5 text-xs text-tracker-text focus:outline-none focus:border-tracker-accent"
+                        className="w-full bg-tracker-bg border border-tracker-border rounded-xl px-3 py-2 text-xs font-medium text-tracker-text focus:outline-none focus:border-tracker-accent"
                       >
                         <option value="">-- Select Template --</option>
                         {templates.map((tpl) => (

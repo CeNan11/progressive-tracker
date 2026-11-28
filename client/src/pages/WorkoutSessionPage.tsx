@@ -482,7 +482,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
   const RoutineSwitcherBar = () => (
     <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-tracker-textDim mr-1">
+        <span className="text-xs font-bold uppercase tracking-wider text-tracker-textDim mr-1">
           Split:
         </span>
         {templates.map((tpl) => {
@@ -573,7 +573,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
   return (
     <div className="space-y-5 max-w-4xl mx-auto pb-24">
       {/* Session Top Bar: Timer & Actions */}
-      <div className="sticky top-16 z-20 bg-tracker-bg/95 backdrop-blur-md py-3 border-b border-tracker-border/70 flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-20 z-20 bg-tracker-bg/95 backdrop-blur-md py-3.5 border-b border-tracker-border/70 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
             onClick={() => {
@@ -746,7 +746,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                           </span>
                         </div>
 
-                        <div className="text-[11px] font-semibold text-amber-300/90 flex items-center gap-1.5 shrink-0">
+                        <div className="text-xs font-semibold text-amber-300 flex items-center gap-1.5 shrink-0">
                           <Flame className="w-3.5 h-3.5 text-amber-400" />
                           <span>
                             Beat {ex.previous_total} reps
@@ -757,8 +757,8 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                         </div>
                       </>
                     ) : (
-                      <div className="flex items-center gap-2 text-tracker-textMuted">
-                        <Sparkles className="w-3.5 h-3.5 text-tracker-accent" />
+                      <div className="flex items-center gap-2 text-tracker-textMuted text-xs sm:text-[13px] leading-relaxed">
+                        <Sparkles className="w-4 h-4 text-tracker-accent shrink-0" />
                         <span>First session for {ex.name} — log your reps to set your progressive overload baseline.</span>
                       </div>
                     )}
@@ -766,7 +766,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 
                   {/* Sets Input Grid */}
                   <div className="space-y-2.5 mb-4">
-                    <div className="grid grid-cols-12 gap-2 text-[11px] font-semibold text-tracker-textDim uppercase tracking-wider px-2">
+                    <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-tracker-textDim uppercase tracking-wider px-2">
                       <div className="col-span-2 sm:col-span-1 text-center">Set</div>
                       <div className="col-span-3 sm:col-span-3 text-center">Last Reps</div>
                       <div className="col-span-5 sm:col-span-5 text-center">Current Reps</div>
@@ -801,7 +801,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => quickFillRep(exIdx, setIdx, prevReps)}
-                                      className="text-[10px] px-1.5 py-0.5 rounded bg-tracker-surface hover:bg-tracker-surfaceLight text-tracker-textMuted border border-tracker-border/60 transition-colors"
+                                      className="text-xs px-2 py-0.5 rounded bg-tracker-surface hover:bg-tracker-surfaceLight text-tracker-textMuted border border-tracker-border/60 transition-colors"
                                       title={`Match last (${prevReps} reps)`}
                                     >
                                       ={prevReps}
@@ -809,7 +809,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                                     <button
                                       type="button"
                                       onClick={() => quickFillRep(exIdx, setIdx, prevReps + 1)}
-                                      className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 font-bold transition-colors"
+                                      className="text-xs px-2 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 font-bold transition-colors"
                                       title={`Progressive overload: +1 rep (${prevReps + 1})`}
                                     >
                                       +1
@@ -1070,27 +1070,27 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
               Great Session, Athlete!
             </h3>
 
-            <p className="text-xs text-tracker-textMuted max-w-sm mx-auto">
+            <p className="text-sm text-tracker-textMuted max-w-sm mx-auto leading-relaxed">
               Your repetition performance has been saved. Next time you train these exercises, these reps will be your target to beat!
             </p>
 
-            <div className="grid grid-cols-3 gap-2 py-2">
-              <div className="p-3 rounded-xl bg-tracker-bg border border-tracker-border">
-                <p className="text-[10px] text-tracker-textDim uppercase font-bold">Total Reps</p>
+            <div className="grid grid-cols-3 gap-2.5 py-2">
+              <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
+                <p className="text-xs text-tracker-textDim uppercase font-bold tracking-wider">Total Reps</p>
                 <p className="text-lg font-extrabold text-tracker-text font-mono-numbers">
                   {saveSuccessSummary.totalReps}
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-tracker-bg border border-tracker-border">
-                <p className="text-[10px] text-tracker-textDim uppercase font-bold">Overloaded</p>
+              <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
+                <p className="text-xs text-tracker-textDim uppercase font-bold tracking-wider">Overloaded</p>
                 <p className="text-lg font-extrabold text-emerald-400 font-mono-numbers">
                   {saveSuccessSummary.improvements} ex
                 </p>
               </div>
 
-              <div className="p-3 rounded-xl bg-tracker-bg border border-tracker-border">
-                <p className="text-[10px] text-tracker-textDim uppercase font-bold">New PRs</p>
+              <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
+                <p className="text-xs text-tracker-textDim uppercase font-bold tracking-wider">New PRs</p>
                 <p className="text-lg font-extrabold text-amber-400 font-mono-numbers">
                   {saveSuccessSummary.prs} 🏆
                 </p>

@@ -92,12 +92,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   return (
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
       {/* Header */}
-      <div>
-        <h2 className="text-xl font-bold text-tracker-text flex items-center gap-2">
+      <div className="space-y-1 max-w-2xl">
+        <h2 className="text-2xl font-bold tracking-tight text-tracker-text flex items-center gap-2">
           <SettingsIcon className="w-5 h-5 text-tracker-accent" />
-          Application Settings & Data
+          Application Settings &amp; Data
         </h2>
-        <p className="text-xs text-tracker-textMuted mt-1">
+        <p className="text-sm text-tracker-textMuted leading-relaxed">
           Manage routines, export persistent workout logs, and configure progressive targets.
         </p>
       </div>
@@ -142,7 +142,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 `}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-bold text-sm text-tracker-text flex items-center gap-2">
+                  <span className="font-bold text-[15px] text-tracker-text flex items-center gap-2">
                     <span
                       className="w-3 h-3 rounded-full inline-block shrink-0 border border-white/20"
                       style={{ backgroundColor: def.colors.accent }}
@@ -150,12 +150,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     {def.name}
                   </span>
                   {isActive && (
-                    <span className="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-tracker-accent text-tracker-accentText">
+                    <span className="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-tracker-accent text-tracker-accentText">
                       Active
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-tracker-textMuted mb-3 leading-relaxed">
+                <p className="text-xs sm:text-[13px] text-tracker-textMuted mb-3.5 leading-relaxed">
                   {def.description}
                 </p>
                 <div className="flex items-center gap-2">
@@ -238,7 +238,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   {tpl.exercises?.map((e) => (
                     <span
                       key={e.id}
-                      className="px-2 py-0.5 rounded-md bg-tracker-surface text-[10px] text-tracker-textMuted border border-tracker-border/50"
+                      className="px-2.5 py-0.5 rounded-md bg-tracker-surface text-xs text-tracker-textMuted border border-tracker-border/50"
                     >
                       {e.name} ({e.default_sets} sets)
                     </span>

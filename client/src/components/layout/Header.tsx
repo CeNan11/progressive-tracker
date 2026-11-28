@@ -50,11 +50,11 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="md:hidden w-8 h-8 rounded-lg bg-tracker-surface border border-tracker-accent/40 flex items-center justify-center text-tracker-accent">
           <Dumbbell className="w-4 h-4" />
         </div>
-        <div>
-          <h2 className="text-lg sm:text-xl font-bold text-tracker-text">
+        <div className="space-y-0.5">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-tracker-text leading-tight">
             {getTabTitle(currentTab)}
           </h2>
-          <p className="text-xs text-tracker-textMuted hidden sm:block">
+          <p className="text-xs sm:text-[13px] text-tracker-textMuted hidden sm:block">
             {todayStr} • Fixed-Weight Dumbbells Progressive Overload
           </p>
         </div>

@@ -28,7 +28,7 @@ export const OverloadBadge: React.FC<OverloadBadgeProps> = ({ comparison, compac
           <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
           <span>+{rep_difference} reps</span>
           {!compact && rep_percentage_change !== undefined && (
-            <span className="text-[10px] text-emerald-400/80 font-normal">
+            <span className="text-xs text-emerald-400/90 font-normal">
               (+{rep_percentage_change}%)
             </span>
           )}
@@ -58,15 +58,15 @@ export const OverloadBadge: React.FC<OverloadBadgeProps> = ({ comparison, compac
 
       {/* Target Status indicator */}
       {!compact && target_state === 'target_achieved' && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-tracker-accent/20 text-tracker-accentLight border border-tracker-accent/40">
-          <Target className="w-3 h-3 text-tracker-accent" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-semibold bg-tracker-accent/20 text-tracker-accentLight border border-tracker-accent/40">
+          <Target className="w-3.5 h-3.5 text-tracker-accent" />
           <span>Target Achieved</span>
         </span>
       )}
 
       {!compact && target_state === 'approaching' && (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium bg-amber-950/40 text-amber-200 border border-amber-700/30">
-          <Target className="w-3 h-3 text-amber-400" />
+        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-xs font-medium bg-amber-950/40 text-amber-200 border border-amber-700/30">
+          <Target className="w-3.5 h-3.5 text-amber-400" />
           <span>Approaching Target</span>
         </span>
       )}

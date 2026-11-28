@@ -100,25 +100,25 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
       {/* Top Header & Exercise Selector */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl font-bold text-tracker-text flex items-center gap-2">
+        <div className="space-y-1 max-w-2xl">
+          <h2 className="text-2xl font-bold tracking-tight text-tracker-text flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-tracker-accent" />
             Exercise Progress History
           </h2>
-          <p className="text-xs text-tracker-textMuted mt-1">
+          <p className="text-sm text-tracker-textMuted leading-relaxed">
             Analyze historical repetition overload and unlock personal bests with fixed dumbbells.
           </p>
         </div>
 
         {/* Exercise Picker Dropdown */}
         <div className="w-full sm:w-72">
-          <label className="text-[10px] text-tracker-textDim uppercase font-bold block mb-1">
+          <label className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block mb-1.5">
             Select Exercise
           </label>
           <select
             value={selectedExerciseId || ''}
             onChange={(e) => setSelectedExerciseId(parseInt(e.target.value, 10))}
-            className="w-full bg-tracker-surface border border-tracker-border rounded-xl px-3 py-2 text-xs font-semibold text-tracker-text focus:outline-none focus:border-tracker-accent"
+            className="w-full bg-tracker-surface border border-tracker-border rounded-xl px-3.5 py-2.5 text-sm font-semibold text-tracker-text focus:outline-none focus:border-tracker-accent"
           >
             {exercises.map((ex) => (
               <option key={ex.id} value={ex.id}>
@@ -139,48 +139,48 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
           {/* Key Metrics Overview Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* PR Card */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 shadow-sm">
-              <span className="text-[10px] uppercase font-bold text-tracker-textDim block mb-1">
+            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1">
+              <span className="text-xs uppercase font-bold tracking-wider text-tracker-textDim block">
                 All-Time PR
               </span>
               <p className="text-2xl font-extrabold text-amber-300 font-mono-numbers flex items-center gap-1.5">
                 <Trophy className="w-5 h-5 text-amber-400" />
                 {stats.personal_record_total_reps} reps
               </p>
-              <span className="text-[11px] text-tracker-textMuted mt-1 block">
+              <span className="text-xs text-tracker-textMuted block">
                 Highest session volume
               </span>
             </div>
 
             {/* Current Weight Card */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 shadow-sm">
-              <span className="text-[10px] uppercase font-bold text-tracker-textDim block mb-1">
-                Fixed Dumbbell Weight
+            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1">
+              <span className="text-xs uppercase font-bold tracking-wider text-tracker-textDim block">
+                Fixed Weight
               </span>
               <p className="text-2xl font-extrabold text-tracker-accent font-mono-numbers">
                 {stats.exercise.default_weight} kg
               </p>
-              <span className="text-[11px] text-tracker-textMuted mt-1 block">
+              <span className="text-xs text-tracker-textMuted block">
                 Target: {stats.exercise.target_min_reps}–{stats.exercise.target_max_reps} reps/set
               </span>
             </div>
 
             {/* Total Times Performed */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 shadow-sm">
-              <span className="text-[10px] uppercase font-bold text-tracker-textDim block mb-1">
+            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1">
+              <span className="text-xs uppercase font-bold tracking-wider text-tracker-textDim block">
                 Times Logged
               </span>
               <p className="text-2xl font-extrabold text-tracker-text font-mono-numbers">
                 {stats.total_sessions_performed}
               </p>
-              <span className="text-[11px] text-tracker-textMuted mt-1 block">
+              <span className="text-xs text-tracker-textMuted block">
                 Completed workout logs
               </span>
             </div>
 
             {/* Latest Overload Delta */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 shadow-sm">
-              <span className="text-[10px] uppercase font-bold text-tracker-textDim block mb-1">
+            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1">
+              <span className="text-xs uppercase font-bold tracking-wider text-tracker-textDim block">
                 Latest vs Previous
               </span>
               {repDelta !== null ? (
@@ -190,14 +190,14 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
                   }`}>
                     {repDelta > 0 ? `+${repDelta}` : repDelta} reps
                   </p>
-                  <span className="text-[11px] text-tracker-textMuted mt-1 block">
+                  <span className="text-xs text-tracker-textMuted mt-1 block">
                     {latest?.total_reps} vs {previous?.total_reps} reps
                   </span>
                 </div>
               ) : (
                 <div>
                   <p className="text-sm font-semibold text-tracker-textDim mt-1">Baseline session</p>
-                  <span className="text-[11px] text-tracker-textMuted block">Need 2+ sessions for delta</span>
+                  <span className="text-xs text-tracker-textMuted block">Need 2+ sessions for delta</span>
                 </div>
               )}
             </div>
@@ -210,37 +210,37 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
           >
             {latest ? (
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {latest.sets.map((s) => (
                     <div
                       key={s.set_number}
-                      className="px-3 py-2 rounded-xl bg-tracker-bg border border-tracker-border text-center min-w-[64px]"
+                      className="px-3.5 py-2.5 rounded-xl bg-tracker-bg border border-tracker-border text-center min-w-[68px]"
                     >
-                      <span className="text-[10px] uppercase font-bold text-tracker-textDim block">
+                      <span className="text-xs uppercase font-bold text-tracker-textDim block">
                         Set {s.set_number}
                       </span>
                       <span className="text-lg font-extrabold text-tracker-text font-mono-numbers">
                         {s.repetitions}
                       </span>
-                      <span className="text-[10px] text-tracker-textMuted ml-0.5">r</span>
+                      <span className="text-xs text-tracker-textMuted ml-0.5">r</span>
                     </div>
                   ))}
-                  <div className="px-3.5 py-2 rounded-xl bg-tracker-accent/15 border border-tracker-accent/40 text-center">
-                    <span className="text-[10px] uppercase font-bold text-tracker-accent block">Total</span>
+                  <div className="px-4 py-2.5 rounded-xl bg-tracker-accent/15 border border-tracker-accent/40 text-center">
+                    <span className="text-xs uppercase font-bold text-tracker-accent block">Total</span>
                     <span className="text-lg font-extrabold text-tracker-accent font-mono-numbers">
                       {latest.total_reps}
                     </span>
-                    <span className="text-[10px] text-tracker-textMuted ml-0.5">reps</span>
+                    <span className="text-xs text-tracker-textMuted ml-1">reps</span>
                   </div>
                 </div>
 
-                <div className="p-3 rounded-xl bg-tracker-bg/80 border border-tracker-border/60 text-xs space-y-1">
+                <div className="p-3.5 rounded-xl bg-tracker-bg/80 border border-tracker-border/60 text-sm space-y-1 leading-relaxed">
                   <p className="font-bold text-amber-300 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    <Sparkles className="w-4 h-4 text-amber-400" />
                     Next Session Target: Beat {latest.total_reps} total reps
                   </p>
                   {lastSetReps !== null && (
-                    <p className="text-tracker-textMuted">
+                    <p className="text-xs text-tracker-textMuted">
                       Last set was <strong className="text-tracker-text">{lastSetReps} reps</strong> — aim for{' '}
                       <strong className="text-emerald-400">{lastSetReps + 1}+ reps</strong> or add +1 rep on any set.
                     </p>
@@ -248,7 +248,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
                 </div>
               </div>
             ) : (
-              <p className="text-xs text-tracker-textMuted">
+              <p className="text-sm text-tracker-textMuted leading-relaxed">
                 Log your first workout with {stats.exercise.name} to track your last reps and overload targets.
               </p>
             )}
@@ -265,9 +265,9 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
                     key={r.label}
                     onClick={() => setTimeRange(r.value)}
                     className={`
-                      px-2.5 py-1 rounded-lg text-xs font-semibold transition-all
+                      px-3 py-1.5 rounded-lg text-xs font-semibold transition-all
                       ${timeRange === r.value 
-                        ? 'bg-tracker-accent text-white font-bold shadow-sm' 
+                        ? 'bg-tracker-accent text-tracker-accentText font-bold shadow-sm' 
                         : 'text-tracker-textMuted hover:text-tracker-text'
                       }
                     `}
@@ -338,14 +338,14 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
           >
             {stats.history && stats.history.length > 0 ? (
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full text-left text-sm">
                   <thead>
-                    <tr className="border-b border-tracker-border/70 text-tracker-textDim uppercase tracking-wider font-semibold">
-                      <th className="py-2.5 px-3">Date</th>
-                      <th className="py-2.5 px-3">Weight</th>
-                      <th className="py-2.5 px-3">Sets & Repetitions</th>
-                      <th className="py-2.5 px-3 text-right">Total Reps</th>
-                      <th className="py-2.5 px-3 text-right">PR Status</th>
+                    <tr className="border-b border-tracker-border/70 text-xs text-tracker-textDim uppercase tracking-wider font-semibold">
+                      <th className="py-3 px-3.5">Date</th>
+                      <th className="py-3 px-3.5">Weight</th>
+                      <th className="py-3 px-3.5">Sets &amp; Repetitions</th>
+                      <th className="py-3 px-3.5 text-right">Total Reps</th>
+                      <th className="py-3 px-3.5 text-right">PR Status</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-tracker-border/40">
@@ -354,31 +354,31 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
 
                       return (
                         <tr key={entry.session_id} className="hover:bg-tracker-surfaceLight/30 transition-colors">
-                          <td className="py-3 px-3 font-semibold text-tracker-text">
+                          <td className="py-3.5 px-3.5 font-semibold text-tracker-text">
                             {entry.date}
                           </td>
-                          <td className="py-3 px-3 text-tracker-accent font-mono-numbers font-bold">
+                          <td className="py-3.5 px-3.5 text-tracker-accent font-mono-numbers font-bold">
                             {entry.weight_used} kg
                           </td>
-                          <td className="py-3 px-3">
+                          <td className="py-3.5 px-3.5">
                             <div className="flex flex-wrap items-center gap-1.5">
                               {entry.sets.map((s) => (
                                 <span
                                   key={s.set_number}
-                                  className="px-2 py-0.5 rounded-md bg-tracker-bg border border-tracker-border/60 text-[11px] font-mono-numbers"
+                                  className="px-2.5 py-0.5 rounded-md bg-tracker-bg border border-tracker-border/60 text-xs font-mono-numbers"
                                 >
                                   {s.repetitions}
                                 </span>
                               ))}
                             </div>
                           </td>
-                          <td className="py-3 px-3 text-right font-extrabold text-tracker-text font-mono-numbers text-sm">
+                          <td className="py-3.5 px-3.5 text-right font-extrabold text-tracker-text font-mono-numbers text-base">
                             {entry.total_reps}
                           </td>
-                          <td className="py-3 px-3 text-right">
+                          <td className="py-3.5 px-3.5 text-right">
                             {isPr ? (
-                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-[10px] font-bold">
-                                <Trophy className="w-3 h-3 text-amber-400" /> PR
+                              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40 text-xs font-bold">
+                                <Trophy className="w-3.5 h-3.5 text-amber-400" /> PR
                               </span>
                             ) : (
                               <span className="text-tracker-textDim">--</span>
@@ -391,7 +391,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
                 </table>
               </div>
             ) : (
-              <p className="text-xs text-tracker-textMuted py-4 text-center">
+              <p className="text-sm text-tracker-textMuted py-4 text-center">
                 No logs recorded for this exercise yet.
               </p>
             )}
