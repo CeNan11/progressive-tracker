@@ -10,6 +10,16 @@ export type MuscleGroup =
 
 export type SessionStatus = 'in_progress' | 'completed' | 'skipped' | 'rest';
 
+export interface LastPerformanceSummary {
+  session_id: number;
+  workout_date: string;
+  days_ago?: number | null;
+  weight_used: number;
+  sets: { set_number: number; repetitions: number }[];
+  total_reps: number;
+  last_set_reps: number | null;
+}
+
 export interface Exercise {
   id: number;
   name: string;
@@ -22,6 +32,7 @@ export interface Exercise {
   times_performed?: number;
   last_performed_date?: string | null;
   personal_record_reps?: number;
+  last_performance?: LastPerformanceSummary | null;
 }
 
 export interface TemplateExerciseItem extends Exercise {
@@ -105,6 +116,8 @@ export interface OverloadComparison {
   previous_date?: string;
   previous_sets?: { set_number: number; repetitions: number }[];
   previous_total_reps?: number;
+  previous_last_set_reps?: number;
+  weight_difference?: number;
   rep_difference?: number;
   rep_percentage_change?: number;
   performance_state: 'improved' | 'maintained' | 'decreased' | 'first_time';
@@ -138,6 +151,13 @@ export interface ExerciseStats {
   }[];
 }
 
+export interface DashboardTemplateSummary extends WorkoutTemplate {
+  last_performed_date?: string | null;
+  days_since_last?: number | null;
+  last_total_reps?: number | null;
+  sessions_count?: number;
+}
+
 export interface DashboardSummary {
   user: { username: string };
   today_schedule: {
@@ -155,7 +175,15 @@ export interface DashboardSummary {
     current_streak: number;
     total_repetitions: number;
     total_personal_records: number;
+    last_workout?: {
+      id: number;
+      workout_type: string;
+      workout_date: string;
+      days_ago: number | null;
+    } | null;
   };
+  templates?: DashboardTemplateSummary[];
+  exercise_snapshots?: Exercise[];
   recent_sessions: WorkoutSession[];
   weekly_consistency: {
     day: string;

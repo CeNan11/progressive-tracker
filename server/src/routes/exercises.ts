@@ -28,12 +28,21 @@ router.get('/', (req: Request, res: Response) => {
 
     const exercises = db.prepare(query).all(...params) as any[];
 
-    // Add personal record for each exercise
+    // Add personal record and last performance for each exercise
     const result = exercises.map(ex => {
       const pr = OverloadService.getPersonalRecord(ex.id);
+      const previous = OverloadService.getPreviousPerformance(ex.id);
       return {
         ...ex,
         personal_record_reps: pr,
+        last_performance: previous ? {
+          session_id: previous.session_id,
+          workout_date: previous.workout_date,
+          weight_used: previous.weight_used,
+          sets: previous.sets,
+          total_reps: previous.total_reps,
+          last_set_reps: previous.last_set_reps,
+        } : null,
       };
     });
 

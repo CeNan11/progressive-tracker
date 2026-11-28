@@ -1,32 +1,31 @@
-import React, { useEffect, useState, useRef } from 'react';
+import React, { useEffect, useState } from 'react';
 import { 
   Play, 
   Pause, 
   CheckCircle2, 
   Plus, 
+  Minus,
   Trash2, 
   Trophy, 
   Flame, 
   ArrowLeft, 
-  Info, 
-  AlertTriangle,
-  RotateCcw,
-  Sparkles,
+  AlertCircle,
   TrendingUp,
-  Dumbbell
+  Calendar,
+  History,
+  Sparkles,
+  Moon
 } from 'lucide-react';
 import { api } from '../services/api';
 import { 
   Exercise, 
   WorkoutTemplate, 
-  WorkoutSession, 
-  OverloadComparison 
 } from '../types';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
-import { OverloadBadge } from '../components/common/OverloadBadge';
 import { Modal } from '../components/common/Modal';
+import { getLocalDateString, formatDaysAgo } from '../utils/date';
 
 interface ActiveSet {
   set_number: number;
@@ -44,8 +43,11 @@ interface ActiveExercise {
   notes?: string;
   skipped: boolean;
   sets: ActiveSet[];
+  previous_sets?: { set_number: number; repetitions: number }[];
+  previous_weight?: number;
   previous_total?: number;
   previous_date?: string;
+  previous_last_set_reps?: number | null;
   personal_record?: number;
 }
 
@@ -64,10 +66,12 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 }) => {
   const [workoutType, setWorkoutType] = useState<string>(initialWorkoutType || 'Arms');
   const [templateId, setTemplateId] = useState<number | null>(initialTemplateId || null);
+  const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
   const [exercises, setExercises] = useState<ActiveExercise[]>([]);
   const [availableExercises, setAvailableExercises] = useState<Exercise[]>([]);
   const [workoutNotes, setWorkoutNotes] = useState<string>('');
-  const [workoutDate, setWorkoutDate] = useState<string>(new Date().toISOString().split('T')[0]);
+  const [workoutDate, setWorkoutDate] = useState<string>(getLocalDateString());
+  const [validationError, setValidationError] = useState<string | null>(null);
   
   // Workout timer
   const [durationSeconds, setDurationSeconds] = useState<number>(0);
@@ -75,6 +79,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
   
   // Loading & Saving states
   const [loading, setLoading] = useState<boolean>(true);
+  const [switchingRoutine, setSwitchingRoutine] = useState<boolean>(false);
   const [saving, setSaving] = useState<boolean>(false);
   const [showExitConfirm, setShowExitConfirm] = useState<boolean>(false);
   const [showAddExerciseModal, setShowAddExerciseModal] = useState<boolean>(false);
@@ -91,118 +96,130 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
     return () => clearInterval(interval);
   }, [isTimerRunning]);
 
+  const buildActiveExercise = async (
+    ex: {
+      id: number;
+      name: string;
+      muscle_group: string;
+      default_weight: number;
+      target_min_reps: number;
+      target_max_reps: number;
+      notes?: string | null;
+      default_sets?: number;
+    }
+  ): Promise<ActiveExercise> => {
+    const prev = await api.getExercisePrevious(ex.id).catch(() => ({ previous: null, personal_record: 0 }));
+    const prevSets: { set_number: number; repetitions: number }[] = prev.previous?.sets || [];
+    const defaultSetsCount = Math.max(ex.default_sets || 3, prevSets.length || 0, 1);
+
+    const sets: ActiveSet[] = [];
+    for (let i = 1; i <= defaultSetsCount; i++) {
+      const prevSet = prevSets.find((ps) => ps.set_number === i);
+      sets.push({
+        set_number: i,
+        repetitions: '',
+        previous_reps: prevSet ? prevSet.repetitions : undefined,
+      });
+    }
+
+    return {
+      exercise_id: ex.id,
+      name: ex.name,
+      muscle_group: ex.muscle_group,
+      weight_used: prev.previous?.weight_used ?? ex.default_weight ?? 10,
+      target_min_reps: ex.target_min_reps || 8,
+      target_max_reps: ex.target_max_reps || 12,
+      notes: ex.notes || undefined,
+      skipped: false,
+      sets,
+      previous_sets: prevSets,
+      previous_weight: prev.previous?.weight_used,
+      previous_total: prev.previous?.total_reps,
+      previous_date: prev.previous?.workout_date,
+      previous_last_set_reps: prev.previous?.last_set_reps ?? (prevSets.length > 0 ? prevSets[prevSets.length - 1].repetitions : null),
+      personal_record: prev.personal_record,
+    };
+  };
+
+  const loadRoutineExercises = async (
+    targetTplId: number | null | undefined,
+    targetType: string | undefined,
+    allExercisesList: Exercise[],
+    allTemplatesList: WorkoutTemplate[]
+  ) => {
+    setValidationError(null);
+
+    if (targetType?.toLowerCase() === 'rest') {
+      setWorkoutType('Rest');
+      setTemplateId(null);
+      setExercises([]);
+      return;
+    }
+
+    if (targetType?.toLowerCase() === 'custom') {
+      setWorkoutType('Custom');
+      setTemplateId(null);
+      setExercises([]);
+      setShowAddExerciseModal(true);
+      return;
+    }
+
+    setWorkoutType(targetType || 'Workout');
+    setTemplateId(targetTplId || null);
+
+    let templateData: WorkoutTemplate | null = null;
+    if (targetTplId) {
+      templateData = allTemplatesList.find(t => t.id === targetTplId) || null;
+      if (!templateData || !templateData.exercises) {
+        try {
+          templateData = await api.getTemplate(targetTplId);
+        } catch {
+          templateData = null;
+        }
+      }
+    }
+
+    let initialList: ActiveExercise[] = [];
+    if (templateData && templateData.exercises && templateData.exercises.length > 0) {
+      initialList = await Promise.all(templateData.exercises.map(te => buildActiveExercise(te)));
+    } else {
+      const matched = allExercisesList
+        .filter(e => (targetType ? e.muscle_group.toLowerCase() === targetType.toLowerCase() : true))
+        .slice(0, 4);
+      initialList = await Promise.all(matched.map(ex => buildActiveExercise(ex)));
+    }
+
+    setExercises(initialList);
+  };
+
   // Load template, exercises and historical data
   useEffect(() => {
     const initSession = async () => {
       try {
         setLoading(true);
-        const allExercises = await api.getExercises();
+        const [allExercises, allTemplates] = await Promise.all([
+          api.getExercises(),
+          api.getTemplates(),
+        ]);
         setAvailableExercises(allExercises);
+        setTemplates(allTemplates);
 
-        let targetTplId = initialTemplateId;
+        let targetTplId: number | null | undefined = initialTemplateId;
         let targetType = initialWorkoutType;
 
-        // If no template passed, get today's scheduled workout
-        if (!targetTplId) {
-          const today = await api.getTodaySchedule();
-          if (today?.scheduled_item) {
+        // If no template/type passed, pick next suggested workout from rotation (never trap user on Rest)
+        if (!targetTplId && !targetType) {
+          const today = await api.getTodaySchedule().catch(() => null);
+          if (today?.scheduled_item && today.scheduled_item.workout_type?.toLowerCase() !== 'rest') {
             targetTplId = today.scheduled_item.template_id;
             targetType = today.scheduled_item.workout_type;
+          } else if (allTemplates.length > 0) {
+            targetTplId = allTemplates[0].id;
+            targetType = allTemplates[0].name;
           }
         }
 
-        if (targetType) setWorkoutType(targetType);
-        if (targetTplId) setTemplateId(targetTplId);
-
-        // If rest day selected
-        if (targetType?.toLowerCase() === 'rest') {
-          setLoading(false);
-          return;
-        }
-
-        // Fetch template details if available
-        let templateData: WorkoutTemplate | null = null;
-        if (targetTplId) {
-          try {
-            templateData = await api.getTemplate(targetTplId);
-          } catch {
-            templateData = null;
-          }
-        }
-
-        let initialList: ActiveExercise[] = [];
-
-        if (templateData && templateData.exercises && templateData.exercises.length > 0) {
-          initialList = await Promise.all(
-            templateData.exercises.map(async (te) => {
-              const prev = await api.getExercisePrevious(te.id).catch(() => ({ previous: null, personal_record: 0 }));
-              const prevSets = prev.previous?.sets || [];
-              const defaultSetsCount = te.default_sets || 3;
-
-              const sets: ActiveSet[] = [];
-              for (let i = 1; i <= defaultSetsCount; i++) {
-                const prevSet = prevSets.find((ps: any) => ps.set_number === i);
-                sets.push({
-                  set_number: i,
-                  repetitions: '',
-                  previous_reps: prevSet ? prevSet.repetitions : undefined,
-                });
-              }
-
-              return {
-                exercise_id: te.id,
-                name: te.name,
-                muscle_group: te.muscle_group,
-                weight_used: te.default_weight || 10,
-                target_min_reps: te.target_min_reps || 8,
-                target_max_reps: te.target_max_reps || 12,
-                notes: te.notes || undefined,
-                skipped: false,
-                sets,
-                previous_total: prev.previous?.total_reps,
-                previous_date: prev.previous?.workout_date,
-                personal_record: prev.personal_record,
-              };
-            })
-          );
-        } else {
-          // Fallback: pick exercises for this muscle group
-          const matched = allExercises.filter(e => 
-            targetType ? e.muscle_group.toLowerCase() === targetType.toLowerCase() : true
-          ).slice(0, 4);
-
-          initialList = await Promise.all(
-            matched.map(async (ex) => {
-              const prev = await api.getExercisePrevious(ex.id).catch(() => ({ previous: null, personal_record: 0 }));
-              const prevSets = prev.previous?.sets || [];
-              const sets: ActiveSet[] = [1, 2, 3].map(setNum => {
-                const prevSet = prevSets.find((ps: any) => ps.set_number === setNum);
-                return {
-                  set_number: setNum,
-                  repetitions: '',
-                  previous_reps: prevSet ? prevSet.repetitions : undefined,
-                };
-              });
-
-              return {
-                exercise_id: ex.id,
-                name: ex.name,
-                muscle_group: ex.muscle_group,
-                weight_used: ex.default_weight || 10,
-                target_min_reps: ex.target_min_reps || 8,
-                target_max_reps: ex.target_max_reps || 12,
-                notes: ex.notes || undefined,
-                skipped: false,
-                sets,
-                previous_total: prev.previous?.total_reps,
-                previous_date: prev.previous?.workout_date,
-                personal_record: prev.personal_record,
-              };
-            })
-          );
-        }
-
-        setExercises(initialList);
+        await loadRoutineExercises(targetTplId, targetType, allExercises, allTemplates);
       } catch (err) {
         console.error('Failed to init session:', err);
       } finally {
@@ -213,6 +230,19 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
     initSession();
   }, [initialTemplateId, initialWorkoutType]);
 
+  const handleSwitchRoutine = async (tpl: WorkoutTemplate | null, typeName: string) => {
+    if (completedSetsCount > 0) {
+      const confirmed = window.confirm('Switch routine? Current entered sets in this session will be cleared.');
+      if (!confirmed) return;
+    }
+    try {
+      setSwitchingRoutine(true);
+      await loadRoutineExercises(tpl?.id ?? null, typeName, availableExercises, templates);
+    } finally {
+      setSwitchingRoutine(false);
+    }
+  };
+
   const formatTimer = (totalSeconds: number) => {
     const mins = Math.floor(totalSeconds / 60);
     const secs = totalSeconds % 60;
@@ -220,9 +250,32 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
   };
 
   const handleRepChange = (exerciseIdx: number, setIdx: number, val: string) => {
+    setValidationError(null);
     const updated = [...exercises];
-    const parsed = val === '' ? '' : Math.max(0, parseInt(val, 10));
+    const parsed = val === '' ? '' : Math.max(0, parseInt(val, 10) || 0);
     updated[exerciseIdx].sets[setIdx].repetitions = parsed;
+    setExercises(updated);
+  };
+
+  const stepRep = (exerciseIdx: number, setIdx: number, delta: number) => {
+    setValidationError(null);
+    const updated = [...exercises];
+    const current = updated[exerciseIdx].sets[setIdx].repetitions;
+    const prevReps = updated[exerciseIdx].sets[setIdx].previous_reps;
+    let nextVal: number;
+    if (current === '') {
+      nextVal = Math.max(0, (prevReps ?? 8) + delta);
+    } else {
+      nextVal = Math.max(0, current + delta);
+    }
+    updated[exerciseIdx].sets[setIdx].repetitions = nextVal;
+    setExercises(updated);
+  };
+
+  const quickFillRep = (exerciseIdx: number, setIdx: number, value: number) => {
+    setValidationError(null);
+    const updated = [...exercises];
+    updated[exerciseIdx].sets[setIdx].repetitions = Math.max(0, value);
     setExercises(updated);
   };
 
@@ -235,12 +288,13 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 
   const addSet = (exerciseIdx: number) => {
     const updated = [...exercises];
-    const currentSets = updated[exerciseIdx].sets;
-    const newSetNum = currentSets.length + 1;
-    currentSets.push({
+    const ex = updated[exerciseIdx];
+    const newSetNum = ex.sets.length + 1;
+    const prevSet = ex.previous_sets?.find(ps => ps.set_number === newSetNum);
+    ex.sets.push({
       set_number: newSetNum,
       repetitions: '',
-      previous_reps: undefined,
+      previous_reps: prevSet ? prevSet.repetitions : undefined,
     });
     setExercises(updated);
   };
@@ -249,9 +303,10 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
     const updated = [...exercises];
     if (updated[exerciseIdx].sets.length <= 1) return;
     updated[exerciseIdx].sets.splice(setIdx, 1);
-    // Renumber remaining sets
     updated[exerciseIdx].sets.forEach((s, idx) => {
       s.set_number = idx + 1;
+      const prevSet = updated[exerciseIdx].previous_sets?.find(ps => ps.set_number === idx + 1);
+      s.previous_reps = prevSet ? prevSet.repetitions : undefined;
     });
     setExercises(updated);
   };
@@ -263,32 +318,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
   };
 
   const addExerciseToSession = async (exercise: Exercise) => {
-    const prev = await api.getExercisePrevious(exercise.id).catch(() => ({ previous: null, personal_record: 0 }));
-    const prevSets = prev.previous?.sets || [];
-    const sets: ActiveSet[] = [1, 2, 3].map(setNum => {
-      const prevSet = prevSets.find((ps: any) => ps.set_number === setNum);
-      return {
-        set_number: setNum,
-        repetitions: '',
-        previous_reps: prevSet ? prevSet.repetitions : undefined,
-      };
-    });
-
-    const newActiveEx: ActiveExercise = {
-      exercise_id: exercise.id,
-      name: exercise.name,
-      muscle_group: exercise.muscle_group,
-      weight_used: exercise.default_weight || 10,
-      target_min_reps: exercise.target_min_reps || 8,
-      target_max_reps: exercise.target_max_reps || 12,
-      notes: exercise.notes || undefined,
-      skipped: false,
-      sets,
-      previous_total: prev.previous?.total_reps,
-      previous_date: prev.previous?.workout_date,
-      personal_record: prev.personal_record,
-    };
-
+    const newActiveEx = await buildActiveExercise(exercise);
     setExercises([...exercises, newActiveEx]);
     setShowAddExerciseModal(false);
   };
@@ -298,19 +328,43 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
     const currentTotal = validSets.reduce((sum, s) => sum + (s.repetitions as number), 0);
     const prevTotal = ex.previous_total;
 
+    // Compare against matching sets if still mid-exercise, or full previous total once all sets are entered
+    const allPrevSetsCovered =
+      ex.previous_sets && ex.previous_sets.length > 0
+        ? validSets.length >= ex.previous_sets.length
+        : true;
+
+    const baselineForProgress = allPrevSetsCovered
+      ? prevTotal
+      : validSets.reduce((sum, s) => sum + (s.previous_reps ?? 0), 0);
+
     let delta: number | null = null;
     let percent: number | null = null;
     let state: 'improved' | 'maintained' | 'decreased' | 'first_time' = 'first_time';
 
-    if (prevTotal !== undefined && prevTotal !== null) {
-      delta = currentTotal - prevTotal;
-      percent = prevTotal > 0 ? Math.round((delta / prevTotal) * 100 * 10) / 10 : 0;
-      if (delta > 0) state = 'improved';
-      else if (delta === 0) state = 'maintained';
-      else state = 'decreased';
+    if (prevTotal !== undefined && prevTotal !== null && validSets.length > 0) {
+      if (allPrevSetsCovered) {
+        delta = currentTotal - prevTotal;
+        percent = prevTotal > 0 ? Math.round((delta / prevTotal) * 100 * 10) / 10 : 0;
+      } else if (baselineForProgress !== undefined) {
+        delta = currentTotal - baselineForProgress;
+        percent = baselineForProgress > 0 ? Math.round((delta / baselineForProgress) * 100 * 10) / 10 : 0;
+      }
+
+      if (delta !== null) {
+        if (delta > 0) state = 'improved';
+        else if (delta === 0) state = 'maintained';
+        else state = 'decreased';
+      }
     }
 
-    const isPR = currentTotal > 0 && (ex.personal_record === undefined || currentTotal > ex.personal_record);
+    const weightIncreased =
+      ex.previous_weight !== undefined && ex.weight_used > ex.previous_weight && currentTotal > 0;
+    const isPR =
+      currentTotal > 0 &&
+      ex.personal_record !== undefined &&
+      ex.personal_record > 0 &&
+      currentTotal > ex.personal_record;
 
     return {
       currentTotal,
@@ -319,6 +373,8 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
       percent,
       state,
       isPR,
+      weightIncreased,
+      allPrevSetsCovered,
       hasInput: validSets.length > 0,
     };
   };
@@ -334,27 +390,45 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
   const completedSetsCount = exercises
     .filter(e => !e.skipped)
     .reduce((sum, e) => {
-      return sum + e.sets.filter(s => typeof s.repetitions === 'number' && s.repetitions > 0).length;
+      return sum + e.sets.filter(s => typeof s.repetitions === 'number').length;
     }, 0);
 
   // Save workout
   const handleSaveWorkout = async () => {
     try {
-      setSaving(true);
+      setValidationError(null);
       const isRest = workoutType.toLowerCase() === 'rest';
 
-      const payloadExerciseLogs = isRest ? [] : exercises
-        .filter(e => !e.skipped)
-        .map((e, idx) => ({
-          exercise_id: e.exercise_id,
-          weight_used: e.weight_used,
-          exercise_order: idx + 1,
-          notes: e.notes || null,
-          sets: e.sets.map(s => ({
-            set_number: s.set_number,
-            repetitions: typeof s.repetitions === 'number' ? s.repetitions : 0,
-          })),
-        }));
+      const payloadExerciseLogs = isRest
+        ? []
+        : exercises
+            .filter(e => !e.skipped)
+            .map((e) => {
+              const enteredSets = e.sets
+                .filter(s => typeof s.repetitions === 'number')
+                .map((s, idx) => ({
+                  set_number: idx + 1,
+                  repetitions: s.repetitions as number,
+                }));
+              return {
+                exercise_id: e.exercise_id,
+                weight_used: e.weight_used,
+                notes: e.notes || null,
+                sets: enteredSets,
+              };
+            })
+            .filter(e => e.sets.length > 0)
+            .map((e, idx) => ({
+              ...e,
+              exercise_order: idx + 1,
+            }));
+
+      if (!isRest && payloadExerciseLogs.length === 0) {
+        setValidationError('Enter reps for at least one set before saving, or switch to Rest Day.');
+        return;
+      }
+
+      setSaving(true);
 
       const payload = {
         template_id: templateId,
@@ -374,8 +448,10 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
       exercises.forEach(e => {
         if (!e.skipped) {
           const stats = calculateExerciseStats(e);
-          if (stats.isPR) prs++;
-          if (stats.state === 'improved') improvements++;
+          if (stats.hasInput) {
+            if (stats.isPR) prs++;
+            if (stats.state === 'improved' || stats.weightIncreased) improvements++;
+          }
         }
       });
 
@@ -388,7 +464,8 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
         improvements,
       });
     } catch (err: any) {
-      alert(`Error saving workout: ${err.message}`);
+      setValidationError(err.message || 'Error saving workout');
+    } finally {
       setSaving(false);
     }
   };
@@ -397,22 +474,88 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
     return (
       <div className="flex flex-col items-center justify-center min-h-[60vh] gap-3">
         <div className="animate-spin w-8 h-8 border-3 border-tracker-accent border-t-transparent rounded-full" />
-        <p className="text-sm text-tracker-textMuted">Loading workout session template...</p>
+        <p className="text-sm text-tracker-textMuted">Loading workout &amp; last rep history...</p>
       </div>
     );
   }
 
-  // Rest Day Logging Interface
+  const RoutineSwitcherBar = () => (
+    <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-3 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-tracker-textDim mr-1">
+          Split:
+        </span>
+        {templates.map((tpl) => {
+          const isSelected = templateId === tpl.id && workoutType.toLowerCase() !== 'rest';
+          return (
+            <button
+              key={tpl.id}
+              onClick={() => handleSwitchRoutine(tpl, tpl.name)}
+              disabled={switchingRoutine}
+              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+                isSelected
+                  ? 'bg-tracker-accent text-tracker-accentText font-bold shadow-sm'
+                  : 'bg-tracker-bg text-tracker-textMuted hover:text-tracker-text border border-tracker-border/60'
+              }`}
+            >
+              {tpl.name}
+            </button>
+          );
+        })}
+        <button
+          onClick={() => handleSwitchRoutine(null, 'Custom')}
+          disabled={switchingRoutine}
+          className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            workoutType.toLowerCase() === 'custom'
+              ? 'bg-tracker-accent text-tracker-accentText font-bold shadow-sm'
+              : 'bg-tracker-bg text-tracker-textMuted hover:text-tracker-text border border-tracker-border/60'
+          }`}
+        >
+          Custom
+        </button>
+        <button
+          onClick={() => handleSwitchRoutine(null, 'Rest')}
+          disabled={switchingRoutine}
+          className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all ${
+            workoutType.toLowerCase() === 'rest'
+              ? 'bg-purple-600/80 text-white font-bold shadow-sm'
+              : 'bg-tracker-bg text-tracker-textMuted hover:text-tracker-text border border-tracker-border/60'
+          }`}
+        >
+          Rest Day
+        </button>
+      </div>
+
+      {/* Optional Date Picker for irregular / backdated logging */}
+      <div className="flex items-center gap-2 text-xs">
+        <Calendar className="w-3.5 h-3.5 text-tracker-textDim" />
+        <label htmlFor="session-date" className="text-tracker-textDim font-semibold">
+          Date:
+        </label>
+        <input
+          id="session-date"
+          type="date"
+          value={workoutDate}
+          onChange={(e) => setWorkoutDate(e.target.value || getLocalDateString())}
+          className="bg-tracker-bg border border-tracker-border rounded-lg px-2 py-1 text-xs text-tracker-text font-mono-numbers focus:outline-none focus:border-tracker-accent"
+        />
+      </div>
+    </div>
+  );
+
+  // Rest Day Logging Interface (with switcher so user is never stuck!)
   if (workoutType.toLowerCase() === 'rest') {
     return (
-      <div className="max-w-xl mx-auto py-8">
+      <div className="max-w-3xl mx-auto py-4 space-y-5">
+        <RoutineSwitcherBar />
+
         <Card className="text-center p-8 space-y-4">
           <div className="w-16 h-16 rounded-2xl bg-purple-950/40 border border-purple-800/40 text-purple-300 mx-auto flex items-center justify-center">
-            <Flame className="w-8 h-8" />
+            <Moon className="w-8 h-8" />
           </div>
-          <h2 className="text-2xl font-bold text-tracker-text">Rest & Recovery Day</h2>
+          <h2 className="text-2xl font-bold text-tracker-text">Rest &amp; Recovery Day</h2>
           <p className="text-sm text-tracker-textMuted max-w-md mx-auto leading-relaxed">
-            Rest is essential for progressive overload. Muscles recover and rebuild stronger during rest periods.
+            Want to work out instead? Pick any split above (like Arms, Back, or Legs). Or log a rest day to keep your rotation moving.
           </p>
           <div className="pt-4 flex justify-center gap-3">
             <Button variant="secondary" onClick={onCancel}>
@@ -428,7 +571,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
   }
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-24">
+    <div className="space-y-5 max-w-4xl mx-auto pb-24">
       {/* Session Top Bar: Timer & Actions */}
       <div className="sticky top-16 z-20 bg-tracker-bg/95 backdrop-blur-md py-3 border-b border-tracker-border/70 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
@@ -455,6 +598,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
               <button
                 onClick={() => setIsTimerRunning(!isTimerRunning)}
                 className="hover:text-tracker-text"
+                title={isTimerRunning ? 'Pause timer' : 'Resume timer'}
               >
                 {isTimerRunning ? <Pause className="w-3 h-3 inline" /> : <Play className="w-3 h-3 inline" />}
               </button>
@@ -486,6 +630,35 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
         </div>
       </div>
 
+      {/* Flexible Split Switcher & Optional Date */}
+      <RoutineSwitcherBar />
+
+      {validationError && (
+        <div className="p-3.5 rounded-xl bg-red-950/40 border border-red-700/50 text-red-300 text-xs flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{validationError}</span>
+        </div>
+      )}
+
+      {/* Empty state for Custom workout */}
+      {exercises.length === 0 && (
+        <Card className="text-center py-12 space-y-3">
+          <Sparkles className="w-8 h-8 text-tracker-accent mx-auto" />
+          <h3 className="text-base font-bold text-tracker-text">No exercises in this session yet</h3>
+          <p className="text-xs text-tracker-textMuted max-w-md mx-auto">
+            Add any exercises you want to train today. Your last recorded reps and weight for each exercise will load automatically.
+          </p>
+          <Button
+            variant="primary"
+            size="md"
+            icon={<Plus className="w-4 h-4" />}
+            onClick={() => setShowAddExerciseModal(true)}
+          >
+            Add Exercises
+          </Button>
+        </Card>
+      )}
+
       {/* Exercises List */}
       <div className="space-y-5">
         {exercises.map((ex, exIdx) => {
@@ -495,7 +668,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
             <div
               key={`${ex.exercise_id}-${exIdx}`}
               className={`
-                rounded-2xl border transition-all p-5 
+                rounded-2xl border transition-all p-4 sm:p-5 
                 ${ex.skipped 
                   ? 'bg-tracker-surface/40 border-tracker-border/40 opacity-60' 
                   : 'bg-tracker-surface border-tracker-border shadow-sm'
@@ -503,7 +676,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
               `}
             >
               {/* Exercise Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-4 border-b border-tracker-border/70">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-tracker-border/70">
                 <div className="flex items-start gap-3">
                   <div className="w-8 h-8 rounded-xl bg-tracker-bg border border-tracker-border flex items-center justify-center text-tracker-accent font-bold text-xs shrink-0 mt-0.5">
                     {exIdx + 1}
@@ -521,7 +694,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                       )}
                     </div>
                     <p className="text-xs text-tracker-textMuted mt-0.5">
-                      Target: {ex.target_min_reps}–{ex.target_max_reps} reps • Fixed weight
+                      Target: {ex.target_min_reps}–{ex.target_max_reps} reps/set
                     </p>
                   </div>
                 </div>
@@ -552,13 +725,52 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 
               {!ex.skipped && (
                 <>
+                  {/* Last Session / Progressive Overload Reference Banner */}
+                  <div className="my-3 px-3 py-2.5 rounded-xl bg-tracker-bg/80 border border-tracker-border/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                    {ex.previous_total !== undefined && ex.previous_sets && ex.previous_sets.length > 0 ? (
+                      <>
+                        <div className="flex flex-wrap items-center gap-2 text-tracker-textMuted">
+                          <History className="w-3.5 h-3.5 text-tracker-accent shrink-0" />
+                          <span className="font-semibold text-tracker-text">
+                            Last ({formatDaysAgo(ex.previous_date)}):
+                          </span>
+                          <span className="font-mono-numbers text-tracker-accent font-bold">
+                            {ex.previous_weight} kg
+                          </span>
+                          <span>•</span>
+                          <span className="font-mono-numbers">
+                            {ex.previous_sets.map(s => s.repetitions).join(' / ')}
+                          </span>
+                          <span className="text-tracker-textDim">
+                            (Total: <strong className="text-tracker-text">{ex.previous_total}</strong>)
+                          </span>
+                        </div>
+
+                        <div className="text-[11px] font-semibold text-amber-300/90 flex items-center gap-1.5 shrink-0">
+                          <Flame className="w-3.5 h-3.5 text-amber-400" />
+                          <span>
+                            Beat {ex.previous_total} reps
+                            {ex.previous_last_set_reps !== null && ex.previous_last_set_reps !== undefined
+                              ? ` (last set was ${ex.previous_last_set_reps})`
+                              : ''}
+                          </span>
+                        </div>
+                      </>
+                    ) : (
+                      <div className="flex items-center gap-2 text-tracker-textMuted">
+                        <Sparkles className="w-3.5 h-3.5 text-tracker-accent" />
+                        <span>First session for {ex.name} — log your reps to set your progressive overload baseline.</span>
+                      </div>
+                    )}
+                  </div>
+
                   {/* Sets Input Grid */}
                   <div className="space-y-2.5 mb-4">
                     <div className="grid grid-cols-12 gap-2 text-[11px] font-semibold text-tracker-textDim uppercase tracking-wider px-2">
                       <div className="col-span-2 sm:col-span-1 text-center">Set</div>
-                      <div className="col-span-4 sm:col-span-3 text-center">Previous Reps</div>
-                      <div className="col-span-5 sm:col-span-4 text-center">Current Reps</div>
-                      <div className="col-span-1 sm:col-span-4 text-center sm:text-left">Delta</div>
+                      <div className="col-span-3 sm:col-span-3 text-center">Last Reps</div>
+                      <div className="col-span-5 sm:col-span-5 text-center">Current Reps</div>
+                      <div className="col-span-2 sm:col-span-3 text-right sm:text-left">Delta</div>
                     </div>
 
                     {ex.sets.map((set, setIdx) => {
@@ -570,52 +782,89 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                       return (
                         <div
                           key={`${set.set_number}-${setIdx}`}
-                          className="grid grid-cols-12 gap-2 items-center bg-tracker-bg/50 border border-tracker-border/60 rounded-xl p-2 sm:p-2.5"
+                          className="grid grid-cols-12 gap-1.5 sm:gap-2 items-center bg-tracker-bg/50 border border-tracker-border/60 rounded-xl p-2 sm:p-2.5"
                         >
                           {/* Set Number */}
                           <div className="col-span-2 sm:col-span-1 text-center font-bold text-xs text-tracker-textMuted">
                             #{set.set_number}
                           </div>
 
-                          {/* Previous Reps Display */}
-                          <div className="col-span-4 sm:col-span-3 text-center">
+                          {/* Previous Reps Display + Quick Fill */}
+                          <div className="col-span-3 sm:col-span-3 flex flex-col items-center justify-center gap-1">
                             {prevReps !== undefined ? (
-                              <span className="inline-block px-2.5 py-1 rounded-lg bg-tracker-surfaceLight text-tracker-textMuted text-xs font-semibold font-mono-numbers border border-tracker-border/50">
-                                {prevReps} reps
-                              </span>
+                              <>
+                                <span className="inline-block px-2 py-0.5 rounded-lg bg-tracker-surfaceLight text-tracker-text text-xs font-bold font-mono-numbers border border-tracker-border/50">
+                                  {prevReps} reps
+                                </span>
+                                {!hasCurrentInput && (
+                                  <div className="flex items-center gap-1">
+                                    <button
+                                      type="button"
+                                      onClick={() => quickFillRep(exIdx, setIdx, prevReps)}
+                                      className="text-[10px] px-1.5 py-0.5 rounded bg-tracker-surface hover:bg-tracker-surfaceLight text-tracker-textMuted border border-tracker-border/60 transition-colors"
+                                      title={`Match last (${prevReps} reps)`}
+                                    >
+                                      ={prevReps}
+                                    </button>
+                                    <button
+                                      type="button"
+                                      onClick={() => quickFillRep(exIdx, setIdx, prevReps + 1)}
+                                      className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-300 border border-emerald-700/50 font-bold transition-colors"
+                                      title={`Progressive overload: +1 rep (${prevReps + 1})`}
+                                    >
+                                      +1
+                                    </button>
+                                  </div>
+                                )}
+                              </>
                             ) : (
                               <span className="text-xs text-tracker-textDim italic">--</span>
                             )}
                           </div>
 
-                          {/* Current Reps Input (Large, touch-friendly) */}
-                          <div className="col-span-5 sm:col-span-4 flex items-center justify-center gap-1.5">
+                          {/* Current Reps Input with Stepper */}
+                          <div className="col-span-5 sm:col-span-5 flex items-center justify-center gap-1">
+                            <button
+                              type="button"
+                              onClick={() => stepRep(exIdx, setIdx, -1)}
+                              className="w-7 h-9 sm:w-8 sm:h-10 rounded-lg bg-tracker-surface border border-tracker-border hover:bg-tracker-surfaceLight text-tracker-textMuted hover:text-tracker-text flex items-center justify-center transition-colors"
+                              title="Decrease reps"
+                            >
+                              <Minus className="w-3.5 h-3.5" />
+                            </button>
                             <input
                               type="number"
                               min="0"
                               max="99"
-                              placeholder="0"
+                              placeholder={prevReps !== undefined ? `${prevReps}` : '0'}
                               value={set.repetitions}
                               onChange={(e) => handleRepChange(exIdx, setIdx, e.target.value)}
-                              className="w-20 sm:w-24 h-11 text-center font-extrabold text-base sm:text-lg rounded-xl bg-tracker-surface border-2 border-tracker-border focus:border-tracker-accent focus:bg-tracker-surfaceLight text-tracker-text font-mono-numbers transition-colors shadow-inner"
+                              className="w-14 sm:w-20 h-10 text-center font-extrabold text-base rounded-xl bg-tracker-surface border-2 border-tracker-border focus:border-tracker-accent focus:bg-tracker-surfaceLight text-tracker-text font-mono-numbers transition-colors shadow-inner"
                             />
-                            <span className="text-xs text-tracker-textDim font-medium">reps</span>
+                            <button
+                              type="button"
+                              onClick={() => stepRep(exIdx, setIdx, 1)}
+                              className="w-7 h-9 sm:w-8 sm:h-10 rounded-lg bg-tracker-surface border border-tracker-border hover:bg-tracker-surfaceLight text-tracker-accent hover:text-tracker-text flex items-center justify-center transition-colors"
+                              title="Increase reps"
+                            >
+                              <Plus className="w-3.5 h-3.5" />
+                            </button>
                           </div>
 
-                          {/* Live Delta & Set Actions */}
-                          <div className="col-span-1 sm:col-span-4 flex items-center justify-between">
-                            <div className="hidden sm:block">
+                          {/* Live Delta & Set Actions (visible on all screen sizes) */}
+                          <div className="col-span-2 sm:col-span-3 flex items-center justify-end sm:justify-between gap-1">
+                            <div>
                               {setDelta !== null && hasCurrentInput ? (
                                 setDelta > 0 ? (
-                                  <span className="text-xs font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-700/40 px-2 py-0.5 rounded-md inline-flex items-center gap-1">
-                                    <TrendingUp className="w-3 h-3" /> +{setDelta}
+                                  <span className="text-[11px] sm:text-xs font-bold text-emerald-400 bg-emerald-950/40 border border-emerald-700/40 px-1.5 sm:px-2 py-0.5 rounded-md inline-flex items-center gap-0.5">
+                                    <TrendingUp className="w-3 h-3 hidden sm:inline" /> +{setDelta}
                                   </span>
                                 ) : setDelta === 0 ? (
-                                  <span className="text-xs font-semibold text-tracker-textMuted bg-tracker-surfaceLight px-2 py-0.5 rounded-md">
+                                  <span className="text-[11px] sm:text-xs font-semibold text-tracker-textMuted bg-tracker-surfaceLight px-1.5 sm:px-2 py-0.5 rounded-md">
                                     =
                                   </span>
                                 ) : (
-                                  <span className="text-xs font-semibold text-stone-400 bg-stone-900/60 border border-stone-700/40 px-2 py-0.5 rounded-md">
+                                  <span className="text-[11px] sm:text-xs font-semibold text-stone-400 bg-stone-900/60 border border-stone-700/40 px-1.5 sm:px-2 py-0.5 rounded-md">
                                     {setDelta}
                                   </span>
                                 )
@@ -623,9 +872,10 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                             </div>
 
                             <button
+                              type="button"
                               onClick={() => removeSet(exIdx, setIdx)}
                               disabled={ex.sets.length <= 1}
-                              className="p-1 rounded text-tracker-textDim hover:text-red-300 disabled:opacity-0 transition-colors ml-auto"
+                              className="p-1 rounded text-tracker-textDim hover:text-red-300 disabled:opacity-0 transition-colors"
                               title="Delete set"
                             >
                               <Trash2 className="w-3.5 h-3.5" />
@@ -655,37 +905,44 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                         <span className="font-bold text-tracker-text text-sm">{exStats.currentTotal}</span>
                         {exStats.prevTotal !== undefined && (
                           <span className="text-tracker-textMuted text-[11px] ml-1">
-                            (Prev: {exStats.prevTotal})
+                            (Last: {exStats.prevTotal})
                           </span>
                         )}
                       </div>
 
                       {/* Overload badge indicator */}
                       {exStats.hasInput && (
-                        <div>
+                        <div className="flex flex-wrap items-center gap-1.5">
                           {exStats.isPR && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 mr-1.5 animate-pulse">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse">
                               <Trophy className="w-3.5 h-3.5 text-amber-400" />
                               New PR!
+                            </span>
+                          )}
+
+                          {exStats.weightIncreased && ex.previous_weight !== undefined && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-tracker-accent/20 text-tracker-accent border border-tracker-accent/40">
+                              +{(ex.weight_used - ex.previous_weight).toFixed(1).replace(/\.0$/, '')} kg weight
                             </span>
                           )}
 
                           {exStats.state === 'improved' && exStats.delta !== null && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-emerald-950/60 text-emerald-300 border border-emerald-600/50">
                               <TrendingUp className="w-3.5 h-3.5 text-emerald-400" />
-                              +{exStats.delta} reps (+{exStats.percent}%)
+                              +{exStats.delta} reps
+                              {exStats.allPrevSetsCovered && exStats.percent !== null ? ` (+${exStats.percent}%)` : ' so far'}
                             </span>
                           )}
 
                           {exStats.state === 'maintained' && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-tracker-surfaceLight text-tracker-textMuted border border-tracker-border">
-                              Maintained
+                              {exStats.allPrevSetsCovered ? 'Matched last' : 'On pace'}
                             </span>
                           )}
 
                           {exStats.state === 'decreased' && exStats.delta !== null && (
                             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-medium bg-stone-900/60 text-stone-300 border border-stone-600/40">
-                              {exStats.delta} reps
+                              {exStats.delta} reps{exStats.allPrevSetsCovered ? '' : ' so far'}
                             </span>
                           )}
                         </div>
@@ -731,7 +988,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
           loading={saving}
           className="px-8 shadow-lg shadow-tracker-accent/30"
         >
-          Finish & Save Workout
+          Finish &amp; Save Workout
         </Button>
       </div>
 
@@ -754,12 +1011,15 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                 <div>
                   <h4 className="text-sm font-bold text-tracker-text">{ae.name}</h4>
                   <p className="text-xs text-tracker-textMuted">
-                    {ae.muscle_group} • Default {ae.default_weight} kg • Target: {ae.target_min_reps}–{ae.target_max_reps} reps
+                    {ae.muscle_group} • {ae.last_performance
+                      ? `Last: ${ae.last_performance.sets.map(s => s.repetitions).join('/')} (${ae.last_performance.total_reps} reps @ ${ae.last_performance.weight_used} kg)`
+                      : `Default ${ae.default_weight} kg • Target: ${ae.target_min_reps}–${ae.target_max_reps} reps`
+                    }
                   </p>
                 </div>
                 <Button
                   size="sm"
-                  variant={alreadyAdded ? "secondary" : "primary"}
+                  variant={alreadyAdded ? 'secondary' : 'primary'}
                   disabled={alreadyAdded}
                   onClick={() => addExerciseToSession(ae)}
                 >
@@ -811,7 +1071,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
             </h3>
 
             <p className="text-xs text-tracker-textMuted max-w-sm mx-auto">
-              Your repetition performance has been persistently saved. Progressive overload recorded!
+              Your repetition performance has been saved. Next time you train these exercises, these reps will be your target to beat!
             </p>
 
             <div className="grid grid-cols-3 gap-2 py-2">
@@ -823,9 +1083,9 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
               </div>
 
               <div className="p-3 rounded-xl bg-tracker-bg border border-tracker-border">
-                <p className="text-[10px] text-tracker-textDim uppercase font-bold">Duration</p>
-                <p className="text-lg font-extrabold text-tracker-text font-mono-numbers">
-                  {saveSuccessSummary.duration} min
+                <p className="text-[10px] text-tracker-textDim uppercase font-bold">Overloaded</p>
+                <p className="text-lg font-extrabold text-emerald-400 font-mono-numbers">
+                  {saveSuccessSummary.improvements} ex
                 </p>
               </div>
 
@@ -839,7 +1099,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 
             <div className="pt-2">
               <Button variant="primary" size="lg" className="w-full" onClick={onFinishWorkout}>
-                View Dashboard & Progress
+                View Dashboard &amp; Progress
               </Button>
             </div>
           </div>

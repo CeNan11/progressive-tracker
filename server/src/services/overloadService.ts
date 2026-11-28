@@ -6,10 +6,20 @@ import { OverloadComparison, MuscleGroup, ExerciseStats } from '../types';
  * Built specifically for fixed-weight dumbbells where rep progression is king.
  */
 export class OverloadService {
+  private static getSessionBoundary(sessionId?: number): { workout_date: string; id: number } | null {
+    if (!sessionId) return null;
+    const row = db.prepare(`
+      SELECT id, workout_date FROM workout_sessions WHERE id = ?
+    `).get(sessionId) as { id: number; workout_date: string } | undefined;
+    return row || null;
+  }
+
   /**
-   * Get the most recent prior performance for an exercise before a given session (or current time)
+   * Get the most recent prior performance for an exercise before a given session (or current time).
+   * Orders chronologically by (workout_date, id) so irregular/backdated entries compare accurately.
    */
   static getPreviousPerformance(exerciseId: number, beforeSessionId?: number) {
+    const boundary = this.getSessionBoundary(beforeSessionId);
     let query = `
       SELECT 
         ws.id as session_id,
@@ -23,9 +33,9 @@ export class OverloadService {
     `;
     const params: any[] = [exerciseId];
 
-    if (beforeSessionId) {
-      query += ` AND ws.id < ?`;
-      params.push(beforeSessionId);
+    if (boundary) {
+      query += ` AND (ws.workout_date < ? OR (ws.workout_date = ? AND ws.id < ?))`;
+      params.push(boundary.workout_date, boundary.workout_date, boundary.id);
     }
 
     query += ` ORDER BY ws.workout_date DESC, ws.id DESC LIMIT 1`;
@@ -47,6 +57,7 @@ export class OverloadService {
     `).all(latestLog.exercise_log_id) as { set_number: number; repetitions: number }[];
 
     const totalReps = sets.reduce((sum, s) => sum + s.repetitions, 0);
+    const lastSetReps = sets.length > 0 ? sets[sets.length - 1].repetitions : null;
 
     return {
       session_id: latestLog.session_id,
@@ -54,6 +65,7 @@ export class OverloadService {
       weight_used: latestLog.weight_used,
       sets,
       total_reps: totalReps,
+      last_set_reps: lastSetReps,
     };
   }
 
@@ -61,6 +73,7 @@ export class OverloadService {
    * Get all-time personal record (PR) total reps for an exercise
    */
   static getPersonalRecord(exerciseId: number, beforeSessionId?: number): number {
+    const boundary = this.getSessionBoundary(beforeSessionId);
     let query = `
       SELECT el.id as exercise_log_id, SUM(sl.repetitions) as total_reps
       FROM exercise_logs el
@@ -70,9 +83,9 @@ export class OverloadService {
     `;
     const params: any[] = [exerciseId];
 
-    if (beforeSessionId) {
-      query += ` AND ws.id < ?`;
-      params.push(beforeSessionId);
+    if (boundary) {
+      query += ` AND (ws.workout_date < ? OR (ws.workout_date = ? AND ws.id < ?))`;
+      params.push(boundary.workout_date, boundary.workout_date, boundary.id);
     }
 
     query += ` GROUP BY el.id ORDER BY total_reps DESC LIMIT 1`;
@@ -112,17 +125,22 @@ export class OverloadService {
 
     let performanceState: 'improved' | 'maintained' | 'decreased' | 'first_time' = 'first_time';
     let repDiff: number | undefined = undefined;
+    let weightDiff: number | undefined = undefined;
     let percentageChange: number | undefined = undefined;
 
     if (previous) {
       repDiff = currentTotalReps - previous.total_reps;
+      weightDiff = Math.round((currentWeight - previous.weight_used) * 100) / 100;
       if (previous.total_reps > 0) {
         percentageChange = Math.round(((repDiff) / previous.total_reps) * 100 * 10) / 10;
       } else {
         percentageChange = 0;
       }
 
-      if (repDiff > 0) {
+      if (weightDiff > 0 && currentTotalReps > 0) {
+        // Weight increased with reps performed -> progressive overload even if rep count dipped slightly
+        performanceState = repDiff >= 0 ? 'improved' : (currentTotalReps * currentWeight >= previous.total_reps * previous.weight_used ? 'improved' : 'decreased');
+      } else if (repDiff > 0) {
         performanceState = 'improved';
       } else if (repDiff === 0) {
         performanceState = 'maintained';
@@ -162,6 +180,8 @@ export class OverloadService {
       previous_date: previous?.workout_date,
       previous_sets: previous?.sets,
       previous_total_reps: previous?.total_reps,
+      previous_last_set_reps: previous?.last_set_reps ?? undefined,
+      weight_difference: weightDiff,
       rep_difference: repDiff,
       rep_percentage_change: percentageChange,
       performance_state: performanceState,

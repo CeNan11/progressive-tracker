@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import db from '../db/database';
 import { seedDatabase } from '../db/seed';
+import { getLocalDateString } from '../utils/date';
 
 const router = Router();
 
@@ -32,7 +33,7 @@ router.get('/export', (_req: Request, res: Response) => {
     };
 
     res.setHeader('Content-Type', 'application/json');
-    res.setHeader('Content-Disposition', `attachment; filename=progressive_tracker_export_${new Date().toISOString().split('T')[0]}.json`);
+    res.setHeader('Content-Disposition', `attachment; filename=progressive_tracker_export_${getLocalDateString()}.json`);
     res.json(exportData);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -80,7 +81,7 @@ router.get('/export-csv', (_req: Request, res: Response) => {
 
     const csvContent = csvLines.join('\n');
     res.setHeader('Content-Type', 'text/csv');
-    res.setHeader('Content-Disposition', `attachment; filename=workout_history_${new Date().toISOString().split('T')[0]}.csv`);
+    res.setHeader('Content-Disposition', `attachment; filename=workout_history_${getLocalDateString()}.csv`);
     res.send(csvContent);
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -210,7 +211,7 @@ router.post('/seed-demo', (_req: Request, res: Response) => {
       sampleWorkouts.forEach(sw => {
         const d = new Date();
         d.setDate(d.getDate() - sw.offsetDays);
-        const dateStr = d.toISOString().split('T')[0];
+        const dateStr = getLocalDateString(d);
 
         const sessionInfo = insertSession.run(
           sw.template_id,

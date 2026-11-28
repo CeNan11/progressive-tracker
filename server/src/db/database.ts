@@ -16,7 +16,9 @@ db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
 export function initDatabase() {
-  const schemaPath = path.resolve(__dirname, 'schema.sql');
+  const localSchemaPath = path.resolve(__dirname, 'schema.sql');
+  const srcSchemaPath = path.resolve(__dirname, '../../src/db/schema.sql');
+  const schemaPath = fs.existsSync(localSchemaPath) ? localSchemaPath : srcSchemaPath;
   const schemaSql = fs.readFileSync(schemaPath, 'utf8');
   db.exec(schemaSql);
 }

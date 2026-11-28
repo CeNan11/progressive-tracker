@@ -1,5 +1,6 @@
 import { Router, Request, Response } from 'express';
 import db from '../db/database';
+import { getLocalDateString, getNextCycleIndex } from '../utils/date';
 
 const router = Router();
 
@@ -44,7 +45,7 @@ router.get('/today', (_req: Request, res: Response) => {
       return res.json(null);
     }
 
-    const todayDate = new Date().toISOString().split('T')[0];
+    const todayDate = getLocalDateString();
 
     // Check if there is an existing workout or rest session logged today
     const todaySession = db.prepare(`
@@ -53,24 +54,14 @@ router.get('/today', (_req: Request, res: Response) => {
       ORDER BY id DESC LIMIT 1
     `).get(todayDate) as any;
 
-    // Find the last completed session before today to determine cycle position
-    const lastSession = db.prepare(`
-      SELECT * FROM workout_sessions 
+    // Determine next item in repeating cycle regardless of missed days / calendar gaps
+    const recentSessions = db.prepare(`
+      SELECT workout_type FROM workout_sessions 
       WHERE status IN ('completed', 'rest')
-      ORDER BY workout_date DESC, id DESC LIMIT 1
-    `).get() as any;
+      ORDER BY workout_date DESC, id DESC LIMIT ?
+    `).all(Math.max(schedule.length, 6)) as { workout_type: string }[];
 
-    let targetIndex = 0; // Default to cycle index 0 (cycle_order 1)
-
-    if (lastSession) {
-      // Find matching index in schedule
-      const lastIndex = schedule.findIndex(s => s.workout_type.toLowerCase() === lastSession.workout_type.toLowerCase());
-      if (lastIndex !== -1) {
-        // Next in cycle
-        targetIndex = (lastIndex + 1) % schedule.length;
-      }
-    }
-
+    const targetIndex = getNextCycleIndex(schedule, recentSessions);
     const scheduledItem = schedule[targetIndex];
 
     res.json({

@@ -18,6 +18,7 @@ import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
+import { formatDaysAgo } from '../utils/date';
 
 interface ExercisesPageProps {
   onViewExerciseProgress: (exerciseId: number) => void;
@@ -260,6 +261,28 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
                       <Trophy className="w-3 h-3 text-amber-400" />
                       {ex.personal_record_reps ? `${ex.personal_record_reps} reps` : 'None yet'}
                     </span>
+                  </div>
+                  <div className="py-1.5 border-b border-tracker-border/40">
+                    <div className="flex justify-between items-center">
+                      <span className="text-tracker-textDim">Last Reps:</span>
+                      {ex.last_performance ? (
+                        <span className="font-bold text-tracker-text font-mono-numbers">
+                          {ex.last_performance.sets.map(s => s.repetitions).join(' / ')} ({ex.last_performance.total_reps})
+                        </span>
+                      ) : (
+                        <span className="text-tracker-textDim italic">No logs yet</span>
+                      )}
+                    </div>
+                    {ex.last_performance && (
+                      <div className="flex justify-between items-center text-[11px] text-tracker-textDim mt-0.5">
+                        <span>{ex.last_performance.weight_used} kg • {formatDaysAgo(ex.last_performance.workout_date)}</span>
+                        {ex.last_performance.last_set_reps !== null && (
+                          <span className="text-amber-300/90 font-semibold">
+                            Last set: {ex.last_performance.last_set_reps} reps
+                          </span>
+                        )}
+                      </div>
+                    )}
                   </div>
                 </div>
 

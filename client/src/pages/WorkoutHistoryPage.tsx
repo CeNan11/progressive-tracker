@@ -17,6 +17,7 @@ import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { WorkoutDetailModal } from '../components/history/WorkoutDetailModal';
+import { formatDaysAgo } from '../utils/date';
 
 interface WorkoutHistoryPageProps {
   onStartWorkout: () => void;
@@ -27,8 +28,7 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
   const [loading, setLoading] = useState<boolean>(true);
   const [selectedType, setSelectedType] = useState<string>('All');
   const [selectedSessionId, setSelectedSessionId] = useState<number | null>(null);
-
-  const workoutTypes = ['All', 'Arms', 'Back', 'Legs', 'Rest'];
+  const [workoutTypes, setWorkoutTypes] = useState<string[]>(['All', 'Arms', 'Back', 'Legs', 'Custom', 'Rest']);
 
   const loadHistory = async () => {
     try {
@@ -37,6 +37,13 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
         type: selectedType !== 'All' ? selectedType : undefined,
       });
       setSessions(data);
+      if (selectedType === 'All') {
+        const discovered = Array.from(new Set(data.map(s => s.workout_type).filter(Boolean)));
+        setWorkoutTypes(prev => {
+          const merged = new Set([...prev, ...discovered]);
+          return Array.from(merged);
+        });
+      }
     } catch (err) {
       console.error('Failed to load workouts:', err);
     } finally {
@@ -145,7 +152,7 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
                       <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-tracker-textMuted">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-tracker-textDim" />
-                          {session.workout_date}
+                          {session.workout_date} ({formatDaysAgo(session.workout_date)})
                         </span>
                         {session.duration_minutes ? (
                           <span className="flex items-center gap-1">

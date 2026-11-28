@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { 
   PlayCircle, 
   Trophy, 
-  Flame, 
   RotateCcw, 
   Calendar, 
   CheckCircle2, 
@@ -11,9 +10,11 @@ import {
   ArrowRight,
   TrendingUp,
   Moon,
-  Sparkles
+  Sparkles,
+  Flame,
+  History
 } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer, BarChart, Bar } from 'recharts';
+import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
 import { api } from '../services/api';
 import { DashboardSummary, WorkoutSession } from '../types';
 import { Card } from '../components/common/Card';
@@ -21,6 +22,7 @@ import { Button } from '../components/common/Button';
 import { StatCard } from '../components/common/StatCard';
 import { Badge } from '../components/common/Badge';
 import { useTheme } from '../context/ThemeContext';
+import { formatDaysAgo } from '../utils/date';
 
 interface DashboardPageProps {
   onStartWorkout: (templateId?: number, workoutType?: string) => void;
@@ -40,6 +42,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   const [data, setData] = useState<DashboardSummary | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [selectedExerciseFilter, setSelectedExerciseFilter] = useState<string>('All');
   const { colors } = useTheme();
 
   const fetchDashboard = async () => {
@@ -95,7 +98,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     );
   }
 
-  const { today_schedule, schedule_cycle, stats, recent_sessions, weekly_consistency, recent_rep_trends } = data;
+  const {
+    today_schedule,
+    schedule_cycle,
+    stats,
+    recent_sessions,
+    recent_rep_trends,
+    templates = [],
+    exercise_snapshots = [],
+  } = data;
 
   const getWorkoutTypeColor = (type: string) => {
     switch (type.toLowerCase()) {
@@ -107,40 +118,102 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     }
   };
 
+  // Pick a sensible primary workout even when the cycle lands on Rest
+  const firstTrainingTemplate = templates[0];
+  const primaryWorkoutTarget = today_schedule.is_rest
+    ? {
+        template_id: firstTrainingTemplate?.id,
+        workout_type: firstTrainingTemplate?.name || 'Arms',
+      }
+    : {
+        template_id: today_schedule.template_id || undefined,
+        workout_type: today_schedule.workout_type,
+      };
+
+  const filterTabs = ['All', ...templates.map(t => t.name)];
+  const activeTemplateFilter = templates.find(t => t.name === selectedExerciseFilter);
+  const filteredExercises = selectedExerciseFilter === 'All'
+    ? exercise_snapshots
+    : exercise_snapshots.filter(ex =>
+        activeTemplateFilter?.exercises?.some(te => te.id === ex.id)
+      );
+
+  const lastWorkoutText = stats.last_workout
+    ? formatDaysAgo(stats.last_workout.workout_date)
+    : 'No logs yet';
+
+  const lastWorkoutSubtext = stats.last_workout
+    ? `${stats.last_workout.workout_type} • ${stats.last_workout.workout_date}`
+    : 'Start your first session';
+
   return (
     <div className="space-y-6 pb-12">
-      {/* A. Welcome Banner Section */}
+      {/* A. Flexible Welcome & Quick-Launch Banner */}
       <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-tracker-surface via-tracker-surface to-tracker-accent/15 border border-tracker-border p-6 sm:p-8 shadow-md">
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-2">
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-tracker-accent">
-                {formattedDate}
+                Flexible Rotation
               </span>
               <span className="w-1.5 h-1.5 rounded-full bg-tracker-accent/60" />
-              <span className="text-xs text-tracker-textMuted">Cycle Day {today_schedule.cycle_order}</span>
+              <span className="text-xs text-tracker-textMuted">{formattedDate}</span>
             </div>
             
             <h1 className="text-2xl sm:text-3xl font-extrabold text-tracker-text tracking-tight">
               {getGreeting()}, <span className="text-tracker-accent">{data.user.username}</span>
             </h1>
 
-            <div className="flex items-center gap-2 pt-1 text-sm text-tracker-textMuted">
-              <span>Scheduled Today:</span>
+            <div className="flex flex-wrap items-center gap-2 pt-1 text-sm text-tracker-textMuted">
+              <span>Up Next in Split:</span>
               <span className={`px-2.5 py-0.5 rounded-md font-bold text-xs border ${getWorkoutTypeColor(today_schedule.workout_type)}`}>
                 {today_schedule.workout_type}
-                {today_schedule.is_rest ? ' (Rest & Recover)' : ' Routine'}
+                {today_schedule.is_rest ? ' (Optional Rest)' : ' Routine'}
               </span>
               {today_schedule.is_completed_today && (
-                <span className="inline-flex items-center gap-1 text-xs text-emerald-400 font-semibold ml-2">
-                  <CheckCircle2 className="w-3.5 h-3.5" /> Done today
+                <span className="inline-flex items-center gap-1 text-xs text-emerald-400 font-semibold ml-1">
+                  <CheckCircle2 className="w-3.5 h-3.5" /> Logged today
                 </span>
               )}
             </div>
+
+            {/* Direct Quick-Start Split Pills (never locked to a calendar day) */}
+            <div className="flex flex-wrap items-center gap-2 pt-2">
+              <span className="text-[11px] uppercase tracking-wider font-bold text-tracker-textDim mr-1">
+                Pick any workout:
+              </span>
+              {templates.map(tpl => (
+                <button
+                  key={tpl.id}
+                  onClick={() => onStartWorkout(tpl.id, tpl.name)}
+                  className="px-2.5 py-1 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border hover:border-tracker-accent/60 text-xs font-semibold text-tracker-text transition-colors"
+                >
+                  {tpl.name}
+                </button>
+              ))}
+              <button
+                onClick={() => onStartWorkout(undefined, 'Custom')}
+                className="px-2.5 py-1 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border hover:border-tracker-accent/60 text-xs font-semibold text-tracker-accent transition-colors"
+              >
+                + Custom
+              </button>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3">
-            {today_schedule.is_rest ? (
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Button
+              variant="primary"
+              size="lg"
+              icon={<PlayCircle className="w-5 h-5" />}
+              onClick={() => onStartWorkout(primaryWorkoutTarget.template_id, primaryWorkoutTarget.workout_type)}
+              className="w-full sm:w-auto"
+            >
+              {today_schedule.is_rest
+                ? `Train ${primaryWorkoutTarget.workout_type} Anyway`
+                : `Start ${primaryWorkoutTarget.workout_type} Workout`}
+            </Button>
+
+            {today_schedule.is_rest && (
               <Button
                 variant="secondary"
                 size="lg"
@@ -148,32 +221,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 onClick={() => onStartWorkout(undefined, 'Rest')}
                 className="w-full sm:w-auto"
               >
-                Log Rest Day
-              </Button>
-            ) : (
-              <Button
-                variant="primary"
-                size="lg"
-                icon={<PlayCircle className="w-5 h-5" />}
-                onClick={() => onStartWorkout(today_schedule.template_id || undefined, today_schedule.workout_type)}
-                className="w-full sm:w-auto"
-              >
-                {today_schedule.is_completed_today ? 'Start Another Workout' : `Start ${today_schedule.workout_type} Workout`}
+                Log Rest
               </Button>
             )}
-            
-            <Button
-              variant="outline"
-              size="lg"
-              onClick={onNavigateToSchedule}
-              className="w-full sm:w-auto text-xs"
-            >
-              View Schedule
-            </Button>
           </div>
         </div>
 
-        {/* Ambient subtle background decorative glow */}
         <div className="absolute -right-16 -top-16 w-64 h-64 bg-tracker-accent/5 rounded-full blur-3xl pointer-events-none" />
       </div>
 
@@ -192,10 +245,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           icon={<Calendar className="w-5 h-5" />}
         />
         <StatCard
-          label="Current Streak"
-          value={`${stats.current_streak} ${stats.current_streak === 1 ? 'day' : 'days'}`}
-          subtext={stats.current_streak > 0 ? "Consistency on fire!" : "Start today"}
-          icon={<Flame className="w-5 h-5 text-amber-400" />}
+          label="Last Training"
+          value={lastWorkoutText}
+          subtext={lastWorkoutSubtext}
+          icon={<Clock className="w-5 h-5 text-amber-400" />}
         />
         <StatCard
           label="Total Repetitions"
@@ -211,81 +264,166 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         />
       </div>
 
-      {/* C. Workout Routine Schedule (6-Day Cycle Overview) */}
+      {/* C. Last Reps & Progressive Overload Reference */}
       <Card
-        title="Workout Split Cycle (6-Day Routine)"
-        subtitle="Consistent muscle-group repetition progression with fixed-weight dumbbells"
+        title="Last Reps & Progressive Overload Targets"
+        subtitle="Your most recent sets, weight, and rep target for each exercise — independent of workout dates"
+        action={
+          <div className="flex flex-wrap items-center gap-1 bg-tracker-bg p-1 rounded-xl border border-tracker-border/60">
+            {filterTabs.map(tab => (
+              <button
+                key={tab}
+                onClick={() => setSelectedExerciseFilter(tab)}
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
+                  selectedExerciseFilter === tab
+                    ? 'bg-tracker-accent text-tracker-accentText font-bold shadow-sm'
+                    : 'text-tracker-textMuted hover:text-tracker-text'
+                }`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+        }
+      >
+        {filteredExercises.length > 0 ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {filteredExercises.map((ex) => {
+              const last = ex.last_performance;
+              return (
+                <div
+                  key={ex.id}
+                  onClick={() => onNavigateToProgress(ex.id)}
+                  className="p-3.5 rounded-xl bg-tracker-bg/70 border border-tracker-border/70 hover:border-tracker-accent/60 cursor-pointer transition-all flex flex-col justify-between gap-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h4 className="text-sm font-bold text-tracker-text leading-snug">{ex.name}</h4>
+                      <span className="text-[11px] text-tracker-textDim">{ex.muscle_group}</span>
+                    </div>
+                    <Badge variant={last ? 'gold' : 'default'} size="sm">
+                      {last ? `${last.weight_used} kg` : `${ex.default_weight} kg`}
+                    </Badge>
+                  </div>
+
+                  {last ? (
+                    <div className="space-y-1.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {last.sets.map((s) => (
+                          <span
+                            key={s.set_number}
+                            className="px-2 py-0.5 rounded-md bg-tracker-surface border border-tracker-border/60 text-xs font-bold font-mono-numbers text-tracker-text"
+                          >
+                            {s.repetitions}
+                          </span>
+                        ))}
+                        <span className="text-xs text-tracker-textMuted font-mono-numbers ml-1">
+                          = <strong className="text-tracker-accent">{last.total_reps}</strong> reps
+                        </span>
+                      </div>
+
+                      <div className="flex items-center justify-between text-[11px] text-tracker-textMuted pt-1 border-t border-tracker-border/40">
+                        <span className="flex items-center gap-1">
+                          <History className="w-3 h-3 text-tracker-textDim" />
+                          {formatDaysAgo(last.workout_date)}
+                        </span>
+                        <span className="text-amber-300/90 font-semibold flex items-center gap-1">
+                          <Flame className="w-3 h-3 text-amber-400" />
+                          Beat {last.total_reps}
+                          {last.last_set_reps !== null ? ` (last set: ${last.last_set_reps})` : ''}
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-xs text-tracker-textDim italic pt-1 border-t border-tracker-border/40 flex items-center justify-between">
+                      <span>No reps logged yet</span>
+                      <span className="text-tracker-accent not-italic font-semibold">
+                        Target {ex.target_min_reps}–{ex.target_max_reps}
+                      </span>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          <p className="text-xs text-tracker-textMuted py-4 text-center">No exercises found.</p>
+        )}
+      </Card>
+
+      {/* D. Workout Split Rotation (Click any step to start) */}
+      <Card
+        title="Workout Split Rotation"
+        subtitle="Advances based on your completed workouts — click any split to train it right now"
         action={
           <button 
             onClick={onNavigateToSchedule}
             className="text-xs font-semibold text-tracker-accent hover:underline flex items-center gap-1"
           >
-            Edit Schedule <ArrowRight className="w-3.5 h-3.5" />
+            Edit Rotation <ArrowRight className="w-3.5 h-3.5" />
           </button>
         }
       >
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
           {schedule_cycle.map((item) => {
-            const isToday = item.is_current_day;
+            const isUpNext = item.is_current_day;
             const isRest = item.workout_type.toLowerCase() === 'rest';
 
             return (
               <div
                 key={item.cycle_order}
                 className={`
-                  relative rounded-xl p-3.5 border transition-all text-center
-                  ${isToday 
+                  relative rounded-xl p-3.5 border transition-all text-center flex flex-col justify-between
+                  ${isUpNext 
                     ? 'bg-tracker-accent/15 border-tracker-accent shadow-sm ring-1 ring-tracker-accent/30' 
                     : 'bg-tracker-bg/60 border-tracker-border/70 hover:border-tracker-border'
                   }
                 `}
               >
-                {isToday && (
-                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-tracker-accent text-white text-[10px] font-extrabold uppercase tracking-wider shadow-sm">
-                    Today
+                {isUpNext && (
+                  <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-full bg-tracker-accent text-tracker-accentText text-[10px] font-extrabold uppercase tracking-wider shadow-sm whitespace-nowrap">
+                    Up Next
                   </span>
                 )}
 
-                <p className="text-[11px] font-semibold text-tracker-textDim uppercase tracking-wider mb-1">
-                  Day {item.cycle_order}
-                </p>
+                <div>
+                  <p className="text-[11px] font-semibold text-tracker-textDim uppercase tracking-wider mb-1">
+                    Step {item.cycle_order}
+                  </p>
 
-                <div className="flex items-center justify-center gap-1.5 my-1">
-                  {isRest ? (
-                    <Moon className="w-4 h-4 text-purple-300" />
-                  ) : (
-                    <Dumbbell className="w-4 h-4 text-tracker-accent" />
-                  )}
-                  <span className="text-sm font-bold text-tracker-text">
-                    {item.workout_type}
-                  </span>
+                  <div className="flex items-center justify-center gap-1.5 my-1">
+                    {isRest ? (
+                      <Moon className="w-4 h-4 text-purple-300" />
+                    ) : (
+                      <Dumbbell className="w-4 h-4 text-tracker-accent" />
+                    )}
+                    <span className="text-sm font-bold text-tracker-text">
+                      {item.workout_type}
+                    </span>
+                  </div>
                 </div>
 
-                <p className="text-[11px] text-tracker-textMuted mt-1">
-                  {isRest ? 'Active Recovery' : 'Standard Routine'}
-                </p>
-
-                {isToday && !item.is_completed_today && (
-                  <button
-                    onClick={() => onStartWorkout(item.template_id || undefined, item.workout_type)}
-                    className="mt-2 text-[11px] font-bold text-tracker-accent hover:underline block w-full"
-                  >
-                    Start Session →
-                  </button>
-                )}
+                <button
+                  onClick={() => onStartWorkout(item.template_id || undefined, item.workout_type)}
+                  className={`mt-2 text-[11px] font-bold hover:underline block w-full ${
+                    isUpNext ? 'text-tracker-accent' : 'text-tracker-textMuted hover:text-tracker-text'
+                  }`}
+                >
+                  {isRest ? 'Log Rest →' : 'Start →'}
+                </button>
               </div>
             );
           })}
         </div>
       </Card>
 
-      {/* Progress Charts & Weekly Consistency */}
+      {/* E. Progress Chart & Split Freshness */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Repetitions Over Time Chart */}
         <div className="lg:col-span-2">
           <Card
-            title="Total Repetitions Over Time"
-            subtitle="Tracking volume progression across recent workouts"
+            title="Total Repetitions Over Recent Sessions"
+            subtitle="Session-by-session volume progression (regardless of days between workouts)"
             action={
               <button
                 onClick={() => onNavigateToProgress()}
@@ -309,7 +447,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       dataKey="date" 
                       stroke={colors.textDim} 
                       tick={{ fill: colors.textMuted, fontSize: 11 }}
-                      tickFormatter={(d) => d.slice(5)} // MM-DD
+                      tickFormatter={(_d, idx) => {
+                        const row = recent_rep_trends[idx] as any;
+                        const dateStr = row?.workout_date || row?.date || '';
+                        return dateStr ? dateStr.slice(5) : `#${idx + 1}`;
+                      }}
                     />
                     <YAxis 
                       stroke={colors.textDim} 
@@ -324,6 +466,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
                       }}
                       labelStyle={{ color: colors.text, fontWeight: 'bold' }}
+                      labelFormatter={(_lbl, payload) => {
+                        const row = payload?.[0]?.payload;
+                        return row ? `${row.workout_date || row.date} • ${row.workout_type}` : '';
+                      }}
                       formatter={(value: any, _name: any, item: any) => [
                         `${value} total reps (${item.payload.workout_type})`,
                         'Workout Volume',
@@ -350,39 +496,46 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </Card>
         </div>
 
-        {/* Weekly Consistency (Past 7 Days) */}
+        {/* Muscle Split Freshness (Replaces rigid 7-day calendar) */}
         <div>
           <Card
-            title="Weekly Consistency"
-            subtitle="Activity over the past 7 days"
+            title="Split Freshness"
+            subtitle="When you last trained each muscle split"
           >
             <div className="space-y-2.5 mt-2">
-              {weekly_consistency.map((day) => (
+              {templates.map((tpl) => (
                 <div
-                  key={day.date}
-                  className="flex items-center justify-between p-2.5 rounded-xl bg-tracker-bg/70 border border-tracker-border/50 text-xs"
+                  key={tpl.id}
+                  className="flex items-center justify-between p-3 rounded-xl bg-tracker-bg/70 border border-tracker-border/60 text-xs"
                 >
-                  <div className="flex items-center gap-2.5">
-                    <span className="font-bold text-tracker-text w-8">{day.day}</span>
-                    <span className="text-tracker-textDim">{day.date.slice(5)}</span>
+                  <div>
+                    <p className="font-bold text-tracker-text text-sm">{tpl.name}</p>
+                    <p className="text-[11px] text-tracker-textMuted mt-0.5">
+                      {tpl.last_performed_date
+                        ? `Last: ${formatDaysAgo(tpl.last_performed_date)} • ${tpl.last_total_reps || 0} reps`
+                        : 'Not trained yet'}
+                    </p>
                   </div>
 
-                  {day.has_workout ? (
-                    <div className="flex items-center gap-1.5 font-semibold text-tracker-accent">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                      <span>{day.workout_type}</span>
-                    </div>
-                  ) : (
-                    <span className="text-tracker-textDim italic">No session</span>
-                  )}
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => onStartWorkout(tpl.id, tpl.name)}
+                  >
+                    Train
+                  </Button>
                 </div>
               ))}
+
+              {templates.length === 0 && (
+                <p className="text-xs text-tracker-textMuted py-4 text-center">No workout templates configured.</p>
+              )}
             </div>
           </Card>
         </div>
       </div>
 
-      {/* D. Recent Activity Section */}
+      {/* F. Recent Activity Section */}
       <Card
         title="Recent Activity"
         subtitle="Latest completed workout sessions"
@@ -421,7 +574,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       </Badge>
                     </div>
                     <div className="flex items-center gap-3 mt-1 text-xs text-tracker-textMuted">
-                      <span>{session.workout_date}</span>
+                      <span>{session.workout_date} ({formatDaysAgo(session.workout_date)})</span>
                       {session.duration_minutes ? (
                         <span className="flex items-center gap-1">
                           <Clock className="w-3 h-3 text-tracker-textDim" />
@@ -454,7 +607,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           <div className="py-8 text-center text-tracker-textMuted">
             <p className="text-sm font-medium">No recent workouts recorded yet.</p>
             <p className="text-xs text-tracker-textDim mt-1">
-              Click "Start Workout" above to begin your progressive overload journey.
+              Click any split above to start logging your reps and progressive overload.
             </p>
           </div>
         )}

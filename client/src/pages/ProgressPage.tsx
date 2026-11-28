@@ -28,6 +28,7 @@ import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { useTheme } from '../context/ThemeContext';
+import { formatDaysAgo } from '../utils/date';
 
 interface ProgressPageProps {
   initialExerciseId?: number;
@@ -93,6 +94,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
   const latest = stats?.latest_performance;
   const previous = stats?.previous_performance;
   const repDelta = latest && previous ? latest.total_reps - previous.total_reps : null;
+  const lastSetReps = latest && latest.sets.length > 0 ? latest.sets[latest.sets.length - 1].repetitions : null;
 
   return (
     <div className="space-y-6 max-w-5xl mx-auto pb-12">
@@ -200,6 +202,57 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
               )}
             </div>
           </div>
+
+          {/* Last Session & Next Overload Target Banner */}
+          <Card
+            title="Last Recorded Reps & Next Overload Goal"
+            subtitle={latest ? `Last performed ${formatDaysAgo(latest.date)} (${latest.date}) at ${latest.weight} kg` : 'No completed sessions for this exercise yet'}
+          >
+            {latest ? (
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-2">
+                  {latest.sets.map((s) => (
+                    <div
+                      key={s.set_number}
+                      className="px-3 py-2 rounded-xl bg-tracker-bg border border-tracker-border text-center min-w-[64px]"
+                    >
+                      <span className="text-[10px] uppercase font-bold text-tracker-textDim block">
+                        Set {s.set_number}
+                      </span>
+                      <span className="text-lg font-extrabold text-tracker-text font-mono-numbers">
+                        {s.repetitions}
+                      </span>
+                      <span className="text-[10px] text-tracker-textMuted ml-0.5">r</span>
+                    </div>
+                  ))}
+                  <div className="px-3.5 py-2 rounded-xl bg-tracker-accent/15 border border-tracker-accent/40 text-center">
+                    <span className="text-[10px] uppercase font-bold text-tracker-accent block">Total</span>
+                    <span className="text-lg font-extrabold text-tracker-accent font-mono-numbers">
+                      {latest.total_reps}
+                    </span>
+                    <span className="text-[10px] text-tracker-textMuted ml-0.5">reps</span>
+                  </div>
+                </div>
+
+                <div className="p-3 rounded-xl bg-tracker-bg/80 border border-tracker-border/60 text-xs space-y-1">
+                  <p className="font-bold text-amber-300 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+                    Next Session Target: Beat {latest.total_reps} total reps
+                  </p>
+                  {lastSetReps !== null && (
+                    <p className="text-tracker-textMuted">
+                      Last set was <strong className="text-tracker-text">{lastSetReps} reps</strong> — aim for{' '}
+                      <strong className="text-emerald-400">{lastSetReps + 1}+ reps</strong> or add +1 rep on any set.
+                    </p>
+                  )}
+                </div>
+              </div>
+            ) : (
+              <p className="text-xs text-tracker-textMuted">
+                Log your first workout with {stats.exercise.name} to track your last reps and overload targets.
+              </p>
+            )}
+          </Card>
 
           {/* Range Selector & Historical Chart */}
           <Card

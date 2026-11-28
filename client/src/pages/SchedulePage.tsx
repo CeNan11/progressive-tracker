@@ -172,10 +172,10 @@ export const SchedulePage: React.FC = () => {
         <div>
           <h2 className="text-xl font-bold text-tracker-text flex items-center gap-2">
             <CalendarDays className="w-5 h-5 text-tracker-accent" />
-            Configurable Workout Schedule
+            Flexible Workout Rotation
           </h2>
           <p className="text-xs text-tracker-textMuted mt-1">
-            Configure your repeating training split. Repeated days automatically reuse their respective exercise templates.
+            Configure your repeating training order. Rotation advances whenever you log a session — no missed-day penalties if your schedule is irregular.
           </p>
         </div>
 
@@ -248,7 +248,7 @@ export const SchedulePage: React.FC = () => {
                   </div>
 
                   <div className="w-12 h-12 rounded-xl bg-tracker-bg border border-tracker-border flex flex-col items-center justify-center shrink-0">
-                    <span className="text-[10px] uppercase font-bold text-tracker-textDim">Day</span>
+                    <span className="text-[10px] uppercase font-bold text-tracker-textDim">Step</span>
                     <span className="text-base font-extrabold text-tracker-accent">{idx + 1}</span>
                   </div>
 
@@ -259,7 +259,7 @@ export const SchedulePage: React.FC = () => {
                       ) : (
                         <Dumbbell className="w-4 h-4 text-tracker-accent" />
                       )}
-                      Day {idx + 1}: {day.workout_type}
+                      Step {idx + 1}: {day.workout_type}
                     </h3>
                     <p className="text-xs text-tracker-textMuted">
                       {isRest ? 'Rest and muscle recovery day' : `Linked template: ${day.template_name || 'No template selected'}`}

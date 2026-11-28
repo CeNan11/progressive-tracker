@@ -103,6 +103,8 @@ export interface OverloadComparison {
   previous_date?: string;
   previous_sets?: { set_number: number; repetitions: number }[];
   previous_total_reps?: number;
+  previous_last_set_reps?: number;
+  weight_difference?: number;
   rep_difference?: number;
   rep_percentage_change?: number;
   performance_state: 'improved' | 'maintained' | 'decreased' | 'first_time';
