@@ -23,8 +23,8 @@ export const Card: React.FC<CardProps> = ({
     <div
       onClick={onClick}
       className={`
-        bg-tracker-surface border border-tracker-border rounded-2xl p-5 shadow-sm
-        ${hoverable ? 'hover:border-tracker-accent/50 hover:bg-tracker-surfaceLight/50 transition-all cursor-pointer' : ''}
+        bg-tracker-surface border border-tracker-border rounded-2xl p-5 shadow-sm transition-all duration-200 ease-out
+        ${hoverable ? 'hover:-translate-y-1 hover:border-tracker-accent/50 hover:bg-tracker-surfaceLight/50 hover:shadow-lg hover:shadow-tracker-accent/10 cursor-pointer' : ''}
         ${className}
       `}
     >

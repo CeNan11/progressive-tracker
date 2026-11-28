@@ -223,7 +223,7 @@ export const SchedulePage: React.FC = () => {
           return (
             <Card
               key={`${day.id}-${idx}`}
-              className="transition-all border-tracker-border hover:border-tracker-accent/40"
+              className="transition-all duration-200 ease-out border-tracker-border hover:-translate-y-0.5 hover:border-tracker-accent/50 hover:shadow-lg hover:shadow-tracker-accent/10"
             >
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 {/* Day Badge & Order Controls */}

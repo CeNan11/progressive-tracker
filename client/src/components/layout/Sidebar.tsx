@@ -67,8 +67,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }
         `}
       >
-        {/* Brand Logo & Name — 16px left padding + 40px icon centers cleanly at 36px (half of 72px) */}
-        <div className="px-4 py-5 border-b border-tracker-border/70 flex items-center gap-3 min-h-[81px]">
+        {/* Brand Logo & Name — h-20 (80px) aligns bottom divider line exactly with main Header */}
+        <div className="px-4 h-20 shrink-0 border-b border-tracker-border/70 flex items-center gap-3">
           <div className="w-10 h-10 shrink-0 rounded-xl bg-tracker-bg border border-tracker-accent/40 flex items-center justify-center text-tracker-accent shadow-inner">
             <Dumbbell className="w-5 h-5 text-tracker-accent" />
           </div>

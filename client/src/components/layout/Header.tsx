@@ -45,7 +45,7 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 bg-tracker-bg/90 backdrop-blur-md border-b border-tracker-border/70 px-4 sm:px-8 py-4 flex items-center justify-between">
+    <header className="sticky top-0 z-30 h-20 shrink-0 bg-tracker-bg/90 backdrop-blur-md border-b border-tracker-border/70 px-4 sm:px-8 flex items-center justify-between">
       <div className="flex items-center gap-3">
         <div className="md:hidden w-8 h-8 rounded-lg bg-tracker-surface border border-tracker-accent/40 flex items-center justify-center text-tracker-accent">
           <Dumbbell className="w-4 h-4" />

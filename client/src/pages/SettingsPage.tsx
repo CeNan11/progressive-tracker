@@ -134,10 +134,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 key={themeKey}
                 onClick={() => setTheme(themeKey)}
                 className={`
-                  p-4 rounded-xl border text-left transition-all relative
+                  p-4 rounded-xl border text-left transition-all duration-200 ease-out relative hover:-translate-y-0.5 hover:shadow-lg hover:shadow-tracker-accent/10
                   ${isActive
                     ? 'bg-tracker-surfaceLight border-tracker-accent shadow-md ring-1 ring-tracker-accent/40'
-                    : 'bg-tracker-bg border-tracker-border hover:border-tracker-accent/40'
+                    : 'bg-tracker-bg border-tracker-border hover:border-tracker-accent/50'
                   }
                 `}
               >

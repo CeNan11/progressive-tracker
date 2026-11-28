@@ -118,17 +118,57 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     }
   };
 
-  // Pick a sensible primary workout even when the cycle lands on Rest
+  // Pick the next non-rest training workout in the cycle (even if current step is Rest)
+  const currentCycleIdx = schedule_cycle.findIndex(item => item.cycle_order === today_schedule.cycle_order);
+  const orderedFromCurrent = currentCycleIdx >= 0
+    ? [...schedule_cycle.slice(currentCycleIdx + 1), ...schedule_cycle.slice(0, currentCycleIdx)]
+    : schedule_cycle;
+  const nextCycleTraining = orderedFromCurrent.find(
+    item => item.workout_type.toLowerCase() !== 'rest'
+  );
   const firstTrainingTemplate = templates[0];
+
   const primaryWorkoutTarget = today_schedule.is_rest
     ? {
-        template_id: firstTrainingTemplate?.id,
-        workout_type: firstTrainingTemplate?.name || 'Arms',
+        template_id: nextCycleTraining?.template_id || firstTrainingTemplate?.id,
+        workout_type: nextCycleTraining?.workout_type || firstTrainingTemplate?.name || 'Arms',
       }
     : {
         template_id: today_schedule.template_id || undefined,
         workout_type: today_schedule.workout_type,
       };
+
+  // Build progressive overload rep targets for the next training workout using real history only
+  const targetTemplate = templates.find(
+    t => t.id === primaryWorkoutTarget.template_id ||
+      t.name.toLowerCase() === primaryWorkoutTarget.workout_type.toLowerCase()
+  );
+  const snapshotById = new Map(exercise_snapshots.map(ex => [ex.id, ex]));
+  const nextWorkoutTargets = (targetTemplate?.exercises || []).map((tplEx) => {
+    const snapshot = snapshotById.get(tplEx.id);
+    const lastPerf = snapshot?.last_performance;
+    if (lastPerf && lastPerf.total_reps > 0) {
+      return {
+        id: tplEx.id,
+        name: tplEx.name,
+        hasHistory: true as const,
+        previousReps: lastPerf.total_reps,
+        targetReps: lastPerf.total_reps + 1,
+        weightUsed: lastPerf.weight_used,
+      };
+    }
+    return {
+      id: tplEx.id,
+      name: tplEx.name,
+      hasHistory: false as const,
+    };
+  });
+  const targetsWithHistory = nextWorkoutTargets.filter(
+    (item): item is Extract<typeof item, { hasHistory: true }> => item.hasHistory
+  );
+  const targetsWithoutHistory = nextWorkoutTargets.filter(item => !item.hasHistory);
+  const totalPrevWorkoutReps = targetsWithHistory.reduce((sum, item) => sum + item.previousReps, 0);
+  const totalOverloadTargetReps = targetsWithHistory.reduce((sum, item) => sum + item.targetReps, 0);
 
   const filterTabs = ['All', ...templates.map(t => t.name)];
   const activeTemplateFilter = templates.find(t => t.name === selectedExerciseFilter);
@@ -176,6 +216,64 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </span>
               )}
             </div>
+
+            {/* Progressive Overload Greeting & Next Session Rep Target */}
+            {nextWorkoutTargets.length > 0 && (
+              <div className="mt-2 p-3.5 rounded-xl bg-tracker-bg/75 border border-tracker-border/80 backdrop-blur-sm space-y-2.5 max-w-2xl">
+                <div className="flex items-start gap-2 text-xs sm:text-sm text-tracker-text leading-relaxed">
+                  <Flame className="w-4 h-4 text-tracker-accent shrink-0 mt-0.5" />
+                  {targetsWithHistory.length === 0 ? (
+                    <p className="text-tracker-textMuted">
+                      You don&apos;t have logged history for your{' '}
+                      <strong className="text-tracker-text">{primaryWorkoutTarget.workout_type}</strong> exercises yet — complete your first session to set baseline reps for progressive overload.
+                    </p>
+                  ) : targetsWithoutHistory.length === 0 ? (
+                    <p>
+                      For your next <strong className="text-tracker-accent">{primaryWorkoutTarget.workout_type}</strong> workout, aim for{' '}
+                      <strong className="text-tracker-accent font-mono-numbers">{totalOverloadTargetReps}+ total reps</strong>{' '}
+                      <span className="text-tracker-textMuted">(vs. {totalPrevWorkoutReps} last session)</span> to hit progressive overload:
+                    </p>
+                  ) : (
+                    <p>
+                      For your next <strong className="text-tracker-accent">{primaryWorkoutTarget.workout_type}</strong> workout, hit{' '}
+                      <strong className="text-tracker-accent font-mono-numbers">{totalOverloadTargetReps}+ reps</strong>{' '}
+                      across your {targetsWithHistory.length} logged {targetsWithHistory.length === 1 ? 'exercise' : 'exercises'}{' '}
+                      <span className="text-tracker-textMuted">(vs. {totalPrevWorkoutReps} last time)</span> for progressive overload:
+                    </p>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {nextWorkoutTargets.map((item) =>
+                    item.hasHistory ? (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => onNavigateToProgress(item.id)}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-tracker-surface border border-tracker-border/80 hover:border-tracker-accent/60 hover:-translate-y-0.5 text-[11px] transition-all duration-150"
+                        title={`Last logged: ${item.previousReps} reps @ ${item.weightUsed} kg`}
+                      >
+                        <span className="font-semibold text-tracker-text">{item.name}</span>
+                        <span className="font-bold font-mono-numbers text-tracker-accent">
+                          {item.targetReps}+ reps
+                        </span>
+                        <span className="text-tracker-textDim font-mono-numbers">
+                          (prev {item.previousReps})
+                        </span>
+                      </button>
+                    ) : (
+                      <span
+                        key={item.id}
+                        className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-tracker-surface/50 border border-tracker-border/50 text-[11px] text-tracker-textDim"
+                      >
+                        <span className="font-medium text-tracker-textMuted">{item.name}</span>
+                        <span>· No history yet</span>
+                      </span>
+                    )
+                  )}
+                </div>
+              </div>
+            )}
 
             {/* Direct Quick-Start Split Pills (never locked to a calendar day) */}
             <div className="flex flex-wrap items-center gap-2 pt-2">
@@ -294,7 +392,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 <div
                   key={ex.id}
                   onClick={() => onNavigateToProgress(ex.id)}
-                  className="p-3.5 rounded-xl bg-tracker-bg/70 border border-tracker-border/70 hover:border-tracker-accent/60 cursor-pointer transition-all flex flex-col justify-between gap-2.5"
+                  className="group p-3.5 rounded-xl bg-tracker-bg/70 border border-tracker-border/70 hover:-translate-y-1 hover:bg-tracker-surfaceLight/40 hover:border-tracker-accent/60 hover:shadow-lg hover:shadow-tracker-accent/10 cursor-pointer transition-all duration-200 ease-out flex flex-col justify-between gap-2.5"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <div>
@@ -373,10 +471,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <div
                 key={item.cycle_order}
                 className={`
-                  relative rounded-xl p-3.5 border transition-all text-center flex flex-col justify-between
+                  relative rounded-xl p-3.5 border transition-all duration-200 ease-out text-center flex flex-col justify-between hover:-translate-y-1 hover:shadow-lg hover:shadow-tracker-accent/10
                   ${isUpNext 
                     ? 'bg-tracker-accent/15 border-tracker-accent shadow-sm ring-1 ring-tracker-accent/30' 
-                    : 'bg-tracker-bg/60 border-tracker-border/70 hover:border-tracker-border'
+                    : 'bg-tracker-bg/60 border-tracker-border/70 hover:border-tracker-accent/50 hover:bg-tracker-surfaceLight/40'
                   }
                 `}
               >
@@ -506,7 +604,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               {templates.map((tpl) => (
                 <div
                   key={tpl.id}
-                  className="flex items-center justify-between p-3 rounded-xl bg-tracker-bg/70 border border-tracker-border/60 text-xs"
+                  className="flex items-center justify-between p-3 rounded-xl bg-tracker-bg/70 border border-tracker-border/60 text-xs transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-tracker-surfaceLight/40 hover:border-tracker-accent/50 hover:shadow-md hover:shadow-tracker-accent/10"
                 >
                   <div>
                     <p className="font-bold text-tracker-text text-sm">{tpl.name}</p>
@@ -554,7 +652,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               <div
                 key={session.id}
                 onClick={() => onViewSessionDetail(session)}
-                className="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-tracker-surfaceLight/40 px-2 rounded-xl cursor-pointer transition-colors"
+                className="group py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-tracker-surfaceLight/50 hover:translate-x-1 px-2.5 rounded-xl cursor-pointer transition-all duration-200 ease-out"
               >
                 <div className="flex items-start sm:items-center gap-3">
                   <div className="p-2.5 rounded-xl bg-tracker-surfaceLight border border-tracker-border text-tracker-accent shrink-0">

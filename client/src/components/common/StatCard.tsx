@@ -19,7 +19,7 @@ export const StatCard: React.FC<StatCardProps> = ({
   trend,
 }) => {
   return (
-    <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 flex items-start justify-between shadow-sm hover:border-tracker-accent/40 transition-colors">
+    <div className="group bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 flex items-start justify-between shadow-sm transition-all duration-200 ease-out hover:-translate-y-1 hover:border-tracker-accent/50 hover:bg-tracker-surfaceLight/40 hover:shadow-lg hover:shadow-tracker-accent/10">
       <div>
         <p className="text-xs font-medium text-tracker-textMuted uppercase tracking-wider mb-1">
           {label}
@@ -38,7 +38,7 @@ export const StatCard: React.FC<StatCardProps> = ({
           </div>
         )}
       </div>
-      <div className="p-2.5 rounded-xl bg-tracker-surfaceLight border border-tracker-border/80 text-tracker-accent shrink-0">
+      <div className="p-2.5 rounded-xl bg-tracker-surfaceLight border border-tracker-border/80 text-tracker-accent shrink-0 transition-all duration-200 group-hover:scale-110 group-hover:border-tracker-accent/40 group-hover:bg-tracker-accent/15">
         {icon}
       </div>
     </div>

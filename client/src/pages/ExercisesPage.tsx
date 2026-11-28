@@ -234,7 +234,8 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
           {filteredExercises.map((ex) => (
             <Card
               key={ex.id}
-              className="hover:border-tracker-accent/50 transition-all flex flex-col justify-between"
+              hoverable
+              className="flex flex-col justify-between cursor-default"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
