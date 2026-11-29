@@ -54,11 +54,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   }, []);
 
   const handleExportJson = () => {
-    window.open(api.getExportJsonUrl(), '_blank');
+    void api.exportJson();
   };
 
   const handleExportCsv = () => {
-    window.open(api.getExportCsvUrl(), '_blank');
+    void api.exportCsv();
   };
 
   const handleSeedDemoData = async () => {
