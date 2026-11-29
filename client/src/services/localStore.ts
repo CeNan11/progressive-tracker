@@ -159,6 +159,15 @@ function saveState(state: StoreState): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
 }
 
+function nextIdFromItems(items: { id?: number }[]): number {
+  return (
+    items.reduce((max, item) => {
+      const id = typeof item.id === 'number' && Number.isFinite(item.id) ? item.id : 0;
+      return id > max ? id : max;
+    }, 0) + 1
+  );
+}
+
 function getNextCycleIndex(
   schedule: { workout_type: string }[],
   recentSessionsDesc: { workout_type: string }[]
@@ -1168,6 +1177,63 @@ export const localStore = {
     return {
       filename: `progressive_tracker_export_${getLocalDateString()}.json`,
       content: JSON.stringify(payload, null, 2),
+    };
+  },
+
+  importJson(payload: unknown): { message: string } {
+    const data = (payload as { data?: Record<string, unknown> } | null)?.data;
+    const requiredArrays = [
+      'templates',
+      'scheduled_workouts',
+      'exercises',
+      'template_exercises',
+      'workout_sessions',
+      'exercise_logs',
+      'set_logs',
+    ] as const;
+
+    if (!data || requiredArrays.some((key) => !Array.isArray(data[key]))) {
+      throw new Error('Invalid backup file format. Please select a JSON export from Progressive Overload Tracker.');
+    }
+
+    const users = Array.isArray(data.users) ? (data.users as { id?: number; username?: string }[]) : [];
+    const exercises = data.exercises as Exercise[];
+    const templates = data.templates as StoredTemplate[];
+    const templateExercises = (data.template_exercises as StoredTemplateExercise[]).map((te) => ({
+      template_id: te.template_id,
+      exercise_id: te.exercise_id,
+      exercise_order: te.exercise_order,
+      default_sets: te.default_sets ?? 3,
+    }));
+    const scheduledWorkouts = data.scheduled_workouts as StoredScheduleItem[];
+    const workoutSessions = data.workout_sessions as StoredSession[];
+    const exerciseLogs = data.exercise_logs as StoredExerciseLog[];
+    const setLogs = data.set_logs as StoredSetLog[];
+
+    const nextState: StoreState = {
+      user: users[0]
+        ? { id: users[0].id ?? 1, username: users[0].username || 'Athlete' }
+        : { id: 1, username: 'Athlete' },
+      exercises,
+      templates,
+      template_exercises: templateExercises,
+      scheduled_workouts: scheduledWorkouts,
+      workout_sessions: workoutSessions,
+      exercise_logs: exerciseLogs,
+      set_logs: setLogs,
+      nextIds: {
+        exercise: nextIdFromItems(exercises),
+        template: nextIdFromItems(templates),
+        schedule: nextIdFromItems(scheduledWorkouts),
+        session: nextIdFromItems(workoutSessions),
+        exerciseLog: nextIdFromItems(exerciseLogs),
+        setLog: nextIdFromItems(setLogs),
+      },
+    };
+
+    saveState(nextState);
+    return {
+      message: `Imported ${workoutSessions.length} workout session(s) and ${exercises.length} exercise(s) successfully!`,
     };
   },
 

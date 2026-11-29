@@ -311,6 +311,20 @@ export const api = {
     triggerFileDownload(filename, content, 'text/csv;charset=utf-8;');
   },
 
+  async importJson(payload: unknown): Promise<{ message: string }> {
+    return withBackend(
+      async () =>
+        handleResponse<{ message: string }>(
+          await fetch(`${API_BASE}/settings/import`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          })
+        ),
+      () => localStore.importJson(payload)
+    );
+  },
+
   async resetData(mode: 'history_only' | 'factory_reset'): Promise<{ message: string }> {
     return withBackend(
       async () =>

@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Settings as SettingsIcon, 
   Download, 
+  Upload,
   FileText, 
   Database, 
   RotateCcw, 
@@ -34,7 +35,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   const { theme, setTheme } = useTheme();
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
   const [loading, setLoading] = useState(false);
+  const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   
   // Reset confirmation modals
   const [resetModalMode, setResetModalMode] = useState<'history_only' | 'factory_reset' | null>(null);
@@ -59,6 +62,28 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
   const handleExportCsv = () => {
     void api.exportCsv();
+  };
+
+  const handleImportJson = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    try {
+      setImporting(true);
+      const raw = await file.text();
+      const parsed = JSON.parse(raw);
+      const res = await api.importJson(parsed);
+      setMessage({ type: 'success', text: res.message });
+      await loadTemplates();
+    } catch (err: any) {
+      setMessage({
+        type: 'error',
+        text: err?.message || 'Failed to import JSON backup. Please verify the file format.',
+      });
+    } finally {
+      setImporting(false);
+    }
   };
 
   const handleSeedDemoData = async () => {
@@ -254,13 +279,21 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 
       {/* Data Export & Backup */}
       <Card
-        title="Data Backup & Export"
-        subtitle="Download complete persistent workout history in open formats"
+        title="Data Backup, Export & Import"
+        subtitle="Transfer workout logs between localhost and Vercel or download open backups"
       >
         <div className="space-y-3 text-xs text-tracker-textMuted">
           <p>
-            Your workout records are persistently stored in SQLite. You can export your data at any time for offline archiving or spreadsheet analysis.
+            Localhost stores logs in SQLite while static deployments (like Vercel) store logs in your browser. Export your JSON backup from localhost and import it here to bring over your workout history.
           </p>
+
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".json,application/json"
+            onChange={handleImportJson}
+            className="hidden"
+          />
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
             <Button
@@ -270,6 +303,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               onClick={handleExportJson}
             >
               Export Full Database (JSON)
+            </Button>
+
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<Upload className="w-4 h-4 text-sky-400" />}
+              onClick={() => fileInputRef.current?.click()}
+              loading={importing}
+            >
+              Import Backup (JSON)
             </Button>
 
             <Button

@@ -40,6 +40,123 @@ router.get('/export', (_req: Request, res: Response) => {
   }
 });
 
+// POST import full data from JSON export
+router.post('/import', (req: Request, res: Response) => {
+  try {
+    const data = req.body?.data;
+    const requiredArrays = [
+      'templates',
+      'scheduled_workouts',
+      'exercises',
+      'template_exercises',
+      'workout_sessions',
+      'exercise_logs',
+      'set_logs',
+    ];
+
+    if (!data || requiredArrays.some((key) => !Array.isArray(data[key]))) {
+      return res.status(400).json({
+        error: 'Invalid backup file format. Please select a JSON export from Progressive Overload Tracker.',
+      });
+    }
+
+    const transaction = db.transaction(() => {
+      db.prepare('DELETE FROM set_logs').run();
+      db.prepare('DELETE FROM exercise_logs').run();
+      db.prepare('DELETE FROM workout_sessions').run();
+      db.prepare('DELETE FROM template_exercises').run();
+      db.prepare('DELETE FROM scheduled_workouts').run();
+      db.prepare('DELETE FROM exercises').run();
+      db.prepare('DELETE FROM workout_templates').run();
+      db.prepare('DELETE FROM users').run();
+
+      const insertUser = db.prepare('INSERT INTO users (id, username, created_at) VALUES (?, ?, ?)');
+      const users = Array.isArray(data.users) && data.users.length > 0
+        ? data.users
+        : [{ id: 1, username: 'Athlete', created_at: new Date().toISOString() }];
+      for (const u of users) {
+        insertUser.run(u.id ?? 1, u.username || 'Athlete', u.created_at || new Date().toISOString());
+      }
+
+      const insertTemplate = db.prepare(
+        'INSERT INTO workout_templates (id, name, description, created_at) VALUES (?, ?, ?, ?)'
+      );
+      for (const t of data.templates) {
+        insertTemplate.run(t.id, t.name, t.description ?? null, t.created_at || new Date().toISOString());
+      }
+
+      const insertExercise = db.prepare(
+        'INSERT INTO exercises (id, name, muscle_group, default_weight, target_min_reps, target_max_reps, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
+      );
+      for (const e of data.exercises) {
+        insertExercise.run(
+          e.id,
+          e.name,
+          e.muscle_group,
+          e.default_weight ?? 10,
+          e.target_min_reps ?? 8,
+          e.target_max_reps ?? 12,
+          e.notes ?? null,
+          e.created_at || new Date().toISOString()
+        );
+      }
+
+      const insertSchedule = db.prepare(
+        'INSERT INTO scheduled_workouts (id, template_id, cycle_order, workout_type) VALUES (?, ?, ?, ?)'
+      );
+      for (const s of data.scheduled_workouts) {
+        insertSchedule.run(s.id, s.template_id ?? null, s.cycle_order, s.workout_type);
+      }
+
+      const insertTemplateExercise = db.prepare(
+        'INSERT INTO template_exercises (template_id, exercise_id, exercise_order, default_sets) VALUES (?, ?, ?, ?)'
+      );
+      for (const te of data.template_exercises) {
+        insertTemplateExercise.run(te.template_id, te.exercise_id, te.exercise_order, te.default_sets ?? 3);
+      }
+
+      const insertSession = db.prepare(
+        'INSERT INTO workout_sessions (id, template_id, workout_type, workout_date, started_at, completed_at, duration_minutes, status, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+      );
+      for (const ws of data.workout_sessions) {
+        insertSession.run(
+          ws.id,
+          ws.template_id ?? null,
+          ws.workout_type,
+          ws.workout_date,
+          ws.started_at ?? null,
+          ws.completed_at ?? null,
+          ws.duration_minutes ?? 0,
+          ws.status,
+          ws.notes ?? null,
+          ws.created_at || new Date().toISOString()
+        );
+      }
+
+      const insertExerciseLog = db.prepare(
+        'INSERT INTO exercise_logs (id, session_id, exercise_id, weight_used, exercise_order, notes) VALUES (?, ?, ?, ?, ?, ?)'
+      );
+      for (const el of data.exercise_logs) {
+        insertExerciseLog.run(el.id, el.session_id, el.exercise_id, el.weight_used, el.exercise_order, el.notes ?? null);
+      }
+
+      const insertSetLog = db.prepare(
+        'INSERT INTO set_logs (id, exercise_log_id, set_number, repetitions) VALUES (?, ?, ?, ?)'
+      );
+      for (const sl of data.set_logs) {
+        insertSetLog.run(sl.id, sl.exercise_log_id, sl.set_number, sl.repetitions);
+      }
+    });
+
+    transaction();
+    res.json({
+      message: `Imported ${data.workout_sessions.length} workout session(s) and ${data.exercises.length} exercise(s) successfully!`,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // GET export workout history as CSV
 router.get('/export-csv', (_req: Request, res: Response) => {
   try {
