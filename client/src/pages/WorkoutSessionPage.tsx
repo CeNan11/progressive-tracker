@@ -571,9 +571,9 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
   }
 
   return (
-    <div className="space-y-5 max-w-4xl mx-auto pb-24">
+    <div className="space-y-5 max-w-4xl mx-auto pb-8">
       {/* Session Top Bar: Timer & Actions */}
-      <div className="sticky top-20 z-20 bg-tracker-bg/95 backdrop-blur-md py-3.5 border-b border-tracker-border/70 flex flex-wrap items-center justify-between gap-3">
+      <div className="sticky top-16 z-20 bg-tracker-bg/95 backdrop-blur-md py-3.5 border-b border-tracker-border/70 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <button
             onClick={() => {
@@ -588,7 +588,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 
           <div>
             <div className="flex items-center gap-2">
-              <h2 className="text-lg font-bold text-tracker-text">{workoutType} Workout</h2>
+              <h2 className="font-display text-lg font-bold text-tracker-text">{workoutType} Workout</h2>
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
             </div>
             <div className="flex items-center gap-2 text-xs text-tracker-textMuted">
@@ -602,7 +602,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
               >
                 {isTimerRunning ? <Pause className="w-3 h-3 inline" /> : <Play className="w-3 h-3 inline" />}
               </button>
-              <span>•</span>
+              <span>·</span>
               <span className="font-mono-numbers">{totalWorkoutReps} reps logged</span>
             </div>
           </div>
@@ -681,19 +681,19 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                   <div className="w-8 h-8 rounded-xl bg-tracker-bg border border-tracker-border flex items-center justify-center text-tracker-accent font-bold text-xs shrink-0 mt-0.5">
                     {exIdx + 1}
                   </div>
-                  <div>
+                    <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className={`text-base font-bold ${ex.skipped ? 'line-through text-tracker-textDim' : 'text-tracker-text'}`}>
+                      <h3 className={`font-display text-base font-semibold ${ex.skipped ? 'line-through text-tracker-textDim' : 'text-tracker-text'}`}>
                         {ex.name}
                       </h3>
                       <Badge variant="default" size="sm">{ex.muscle_group}</Badge>
                       {ex.personal_record !== undefined && ex.personal_record > 0 && (
-                        <Badge variant="gold" size="sm" icon={<Trophy className="w-3 h-3 text-amber-400" />}>
+                        <Badge variant="gold" size="sm" className="font-mono-numbers" icon={<Trophy className="w-3 h-3 text-amber-400" />}>
                           PR: {ex.personal_record} reps
                         </Badge>
                       )}
                     </div>
-                    <p className="text-xs text-tracker-textMuted mt-0.5">
+                    <p className="text-xs text-tracker-textMuted mt-0.5 font-mono-numbers">
                       Target: {ex.target_min_reps}–{ex.target_max_reps} reps/set
                     </p>
                   </div>
@@ -766,7 +766,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 
                   {/* Sets Input Grid */}
                   <div className="space-y-2.5 mb-4">
-                    <div className="grid grid-cols-12 gap-2 text-xs font-semibold text-tracker-textDim uppercase tracking-wider px-2">
+                    <div className="grid grid-cols-12 gap-2 type-kicker text-tracker-textDim px-2">
                       <div className="col-span-2 sm:col-span-1 text-center">Set</div>
                       <div className="col-span-3 sm:col-span-3 text-center">Last Reps</div>
                       <div className="col-span-5 sm:col-span-5 text-center">Current Reps</div>
@@ -1066,7 +1066,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
               <Trophy className="w-8 h-8 text-amber-400" />
             </div>
 
-            <h3 className="text-xl font-extrabold text-tracker-text">
+            <h3 className="font-display text-xl font-bold text-tracker-text">
               Great Session, Athlete!
             </h3>
 
@@ -1076,22 +1076,22 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 
             <div className="grid grid-cols-3 gap-2.5 py-2">
               <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
-                <p className="text-xs text-tracker-textDim uppercase font-bold tracking-wider">Total Reps</p>
-                <p className="text-lg font-extrabold text-tracker-text font-mono-numbers">
+                <p className="type-kicker text-tracker-textDim">Total Reps</p>
+                <p className="font-display text-lg font-bold text-tracker-text font-mono-numbers">
                   {saveSuccessSummary.totalReps}
                 </p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
-                <p className="text-xs text-tracker-textDim uppercase font-bold tracking-wider">Overloaded</p>
-                <p className="text-lg font-extrabold text-emerald-400 font-mono-numbers">
+                <p className="type-kicker text-tracker-textDim">Overloaded</p>
+                <p className="font-display text-lg font-bold text-emerald-400 font-mono-numbers">
                   {saveSuccessSummary.improvements} ex
                 </p>
               </div>
 
               <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
-                <p className="text-xs text-tracker-textDim uppercase font-bold tracking-wider">New PRs</p>
-                <p className="text-lg font-extrabold text-amber-400 font-mono-numbers">
+                <p className="type-kicker text-tracker-textDim">New PRs</p>
+                <p className="font-display text-lg font-bold text-amber-400 font-mono-numbers">
                   {saveSuccessSummary.prs} 🏆
                 </p>
               </div>

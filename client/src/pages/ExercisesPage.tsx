@@ -18,6 +18,7 @@ import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
 import { Modal } from '../components/common/Modal';
+import { PageHeader } from '../components/common/PageHeader';
 import { formatDaysAgo } from '../utils/date';
 
 interface ExercisesPageProps {
@@ -154,28 +155,24 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
   });
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1 max-w-2xl">
-          <h2 className="text-2xl font-bold tracking-tight text-tracker-text flex items-center gap-2">
-            <Dumbbell className="w-5 h-5 text-tracker-accent" />
-            Exercise Management
-          </h2>
-          <p className="text-sm text-tracker-textMuted leading-relaxed">
-            Customizable exercise database. Fixed-weight progression targets rep increases.
-          </p>
-        </div>
-
-        <Button
-          variant="primary"
-          size="md"
-          icon={<Plus className="w-4 h-4" />}
-          onClick={openCreateModal}
-        >
-          Add New Exercise
-        </Button>
-      </div>
+      <PageHeader
+        kicker="Exercise Library"
+        title="Exercise Management"
+        description="Customizable exercise database. Fixed-weight progression targets rep increases."
+        icon={<Dumbbell className="w-6 h-6" />}
+        action={
+          <Button
+            variant="primary"
+            size="md"
+            icon={<Plus className="w-4 h-4" />}
+            onClick={openCreateModal}
+          >
+            Add New Exercise
+          </Button>
+        }
+      />
 
       {successMsg && (
         <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-700/50 text-emerald-300 text-sm flex items-center gap-2">
@@ -239,10 +236,10 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <h3 className="text-base font-bold text-tracker-text leading-snug">
+                  <h3 className="font-display text-base font-semibold text-tracker-text leading-snug">
                     {ex.name}
                   </h3>
-                  <Badge variant="gold" size="sm">
+                  <Badge variant="gold" size="sm" className="shrink-0">
                     {ex.muscle_group}
                   </Badge>
                 </div>
@@ -258,7 +255,7 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
                   </div>
                   <div className="flex justify-between items-center py-1.5 border-b border-tracker-border/40">
                     <span className="text-tracker-textDim">Personal Record</span>
-                    <span className="font-bold text-amber-300 font-mono-numbers flex items-center gap-1">
+                    <span className="font-semibold text-amber-300 font-mono-numbers flex items-center gap-1">
                       <Trophy className="w-3.5 h-3.5 text-amber-400" />
                       {ex.personal_record_reps ? `${ex.personal_record_reps} reps` : 'None yet'}
                     </span>
@@ -267,19 +264,19 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
                     <div className="flex justify-between items-center gap-2">
                       <span className="text-tracker-textDim">Last Reps</span>
                       {ex.last_performance ? (
-                        <span className="font-bold text-tracker-text font-mono-numbers">
+                        <span className="font-semibold text-tracker-text font-mono-numbers">
                           {ex.last_performance.sets.map(s => s.repetitions).join(' / ')} ({ex.last_performance.total_reps})
                         </span>
                       ) : (
-                        <span className="text-tracker-textDim italic">No logs yet</span>
+                        <span className="text-tracker-textDim">No logs yet</span>
                       )}
                     </div>
                     {ex.last_performance && (
-                      <div className="flex justify-between items-center text-xs text-tracker-textDim mt-1">
-                        <span>{ex.last_performance.weight_used} kg • {formatDaysAgo(ex.last_performance.workout_date)}</span>
+                      <div className="flex justify-between items-center text-xs text-tracker-textDim mt-1 font-mono-numbers">
+                        <span>{ex.last_performance.weight_used} kg · {formatDaysAgo(ex.last_performance.workout_date)}</span>
                         {ex.last_performance.last_set_reps !== null && (
-                          <span className="text-amber-300 font-semibold">
-                            Last set: {ex.last_performance.last_set_reps} reps
+                          <span className="text-amber-300 font-medium">
+                            Last set: {ex.last_performance.last_set_reps}
                           </span>
                         )}
                       </div>

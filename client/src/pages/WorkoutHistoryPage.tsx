@@ -16,6 +16,7 @@ import { WorkoutSession } from '../types';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
+import { PageHeader } from '../components/common/PageHeader';
 import { WorkoutDetailModal } from '../components/history/WorkoutDetailModal';
 import { formatDaysAgo } from '../utils/date';
 
@@ -59,28 +60,24 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
   const totalWorkoutsCount = sessions.filter(s => s.workout_type.toLowerCase() !== 'rest').length;
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-6">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1 max-w-2xl">
-          <h2 className="text-2xl font-bold tracking-tight text-tracker-text flex items-center gap-2">
-            <History className="w-5 h-5 text-tracker-accent" />
-            Workout History
-          </h2>
-          <p className="text-sm text-tracker-textMuted leading-relaxed">
-            Complete persistent log of all completed training sessions and progressive overload deltas.
-          </p>
-        </div>
-
-        <Button
-          variant="primary"
-          size="md"
-          icon={<Dumbbell className="w-4 h-4" />}
-          onClick={onStartWorkout}
-        >
-          Log New Workout
-        </Button>
-      </div>
+      <PageHeader
+        kicker="Training Log"
+        title="Workout History"
+        description="Complete persistent log of all completed training sessions and progressive overload deltas."
+        icon={<History className="w-6 h-6" />}
+        action={
+          <Button
+            variant="primary"
+            size="md"
+            icon={<Dumbbell className="w-4 h-4" />}
+            onClick={onStartWorkout}
+          >
+            Log New Workout
+          </Button>
+        }
+      />
 
       {/* Filter Bar */}
       <Card className="p-4">
@@ -141,7 +138,7 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
 
                     <div>
                       <div className="flex items-center gap-2">
-                        <h3 className="text-base font-bold text-tracker-text">
+                        <h3 className="font-display text-base font-semibold text-tracker-text">
                           {session.workout_type} Session
                         </h3>
                         <Badge variant={isRest ? 'default' : 'gold'} size="sm">
@@ -149,7 +146,7 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
                         </Badge>
                       </div>
 
-                      <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-tracker-textMuted">
+                      <div className="flex flex-wrap items-center gap-3 mt-1 text-xs text-tracker-textMuted font-mono-numbers">
                         <span className="flex items-center gap-1">
                           <Calendar className="w-3.5 h-3.5 text-tracker-textDim" />
                           {session.workout_date} ({formatDaysAgo(session.workout_date)})
@@ -167,11 +164,11 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
                   <div className="flex items-center justify-between sm:justify-end gap-6 border-t sm:border-t-0 pt-2 sm:pt-0 border-tracker-border/50">
                     {!isRest ? (
                       <div className="text-left sm:text-right">
-                        <p className="text-base font-extrabold text-tracker-text font-mono-numbers">
+                        <p className="font-display text-base font-bold text-tracker-text font-mono-numbers">
                           {session.total_reps || 0} reps
                         </p>
-                        <p className="text-xs text-tracker-textMuted">
-                          {session.total_exercises || 0} exercises • {session.total_sets || 0} sets
+                        <p className="text-xs text-tracker-textMuted font-mono-numbers">
+                          {session.total_exercises || 0} exercises · {session.total_sets || 0} sets
                         </p>
                       </div>
                     ) : (

@@ -17,6 +17,7 @@ import { WorkoutTemplate } from '../types';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
+import { PageHeader } from '../components/common/PageHeader';
 import { useTheme, THEME_DEFINITIONS, THEME_ORDER } from '../context/ThemeContext';
 
 interface SettingsPageProps {
@@ -90,17 +91,14 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   };
 
   return (
-    <div className="space-y-6 max-w-4xl mx-auto pb-12">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="space-y-1 max-w-2xl">
-        <h2 className="text-2xl font-bold tracking-tight text-tracker-text flex items-center gap-2">
-          <SettingsIcon className="w-5 h-5 text-tracker-accent" />
-          Application Settings &amp; Data
-        </h2>
-        <p className="text-sm text-tracker-textMuted leading-relaxed">
-          Manage routines, export persistent workout logs, and configure progressive targets.
-        </p>
-      </div>
+      <PageHeader
+        kicker="Preferences"
+        title="Application Settings & Data"
+        description="Manage themes, workout routines, export persistent SQLite workout logs, and configure data."
+        icon={<SettingsIcon className="w-6 h-6" />}
+      />
 
       {message && (
         <div className={`p-4 rounded-xl border flex items-center gap-3 text-xs ${
@@ -142,7 +140,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 `}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <span className="font-bold text-[15px] text-tracker-text flex items-center gap-2">
+                  <span className="font-display font-semibold text-[15px] text-tracker-text flex items-center gap-2">
                     <span
                       className="w-3 h-3 rounded-full inline-block shrink-0 border border-white/20"
                       style={{ backgroundColor: def.colors.accent }}
@@ -150,12 +148,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                     {def.name}
                   </span>
                   {isActive && (
-                    <span className="text-xs font-extrabold uppercase px-2.5 py-0.5 rounded-full bg-tracker-accent text-tracker-accentText">
+                    <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-tracker-accent text-tracker-accentText">
                       Active
                     </span>
                   )}
                 </div>
-                <p className="text-xs sm:text-[13px] text-tracker-textMuted mb-3.5 leading-relaxed">
+                <p className="text-[13px] text-tracker-textMuted mb-3.5 leading-relaxed">
                   {def.description}
                 </p>
                 <div className="flex items-center gap-2">

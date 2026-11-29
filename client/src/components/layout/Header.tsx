@@ -19,14 +19,14 @@ export const Header: React.FC<HeaderProps> = ({
 
   const getTabTitle = (tab: NavItemKey) => {
     switch (tab) {
-      case 'dashboard': return 'Dashboard Overview';
-      case 'workout-session': return 'Active Workout Session';
-      case 'schedule': return 'Workout Routine Schedule';
-      case 'exercises': return 'Exercise Management';
-      case 'progress': return 'Progress & Overload History';
-      case 'history': return 'Workout Log History';
-      case 'settings': return 'Preferences & Settings';
-      default: return 'Progressive Tracker';
+      case 'dashboard': return 'Overview';
+      case 'workout-session': return 'Active Workout';
+      case 'schedule': return 'Schedule';
+      case 'exercises': return 'Exercises';
+      case 'progress': return 'Progress';
+      case 'history': return 'History';
+      case 'settings': return 'Settings';
+      default: return 'Tracker';
     }
   };
 
@@ -45,30 +45,34 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-30 h-20 shrink-0 bg-tracker-bg/90 backdrop-blur-md border-b border-tracker-border/70 px-4 sm:px-8 flex items-center justify-between">
-      <div className="flex items-center gap-3">
-        <div className="md:hidden w-8 h-8 rounded-lg bg-tracker-surface border border-tracker-accent/40 flex items-center justify-center text-tracker-accent">
+    <header className="sticky top-0 z-30 h-16 shrink-0 bg-tracker-bg/90 backdrop-blur-md border-b border-tracker-border/70 px-4 sm:px-8 flex items-center justify-between gap-4">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="md:hidden w-8 h-8 rounded-lg bg-tracker-surface border border-tracker-accent/40 flex items-center justify-center text-tracker-accent shrink-0">
           <Dumbbell className="w-4 h-4" />
         </div>
-        <div className="space-y-0.5">
-          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-tracker-text leading-tight">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <span className="hidden md:inline text-xs font-display font-semibold tracking-wider uppercase text-tracker-textDim">
+            Overload
+          </span>
+          <span className="hidden md:inline text-tracker-border">/</span>
+          <span className="text-sm font-display font-semibold text-tracker-text truncate">
             {getTabTitle(currentTab)}
-          </h2>
-          <p className="text-xs sm:text-[13px] text-tracker-textMuted hidden sm:block">
-            {todayStr} • Fixed-Weight Dumbbells Progressive Overload
-          </p>
+          </span>
+          <span className="hidden lg:inline-flex items-center px-2.5 py-0.5 rounded-full bg-tracker-surface border border-tracker-border/70 text-[11px] font-medium text-tracker-textMuted ml-1 font-mono-numbers">
+            {todayStr}
+          </span>
         </div>
       </div>
 
-      <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2.5 shrink-0">
         {/* Quick Theme Switcher */}
         <button
           onClick={cycleTheme}
           title={`Switch theme (Next: ${nextThemeDef.name})`}
-          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-tracker-surface border border-tracker-border text-xs font-semibold text-tracker-text hover:bg-tracker-surfaceLight hover:border-tracker-accent/40 transition-colors"
+          className="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-tracker-surface border border-tracker-border text-xs font-medium text-tracker-text hover:bg-tracker-surfaceLight hover:border-tracker-accent/40 transition-colors"
         >
           <span
-            className="w-3 h-3 rounded-full border border-white/20 inline-block shrink-0 shadow-inner"
+            className="w-2.5 h-2.5 rounded-full border border-white/20 inline-block shrink-0 shadow-inner"
             style={{ backgroundColor: currentThemeDef.colors.accent }}
           />
           <span className="hidden sm:inline">

@@ -83,27 +83,27 @@ export const WorkoutDetailModal: React.FC<WorkoutDetailModalProps> = ({
           {/* Top Session Stats Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center">
             <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
-              <span className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block">Date</span>
-              <span className="text-sm font-semibold text-tracker-text block">{session.workout_date}</span>
+              <span className="type-kicker text-tracker-textDim block">Date</span>
+              <span className="text-sm font-semibold text-tracker-text font-mono-numbers block">{session.workout_date}</span>
             </div>
 
             <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
-              <span className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block">Duration</span>
-              <span className="text-sm font-semibold text-tracker-text block">
+              <span className="type-kicker text-tracker-textDim block">Duration</span>
+              <span className="text-sm font-semibold text-tracker-text font-mono-numbers block">
                 {session.duration_minutes ? `${session.duration_minutes} min` : 'Untimed'}
               </span>
             </div>
 
             <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
-              <span className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block">Total Reps</span>
-              <span className="text-base font-extrabold text-tracker-text font-mono-numbers block">
+              <span className="type-kicker text-tracker-textDim block">Total Reps</span>
+              <span className="font-display text-base font-bold text-tracker-text font-mono-numbers block">
                 {session.total_reps || 0}
               </span>
             </div>
 
             <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border space-y-1">
-              <span className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block">PRs Achieved</span>
-              <span className="text-base font-extrabold text-amber-300 font-mono-numbers block">
+              <span className="type-kicker text-tracker-textDim block">PRs Achieved</span>
+              <span className="font-display text-base font-bold text-amber-300 font-mono-numbers block">
                 {session.improvements?.pr_count || 0} 🏆
               </span>
             </div>

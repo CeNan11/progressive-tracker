@@ -64,7 +64,7 @@ export default function App() {
           isWorkoutInProgress={isWorkoutActive}
         />
 
-        <main className="flex-1 p-4 sm:p-8 max-w-7xl mx-auto w-full">
+        <main className="flex-1 px-4 py-5 sm:px-8 sm:py-7 pb-24 md:pb-10 max-w-6xl mx-auto w-full">
           {currentTab === 'dashboard' && (
             <DashboardPage
               onStartWorkout={handleStartWorkout}

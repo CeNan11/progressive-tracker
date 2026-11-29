@@ -52,7 +52,7 @@ export const Modal: React.FC<ModalProps> = ({
         className={`relative w-full ${maxWidths[maxWidth]} bg-tracker-surface border border-tracker-border rounded-2xl p-6 shadow-2xl z-10 max-h-[90vh] overflow-y-auto`}
       >
         <div className="flex items-center justify-between pb-4 mb-4 border-b border-tracker-border/80">
-          <h3 className="text-lg font-bold text-tracker-text">{title}</h3>
+          <h3 className="font-display text-lg font-semibold tracking-tight text-tracker-text">{title}</h3>
           <button
             onClick={onClose}
             className="p-1 rounded-lg text-tracker-textMuted hover:text-tracker-text hover:bg-tracker-surfaceLight transition-colors"

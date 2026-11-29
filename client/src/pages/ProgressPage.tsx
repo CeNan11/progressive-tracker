@@ -27,6 +27,7 @@ import { Exercise, ExerciseStats } from '../types';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { Badge } from '../components/common/Badge';
+import { PageHeader } from '../components/common/PageHeader';
 import { useTheme } from '../context/ThemeContext';
 import { formatDaysAgo } from '../utils/date';
 
@@ -97,37 +98,32 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
   const lastSetReps = latest && latest.sets.length > 0 ? latest.sets[latest.sets.length - 1].repetitions : null;
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto pb-12">
+    <div className="space-y-6">
       {/* Top Header & Exercise Selector */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="space-y-1 max-w-2xl">
-          <h2 className="text-2xl font-bold tracking-tight text-tracker-text flex items-center gap-2">
-            <TrendingUp className="w-5 h-5 text-tracker-accent" />
-            Exercise Progress History
-          </h2>
-          <p className="text-sm text-tracker-textMuted leading-relaxed">
-            Analyze historical repetition overload and unlock personal bests with fixed dumbbells.
-          </p>
-        </div>
-
-        {/* Exercise Picker Dropdown */}
-        <div className="w-full sm:w-72">
-          <label className="text-xs text-tracker-textDim uppercase font-bold tracking-wider block mb-1.5">
-            Select Exercise
-          </label>
-          <select
-            value={selectedExerciseId || ''}
-            onChange={(e) => setSelectedExerciseId(parseInt(e.target.value, 10))}
-            className="w-full bg-tracker-surface border border-tracker-border rounded-xl px-3.5 py-2.5 text-sm font-semibold text-tracker-text focus:outline-none focus:border-tracker-accent"
-          >
-            {exercises.map((ex) => (
-              <option key={ex.id} value={ex.id}>
-                {ex.name} ({ex.muscle_group})
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
+      <PageHeader
+        kicker="Analytics & PRs"
+        title="Exercise Progress History"
+        description="Analyze historical repetition overload and unlock personal bests with fixed dumbbells."
+        icon={<TrendingUp className="w-6 h-6" />}
+        action={
+          <div className="w-full sm:w-72">
+            <label className="type-kicker text-tracker-textDim block mb-1.5">
+              Select Exercise
+            </label>
+            <select
+              value={selectedExerciseId || ''}
+              onChange={(e) => setSelectedExerciseId(parseInt(e.target.value, 10))}
+              className="w-full bg-tracker-surface border border-tracker-border rounded-xl px-3.5 py-2.5 text-sm font-medium text-tracker-text focus:outline-none focus:border-tracker-accent"
+            >
+              {exercises.map((ex) => (
+                <option key={ex.id} value={ex.id}>
+                  {ex.name} ({ex.muscle_group})
+                </option>
+              ))}
+            </select>
+          </div>
+        }
+      />
 
       {loading ? (
         <div className="flex flex-col items-center justify-center min-h-[40vh] gap-3">
@@ -139,12 +135,12 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
           {/* Key Metrics Overview Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* PR Card */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1">
-              <span className="text-xs uppercase font-bold tracking-wider text-tracker-textDim block">
+            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1.5">
+              <span className="type-kicker text-tracker-textDim block">
                 All-Time PR
               </span>
-              <p className="text-2xl font-extrabold text-amber-300 font-mono-numbers flex items-center gap-1.5">
-                <Trophy className="w-5 h-5 text-amber-400" />
+              <p className="font-display text-2xl font-bold text-amber-300 font-mono-numbers flex items-center gap-1.5 leading-none">
+                <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
                 {stats.personal_record_total_reps} reps
               </p>
               <span className="text-xs text-tracker-textMuted block">
@@ -153,24 +149,24 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
             </div>
 
             {/* Current Weight Card */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1">
-              <span className="text-xs uppercase font-bold tracking-wider text-tracker-textDim block">
+            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1.5">
+              <span className="type-kicker text-tracker-textDim block">
                 Fixed Weight
               </span>
-              <p className="text-2xl font-extrabold text-tracker-accent font-mono-numbers">
+              <p className="font-display text-2xl font-bold text-tracker-accent font-mono-numbers leading-none">
                 {stats.exercise.default_weight} kg
               </p>
-              <span className="text-xs text-tracker-textMuted block">
+              <span className="text-xs text-tracker-textMuted block font-mono-numbers">
                 Target: {stats.exercise.target_min_reps}–{stats.exercise.target_max_reps} reps/set
               </span>
             </div>
 
             {/* Total Times Performed */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1">
-              <span className="text-xs uppercase font-bold tracking-wider text-tracker-textDim block">
+            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1.5">
+              <span className="type-kicker text-tracker-textDim block">
                 Times Logged
               </span>
-              <p className="text-2xl font-extrabold text-tracker-text font-mono-numbers">
+              <p className="font-display text-2xl font-bold text-tracker-text font-mono-numbers leading-none">
                 {stats.total_sessions_performed}
               </p>
               <span className="text-xs text-tracker-textMuted block">
@@ -179,26 +175,26 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
             </div>
 
             {/* Latest Overload Delta */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1">
-              <span className="text-xs uppercase font-bold tracking-wider text-tracker-textDim block">
+            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1.5">
+              <span className="type-kicker text-tracker-textDim block">
                 Latest vs Previous
               </span>
               {repDelta !== null ? (
-                <div>
-                  <p className={`text-2xl font-extrabold font-mono-numbers flex items-center gap-1 ${
+                <>
+                  <p className={`font-display text-2xl font-bold font-mono-numbers flex items-center gap-1 leading-none ${
                     repDelta > 0 ? 'text-emerald-400' : repDelta === 0 ? 'text-tracker-textMuted' : 'text-stone-300'
                   }`}>
                     {repDelta > 0 ? `+${repDelta}` : repDelta} reps
                   </p>
-                  <span className="text-xs text-tracker-textMuted mt-1 block">
+                  <span className="text-xs text-tracker-textMuted block font-mono-numbers">
                     {latest?.total_reps} vs {previous?.total_reps} reps
                   </span>
-                </div>
+                </>
               ) : (
-                <div>
-                  <p className="text-sm font-semibold text-tracker-textDim mt-1">Baseline session</p>
+                <>
+                  <p className="font-display text-base font-semibold text-tracker-textDim pt-0.5">Baseline session</p>
                   <span className="text-xs text-tracker-textMuted block">Need 2+ sessions for delta</span>
-                </div>
+                </>
               )}
             </div>
           </div>
@@ -216,18 +212,18 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
                       key={s.set_number}
                       className="px-3.5 py-2.5 rounded-xl bg-tracker-bg border border-tracker-border text-center min-w-[68px]"
                     >
-                      <span className="text-xs uppercase font-bold text-tracker-textDim block">
+                      <span className="type-kicker text-tracker-textDim block">
                         Set {s.set_number}
                       </span>
-                      <span className="text-lg font-extrabold text-tracker-text font-mono-numbers">
+                      <span className="font-display text-lg font-bold text-tracker-text font-mono-numbers">
                         {s.repetitions}
                       </span>
                       <span className="text-xs text-tracker-textMuted ml-0.5">r</span>
                     </div>
                   ))}
                   <div className="px-4 py-2.5 rounded-xl bg-tracker-accent/15 border border-tracker-accent/40 text-center">
-                    <span className="text-xs uppercase font-bold text-tracker-accent block">Total</span>
-                    <span className="text-lg font-extrabold text-tracker-accent font-mono-numbers">
+                    <span className="type-kicker text-tracker-accent block">Total</span>
+                    <span className="font-display text-lg font-bold text-tracker-accent font-mono-numbers">
                       {latest.total_reps}
                     </span>
                     <span className="text-xs text-tracker-textMuted ml-1">reps</span>
@@ -292,11 +288,11 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
                     <XAxis 
                       dataKey="date" 
                       stroke={colors.textDim} 
-                      tick={{ fill: colors.textMuted, fontSize: 11 }}
+                      tick={{ fill: colors.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
                     />
                     <YAxis 
                       stroke={colors.textDim} 
-                      tick={{ fill: colors.textMuted, fontSize: 11 }} 
+                      tick={{ fill: colors.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }} 
                     />
                     <Tooltip
                       contentStyle={{

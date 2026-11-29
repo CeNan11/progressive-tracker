@@ -67,8 +67,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
           }
         `}
       >
-        {/* Brand Logo & Name — h-20 (80px) aligns bottom divider line exactly with main Header */}
-        <div className="px-4 h-20 shrink-0 border-b border-tracker-border/70 flex items-center gap-3">
+        {/* Brand Logo & Name — h-16 (64px) aligns bottom divider line exactly with main Header */}
+        <div className="px-4 h-16 shrink-0 border-b border-tracker-border/70 flex items-center gap-3">
           <div className="w-10 h-10 shrink-0 rounded-xl bg-tracker-bg border border-tracker-accent/40 flex items-center justify-center text-tracker-accent shadow-inner">
             <Dumbbell className="w-5 h-5 text-tracker-accent" />
           </div>
@@ -78,17 +78,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
               ${isExpanded ? 'opacity-100 translate-x-0 delay-75' : 'opacity-0 -translate-x-2 pointer-events-none'}
             `}
           >
-            <h1 className="text-base font-extrabold text-tracker-text leading-tight tracking-tight">
+            <span className="block font-display text-sm font-bold text-tracker-text leading-tight tracking-tight">
               OVERLOAD
-            </h1>
-            <p className="text-xs font-medium text-tracker-textMuted tracking-wider uppercase">
-              Progressive Tracker
+            </span>
+            <p className="type-kicker text-tracker-textDim mt-0.5">
+              Dumbbell Tracker
             </p>
           </div>
         </div>
 
         {/* Navigation links — 12px nav padding + 14px button padding + 20px icon centers at 36px */}
-        <nav className="flex-1 px-3 py-6 space-y-1.5 overflow-y-auto overflow-x-hidden">
+        <nav className="flex-1 px-3 py-5 space-y-1 overflow-y-auto overflow-x-hidden">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.key;
@@ -100,10 +100,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => onSelectTab(item.key as NavItemKey)}
                 title={!isExpanded ? item.label : undefined}
                 className={`
-                  w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-semibold
+                  w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-[13px] font-medium
                   transition-colors duration-150 relative group
                   ${isActive
-                    ? 'bg-tracker-accent text-tracker-accentText font-bold shadow-md shadow-tracker-accent/20'
+                    ? 'bg-tracker-accent text-tracker-accentText font-semibold shadow-md shadow-tracker-accent/20'
                     : isStartWorkout && isWorkoutInProgress
                       ? 'bg-tracker-accent/20 text-tracker-accentLight border border-tracker-accent/40'
                       : 'text-tracker-textMuted hover:text-tracker-text hover:bg-tracker-surfaceLight'
