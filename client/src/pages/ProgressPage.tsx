@@ -284,37 +284,56 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
                         <stop offset="95%" stopColor={colors.accent} stopOpacity={0.0} />
                       </linearGradient>
                     </defs>
-                    <CartesianGrid strokeDasharray="3 3" stroke={colors.border} vertical={false} />
-                    <XAxis 
-                      dataKey="date" 
-                      stroke={colors.textDim} 
+                    <CartesianGrid strokeDasharray="3 3" stroke={colors.chartGrid || colors.border} strokeOpacity={0.5} vertical={false} />
+                    <XAxis
+                      dataKey="date"
+                      stroke={colors.textDim}
                       tick={{ fill: colors.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                      axisLine={false}
+                      tickLine={false}
                     />
-                    <YAxis 
-                      stroke={colors.textDim} 
-                      tick={{ fill: colors.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }} 
+                    <YAxis
+                      stroke={colors.textDim}
+                      tick={{ fill: colors.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                      axisLine={false}
+                      tickLine={false}
                     />
                     <Tooltip
-                      contentStyle={{
-                        backgroundColor: colors.surface,
-                        borderColor: colors.border,
-                        borderRadius: '12px',
-                        color: colors.text,
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
+                      content={({ active, payload, label }: any) => {
+                        if (!active || !payload?.length) return null;
+                        const row = payload[0]?.payload;
+                        return (
+                          <div style={{
+                            backgroundColor: colors.surface,
+                            border: `1px solid ${colors.border}`,
+                            borderRadius: '12px',
+                            padding: '10px 14px',
+                            boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+                          }}>
+                            <p style={{ color: colors.textMuted, fontSize: '11px', marginBottom: '4px', fontWeight: 600 }}>
+                              {label}
+                            </p>
+                            <p style={{ color: colors.accent, fontSize: '16px', fontWeight: 700, fontFamily: 'JetBrains Mono', margin: 0 }}>
+                              {payload[0].value} reps
+                            </p>
+                            {row?.weight_used && (
+                              <p style={{ color: colors.textDim, fontSize: '11px', marginTop: '2px' }}>
+                                @ {row.weight_used} kg
+                              </p>
+                            )}
+                          </div>
+                        );
                       }}
-                      formatter={(val: any, _name: any, item: any) => [
-                        `${val} total reps (${item.payload.weight_used} kg)`,
-                        'Rep Volume'
-                      ]}
-                      labelFormatter={(lbl) => `Session Date: ${lbl}`}
                     />
-                    <Area 
-                      type="monotone" 
-                      dataKey="total_reps" 
-                      stroke={colors.accent} 
+                    <Area
+                      type="monotone"
+                      dataKey="total_reps"
+                      stroke={colors.accent}
                       strokeWidth={3}
-                      fillOpacity={1} 
-                      fill="url(#progressGrad)" 
+                      fillOpacity={1}
+                      fill="url(#progressGrad)"
+                      dot={{ fill: colors.accent, r: 4, strokeWidth: 0 }}
+                      activeDot={{ r: 6, fill: colors.accent, strokeWidth: 2, stroke: colors.surface }}
                     />
                   </AreaChart>
                 </ResponsiveContainer>

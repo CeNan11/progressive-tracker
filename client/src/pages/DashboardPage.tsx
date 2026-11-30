@@ -1,26 +1,40 @@
 import React, { useEffect, useState } from 'react';
-import { 
-  PlayCircle, 
-  Trophy, 
-  RotateCcw, 
-  Calendar, 
-  CheckCircle2, 
-  Clock, 
-  Dumbbell, 
+import {
+  PlayCircle,
+  Trophy,
+  RotateCcw,
+  Calendar,
+  CheckCircle2,
+  Clock,
+  Dumbbell,
   ArrowRight,
   TrendingUp,
   Moon,
   Sparkles,
   Flame,
-  History
+  History,
+  Activity,
+  Target,
 } from 'lucide-react';
-import { AreaChart, Area, XAxis, YAxis, Tooltip, ResponsiveContainer } from 'recharts';
+import {
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+} from 'recharts';
 import { api } from '../services/api';
 import { DashboardSummary, WorkoutSession } from '../types';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
 import { StatCard } from '../components/common/StatCard';
 import { Badge } from '../components/common/Badge';
+import { WorkoutHeatmap } from '../components/common/WorkoutHeatmap';
+import { MuscleRadar } from '../components/common/MuscleRadar';
+import { PRGrid } from '../components/common/PRGrid';
+import { WorkoutSelector } from '../components/common/WorkoutSelector';
 import { useTheme } from '../context/ThemeContext';
 import { formatDaysAgo } from '../utils/date';
 
@@ -31,6 +45,30 @@ interface DashboardPageProps {
   onNavigateToSchedule: () => void;
   onViewSessionDetail: (session: WorkoutSession) => void;
 }
+
+// Custom Recharts tooltip with dark theme
+const DarkTooltip = ({ active, payload, label, colors }: any) => {
+  if (!active || !payload || !payload.length) return null;
+  const row = payload[0]?.payload;
+  return (
+    <div
+      style={{
+        backgroundColor: colors.surface,
+        border: `1px solid ${colors.border}`,
+        borderRadius: '12px',
+        padding: '10px 14px',
+        boxShadow: '0 8px 24px rgba(0,0,0,0.6)',
+      }}
+    >
+      <p style={{ color: colors.textMuted, fontSize: '11px', marginBottom: '4px', fontWeight: 600 }}>
+        {row?.date || label} {row?.workout_type ? `· ${row.workout_type}` : ''}
+      </p>
+      <p style={{ color: colors.accent, fontSize: '16px', fontWeight: 700, fontFamily: 'JetBrains Mono' }}>
+        {payload[0].value} reps
+      </p>
+    </div>
+  );
+};
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({
   onStartWorkout,
@@ -118,7 +156,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     }
   };
 
-  // Pick the next non-rest training workout in the cycle (even if current step is Rest)
+  // Pick the next non-rest training workout in the cycle
   const currentCycleIdx = schedule_cycle.findIndex(item => item.cycle_order === today_schedule.cycle_order);
   const orderedFromCurrent = currentCycleIdx >= 0
     ? [...schedule_cycle.slice(currentCycleIdx + 1), ...schedule_cycle.slice(0, currentCycleIdx)]
@@ -138,7 +176,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         workout_type: today_schedule.workout_type,
       };
 
-  // Build progressive overload rep targets for the next training workout using real history only
+  // Build progressive overload rep targets
   const targetTemplate = templates.find(
     t => t.id === primaryWorkoutTarget.template_id ||
       t.name.toLowerCase() === primaryWorkoutTarget.workout_type.toLowerCase()
@@ -157,11 +195,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         weightUsed: lastPerf.weight_used,
       };
     }
-    return {
-      id: tplEx.id,
-      name: tplEx.name,
-      hasHistory: false as const,
-    };
+    return { id: tplEx.id, name: tplEx.name, hasHistory: false as const };
   });
   const targetsWithHistory = nextWorkoutTargets.filter(
     (item): item is Extract<typeof item, { hasHistory: true }> => item.hasHistory
@@ -186,24 +220,31 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     ? `${stats.last_workout.workout_type} • ${stats.last_workout.workout_date}`
     : 'Start your first session';
 
+  // Build heatmap data from weekly_consistency + recent_sessions fallback
+  const heatmapData = (data.weekly_consistency || []).map(d => ({
+    date: d.date,
+    has_workout: d.has_workout,
+    workout_type: d.workout_type,
+    status: d.status,
+  }));
+
   return (
     <div className="space-y-6">
-      {/* A. Flexible Welcome & Quick-Launch Banner */}
+      {/* ─── A. Welcome & Quick-Launch Banner ─── */}
       <div className="relative overflow-hidden rounded-2xl bg-tracker-surface border border-tracker-border/80 p-5 sm:p-7">
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-          {/* Left: Greeting, Split Status & Primary Actions */}
+          {/* Left: Greeting, Status & Primary Actions */}
           <div className="lg:col-span-7 space-y-5">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="type-kicker text-tracker-accent">
-                  Training Split
-                </span>
+                <span className="type-kicker text-tracker-accent">Training Split</span>
                 <span className="w-1 h-1 rounded-full bg-tracker-border" />
                 <span className="text-xs text-tracker-textMuted">{formattedDate}</span>
               </div>
 
               <h1 className="font-display text-2xl sm:text-3xl font-semibold text-tracker-text tracking-tight leading-tight">
-                {getGreeting()}, <span className="text-tracker-accent">{data.user.username}</span>
+                {getGreeting()},{' '}
+                <span className="text-tracker-accent">{data.user.username}</span>
               </h1>
 
               <div className="flex flex-wrap items-center gap-2.5 pt-0.5 text-[13px] text-tracker-textMuted">
@@ -220,7 +261,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
             </div>
 
-            {/* Primary CTA + Quick-Start Split Pills */}
+            {/* Primary CTA + Quick-Start */}
             <div className="space-y-3 pt-1">
               <div className="flex flex-wrap items-center gap-3">
                 <Button
@@ -249,9 +290,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </div>
 
               <div className="flex flex-wrap items-center gap-1.5">
-                <span className="type-kicker text-tracker-textDim mr-1.5">
-                  Quick Start:
-                </span>
+                <span className="type-kicker text-tracker-textDim mr-1.5">Quick Start:</span>
                 {templates.map(tpl => (
                   <button
                     key={tpl.id}
@@ -271,7 +310,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
           </div>
 
-          {/* Right: Structured Next-Session Overload Targets Panel */}
+          {/* Right: Next-Session Overload Targets */}
           {nextWorkoutTargets.length > 0 && (
             <div className="lg:col-span-5 p-4 rounded-xl bg-tracker-bg/80 border border-tracker-border/60 space-y-3">
               <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-tracker-border/45">
@@ -307,7 +346,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                       type="button"
                       onClick={() => onNavigateToProgress(item.id)}
                       className="w-full flex items-center justify-between gap-3 px-2.5 py-2.5 first:pt-1 last:pb-1 hover:bg-tracker-surfaceLight/50 rounded-lg text-xs transition-colors text-left"
-                      title={`Last logged: ${item.previousReps} reps @ ${item.weightUsed} kg`}
                     >
                       <span className="font-medium text-tracker-text truncate">{item.name}</span>
                       <span className="flex items-center gap-2 shrink-0 font-mono-numbers">
@@ -333,41 +371,184 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <div className="absolute -right-16 -top-16 w-64 h-64 bg-tracker-accent/5 rounded-full blur-3xl pointer-events-none" />
       </div>
 
-      {/* B. Workout Statistics Cards */}
+      {/* ─── B. Animated Stat Cards ─── */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
         <StatCard
           label="Total Workouts"
           value={stats.total_workouts}
           subtext="All-time sessions"
           icon={<Dumbbell className="w-5 h-5" />}
+          animate
         />
         <StatCard
           label="This Month"
           value={stats.workouts_this_month}
           subtext="Sessions logged"
           icon={<Calendar className="w-5 h-5" />}
+          animate
         />
         <StatCard
           label="Last Training"
           value={lastWorkoutText}
           subtext={lastWorkoutSubtext}
           icon={<Clock className="w-5 h-5 text-amber-400" />}
+          animate={false}
         />
         <StatCard
-          label="Total Repetitions"
-          value={stats.total_repetitions.toLocaleString()}
+          label="Total Reps"
+          value={stats.total_repetitions}
           subtext="Volume performed"
           icon={<RotateCcw className="w-5 h-5" />}
+          animate
         />
         <StatCard
           label="Personal Records"
           value={stats.total_personal_records}
           subtext="Rep PRs unlocked"
           icon={<Trophy className="w-5 h-5 text-amber-400" />}
+          animate
         />
       </div>
 
-      {/* C. Last Reps & Progressive Overload Reference */}
+      {/* ─── C. Workout Selector (Session Type Picker) ─── */}
+      <Card
+        title={<><Target className="w-4 h-4 inline mr-1.5 opacity-70" />Choose Your Workout</>}
+        subtitle="Select a split to start — today's scheduled session is highlighted."
+      >
+        <WorkoutSelector
+          templates={templates}
+          todayWorkoutType={today_schedule.is_rest ? undefined : today_schedule.workout_type}
+          onStart={(templateId, workoutType) => onStartWorkout(templateId, workoutType)}
+        />
+      </Card>
+
+      {/* ─── D. Rep Volume Trend Chart + Muscle Radar ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Volume Trend Area Chart */}
+        <div className="lg:col-span-2">
+          <Card
+            title={<><TrendingUp className="w-4 h-4 inline mr-1.5 opacity-70" />Rep Volume Trend</>}
+            subtitle="Total reps logged per session over time."
+            action={
+              <button
+                onClick={() => onNavigateToProgress()}
+                className="text-xs text-tracker-accent font-semibold hover:underline flex items-center gap-1"
+              >
+                Detailed Progress <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            }
+          >
+            {recent_rep_trends.length > 0 ? (
+              <div className="h-64 w-full pt-2">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={recent_rep_trends}
+                    margin={{ top: 10, right: 10, left: -20, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="repGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor={colors.accent} stopOpacity={0.4} />
+                        <stop offset="95%" stopColor={colors.accent} stopOpacity={0.0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke={colors.chartGrid || colors.border}
+                      strokeOpacity={0.5}
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="date"
+                      stroke={colors.textDim}
+                      tick={{ fill: colors.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                      tickFormatter={(_d, idx) => {
+                        const row = recent_rep_trends[idx] as any;
+                        const dateStr = row?.workout_date || row?.date || '';
+                        return dateStr ? dateStr.slice(5) : `#${idx + 1}`;
+                      }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      stroke={colors.textDim}
+                      tick={{ fill: colors.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip content={<DarkTooltip colors={colors} />} />
+                    <Area
+                      type="monotone"
+                      dataKey="total_reps"
+                      stroke={colors.accent}
+                      strokeWidth={3}
+                      fillOpacity={1}
+                      fill="url(#repGradient)"
+                      dot={{ fill: colors.accent, r: 4, strokeWidth: 0 }}
+                      activeDot={{ r: 6, fill: colors.accent, strokeWidth: 2, stroke: colors.surface }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="h-48 flex flex-col items-center justify-center text-center text-tracker-textMuted">
+                <TrendingUp className="w-8 h-8 text-tracker-accent/40 mb-2" />
+                <p className="text-sm">No workout sessions logged yet.</p>
+                <p className="text-xs text-tracker-textDim">Complete your first workout to see your rep trend line!</p>
+              </div>
+            )}
+          </Card>
+        </div>
+
+        {/* Muscle Group Radar */}
+        <div>
+          <Card
+            title={<><Activity className="w-4 h-4 inline mr-1.5 opacity-70" />Muscle Volume</>}
+            subtitle="Frequency by muscle group"
+          >
+            <MuscleRadar exerciseSnapshots={exercise_snapshots} />
+          </Card>
+        </div>
+      </div>
+
+      {/* ─── E. Workout Consistency Heatmap ─── */}
+      {heatmapData.length > 0 && (
+        <Card
+          title={<><Calendar className="w-4 h-4 inline mr-1.5 opacity-70" />Workout Consistency</>}
+          subtitle="Your training pattern over the last 15 weeks — hover a cell for details."
+          action={
+            <button
+              onClick={onNavigateToHistory}
+              className="text-xs font-semibold text-tracker-accent hover:underline flex items-center gap-1"
+            >
+              Full History <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          }
+        >
+          <WorkoutHeatmap data={heatmapData} weeksToShow={15} />
+        </Card>
+      )}
+
+      {/* ─── F. Personal Records Grid ─── */}
+      <Card
+        title={<><Trophy className="w-4 h-4 inline mr-1.5 text-amber-400" />Personal Records</>}
+        subtitle="Your all-time best rep counts per exercise."
+        action={
+          <button
+            onClick={() => onNavigateToProgress()}
+            className="text-xs font-semibold text-tracker-accent hover:underline flex items-center gap-1"
+          >
+            All Progress <ArrowRight className="w-3.5 h-3.5" />
+          </button>
+        }
+      >
+        <PRGrid
+          exercises={exercise_snapshots}
+          onExerciseClick={onNavigateToProgress}
+          maxShow={6}
+        />
+      </Card>
+
+      {/* ─── G. Recent Sets & Next Targets ─── */}
       <Card
         title="Recent Sets & Next Targets"
         subtitle="Last logged sets, weight, and the rep count to beat next session."
@@ -458,12 +639,12 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         )}
       </Card>
 
-      {/* D. Workout Split Rotation (Click any step to start) */}
+      {/* ─── H. Split Rotation ─── */}
       <Card
         title="Split Rotation"
         subtitle="Advances automatically as you log sessions — tap any day to start."
         action={
-          <button 
+          <button
             onClick={onNavigateToSchedule}
             className="text-xs font-semibold text-tracker-accent hover:underline flex items-center gap-1"
           >
@@ -481,8 +662,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 key={item.cycle_order}
                 className={`
                   relative rounded-xl p-4 border transition-all duration-200 ease-out text-center flex flex-col justify-between gap-2 hover:-translate-y-1 hover:shadow-lg hover:shadow-tracker-accent/10
-                  ${isUpNext 
-                    ? 'bg-tracker-accent/15 border-tracker-accent shadow-sm ring-1 ring-tracker-accent/30' 
+                  ${isUpNext
+                    ? 'bg-tracker-accent/15 border-tracker-accent shadow-sm ring-1 ring-tracker-accent/30'
                     : 'bg-tracker-bg/60 border-tracker-border/70 hover:border-tracker-accent/50 hover:bg-tracker-surfaceLight/40'
                   }
                 `}
@@ -494,10 +675,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 )}
 
                 <div className="pt-1">
-                  <p className="type-kicker text-tracker-textDim mb-1.5">
-                    Step {item.cycle_order}
-                  </p>
-
+                  <p className="type-kicker text-tracker-textDim mb-1.5">Step {item.cycle_order}</p>
                   <div className="flex items-center justify-center gap-1.5 my-1">
                     {isRest ? (
                       <Moon className="w-4 h-4 text-purple-300" />
@@ -524,125 +702,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       </Card>
 
-      {/* E. Progress Chart & Split Freshness */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Repetitions Over Time Chart */}
-        <div className="lg:col-span-2">
-          <Card
-            title="Rep Volume Trend"
-            subtitle="Total reps logged per session over time."
-            action={
-              <button
-                onClick={() => onNavigateToProgress()}
-                className="text-xs text-tracker-accent font-semibold hover:underline flex items-center gap-1"
-              >
-                Detailed Progress <ArrowRight className="w-3.5 h-3.5" />
-              </button>
-            }
-          >
-            {recent_rep_trends.length > 0 ? (
-              <div className="h-64 w-full pt-2">
-                <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={recent_rep_trends} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id="repGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor={colors.accent} stopOpacity={0.4} />
-                        <stop offset="95%" stopColor={colors.accent} stopOpacity={0.0} />
-                      </linearGradient>
-                    </defs>
-                    <XAxis 
-                      dataKey="date" 
-                      stroke={colors.textDim} 
-                      tick={{ fill: colors.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                      tickFormatter={(_d, idx) => {
-                        const row = recent_rep_trends[idx] as any;
-                        const dateStr = row?.workout_date || row?.date || '';
-                        return dateStr ? dateStr.slice(5) : `#${idx + 1}`;
-                      }}
-                    />
-                    <YAxis 
-                      stroke={colors.textDim} 
-                      tick={{ fill: colors.textMuted, fontSize: 11, fontFamily: 'JetBrains Mono' }} 
-                    />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: colors.surface,
-                        borderColor: colors.border,
-                        borderRadius: '12px',
-                        color: colors.text,
-                        boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
-                      }}
-                      labelStyle={{ color: colors.text, fontWeight: 'bold' }}
-                      labelFormatter={(_lbl, payload) => {
-                        const row = payload?.[0]?.payload;
-                        return row ? `${row.workout_date || row.date} • ${row.workout_type}` : '';
-                      }}
-                      formatter={(value: any, _name: any, item: any) => [
-                        `${value} total reps (${item.payload.workout_type})`,
-                        'Workout Volume',
-                      ]}
-                    />
-                    <Area 
-                      type="monotone" 
-                      dataKey="total_reps" 
-                      stroke={colors.accent} 
-                      strokeWidth={3}
-                      fillOpacity={1} 
-                      fill="url(#repGradient)" 
-                    />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="h-48 flex flex-col items-center justify-center text-center text-tracker-textMuted">
-                <TrendingUp className="w-8 h-8 text-tracker-accent/40 mb-2" />
-                <p className="text-sm">No workout sessions logged yet.</p>
-                <p className="text-xs text-tracker-textDim">Complete your first workout to see your rep trend line!</p>
-              </div>
-            )}
-          </Card>
-        </div>
-
-        {/* Muscle Split Freshness (Replaces rigid 7-day calendar) */}
-        <div>
-          <Card
-            title="Split Freshness"
-            subtitle="When you last trained each muscle split"
-          >
-            <div className="space-y-2.5 mt-2">
-              {templates.map((tpl) => (
-                <div
-                  key={tpl.id}
-                  className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-tracker-bg/70 border border-tracker-border/60 transition-all duration-200 ease-out hover:-translate-y-0.5 hover:bg-tracker-surfaceLight/40 hover:border-tracker-accent/50 hover:shadow-md hover:shadow-tracker-accent/10"
-                >
-                  <div className="space-y-0.5">
-                    <p className="font-display font-semibold text-tracker-text text-[15px]">{tpl.name}</p>
-                    <p className="text-xs text-tracker-textMuted leading-relaxed font-mono-numbers">
-                      {tpl.last_performed_date
-                        ? `${formatDaysAgo(tpl.last_performed_date)} · ${tpl.last_total_reps || 0} reps`
-                        : 'Not trained yet'}
-                    </p>
-                  </div>
-
-                  <Button
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => onStartWorkout(tpl.id, tpl.name)}
-                  >
-                    Train
-                  </Button>
-                </div>
-              ))}
-
-              {templates.length === 0 && (
-                <p className="text-xs text-tracker-textMuted py-4 text-center">No workout templates configured.</p>
-              )}
-            </div>
-          </Card>
-        </div>
-      </div>
-
-      {/* F. Recent Activity Section */}
+      {/* ─── I. Recent Activity ─── */}
       <Card
         title="Recent Activity"
         subtitle="Latest completed workout sessions"
