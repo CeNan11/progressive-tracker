@@ -10,7 +10,7 @@
     "dev": "concurrently -n \"SERVER,CLIENT\" -c \"yellow,cyan\" \"npm run dev:server\" \"npm run dev:client\"",
     "build:server": "npm run build --prefix server",
     "build:client": "npm run build --prefix client",
-    "build:vercel-api": "./client/node_modules/.bin/esbuild api/index.ts --bundle --platform=node --target=node20 --format=cjs --external:express --external:cors --external:pg --outfile=client/api/index.cjs --footer:js=\"if (module.exports && module.exports.default) module.exports = module.exports.default;\"",
+    "build:vercel-api": "./client/node_modules/.bin/esbuild api/index.ts --bundle --platform=node --target=node20 --format=cjs --external:express --external:cors --external:pg --outfile=client/api/_handler.cjs --footer:js=\"if (module.exports && module.exports.default) module.exports = module.exports.default;\"",
     "build": "npm run build:server && npm run build:vercel-api && npm run build:client"
   },
   "dependencies": {
