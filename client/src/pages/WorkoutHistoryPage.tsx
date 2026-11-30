@@ -65,7 +65,7 @@ export const WorkoutHistoryPage: React.FC<WorkoutHistoryPageProps> = ({ onStartW
       <PageHeader
         kicker="Training Log"
         title="Workout History"
-        description="Complete persistent log of all completed training sessions and progressive overload deltas."
+        description="Every completed session, set breakdown, and overload delta."
         icon={<History className="w-6 h-6" />}
         action={
           <Button

@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export type AppTheme =
   | 'midnight-cyan'
+  | 'noir-indigo'
+  | 'opengym-lime'
   | 'obsidian-volt'
   | 'titanium-amber'
   | 'crimson-noir';
@@ -33,6 +35,8 @@ export interface ThemeDefinition {
 
 export const THEME_ORDER: AppTheme[] = [
   'midnight-cyan',
+  'noir-indigo',
+  'opengym-lime',
   'obsidian-volt',
   'titanium-amber',
   'crimson-noir',
@@ -46,7 +50,7 @@ export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
     name: 'Midnight Cyan',
     shortName: 'Midnight',
     description:
-      'Inspired by Hevy & Whoop: deep obsidian-navy surfaces with crisp electric cyan accents for high gym legibility.',
+      'Inspired by Lyftr & Hevy: deep navy surfaces with crisp cyan accents for clear gym legibility.',
     colors: {
       bg: '#090B10',
       surface: '#111622',
@@ -62,6 +66,52 @@ export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
       textMuted: '#A6B5C9',
       textDim: '#8C9DB5',
       chartGrid: '#1E293B',
+    },
+  },
+  'noir-indigo': {
+    id: 'noir-indigo',
+    name: 'Noir Indigo',
+    shortName: 'Noir',
+    description:
+      'Inspired by Ballast: pure OLED black surfaces, hairline borders, and focused indigo highlights.',
+    colors: {
+      bg: '#000000',
+      surface: '#0A0A0A',
+      surfaceLight: '#141414',
+      surfaceHover: '#1D1D1D',
+      border: '#222222',
+      accent: '#5B6CF7',
+      accentHover: '#7786FA',
+      accentDim: '#4656D6',
+      accentLight: '#C7D2FE',
+      accentText: '#FFFFFF',
+      text: '#EDEDED',
+      textMuted: '#9E9E9E',
+      textDim: '#787878',
+      chartGrid: '#1A1A1A',
+    },
+  },
+  'opengym-lime': {
+    id: 'opengym-lime',
+    name: 'openGym Lime',
+    shortName: 'Lime',
+    description:
+      'Inspired by openGym: neutral iOS-style dark grey cards on pure black with sharp electric lime.',
+    colors: {
+      bg: '#000000',
+      surface: '#1C1C1E',
+      surfaceLight: '#2C2C2E',
+      surfaceHover: '#3A3A3C',
+      border: '#323236',
+      accent: '#A3E635',
+      accentHover: '#BEF264',
+      accentDim: '#65A30D',
+      accentLight: '#ECFCCB',
+      accentText: '#0A0D06',
+      text: '#FFFFFF',
+      textMuted: '#B0B0B8',
+      textDim: '#8E8E93',
+      chartGrid: '#2C2C2E',
     },
   },
   'obsidian-volt': {

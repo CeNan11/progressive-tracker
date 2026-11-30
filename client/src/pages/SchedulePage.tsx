@@ -172,7 +172,7 @@ export const SchedulePage: React.FC = () => {
       <PageHeader
         kicker="Split Cycle"
         title="Flexible Workout Rotation"
-        description="Configure your repeating training order. Rotation advances whenever you log a session — no missed-day penalties if your schedule is irregular."
+        description="Set your repeating split order. Rotation advances when you log a workout — no missed-day penalties."
         icon={<CalendarDays className="w-6 h-6" />}
         action={
           <>

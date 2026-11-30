@@ -87,7 +87,7 @@ export const Header: React.FC<HeaderProps> = ({
             icon={<PlayCircle className="w-4 h-4" />}
             className="shadow-sm"
           >
-            {isWorkoutInProgress ? 'Resume Workout' : 'Start Workout'}
+            {isWorkoutInProgress ? 'Resume Session' : 'Start Workout'}
           </Button>
         )}
       </div>

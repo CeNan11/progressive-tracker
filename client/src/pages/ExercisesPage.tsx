@@ -160,7 +160,7 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
       <PageHeader
         kicker="Exercise Library"
         title="Exercise Management"
-        description="Customizable exercise database. Fixed-weight progression targets rep increases."
+        description="Manage your lifts, dumbbell weights, and target rep ranges."
         icon={<Dumbbell className="w-6 h-6" />}
         action={
           <Button

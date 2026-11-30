@@ -103,7 +103,7 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
       <PageHeader
         kicker="Analytics & PRs"
         title="Exercise Progress History"
-        description="Analyze historical repetition overload and unlock personal bests with fixed dumbbells."
+        description="Track rep gains, volume curves, and personal records per lift."
         icon={<TrendingUp className="w-6 h-6" />}
         action={
           <div className="w-full sm:w-72">

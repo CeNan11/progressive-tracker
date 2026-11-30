@@ -120,8 +120,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       {/* Header */}
       <PageHeader
         kicker="Preferences"
-        title="Application Settings & Data"
-        description="Manage themes, workout routines, export persistent SQLite workout logs, and configure data."
+        title="Settings & Data"
+        description="Themes, templates, JSON/CSV backups, and data controls."
         icon={<SettingsIcon className="w-6 h-6" />}
       />
 
@@ -141,7 +141,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
         title="Visual Theme & Color Palette"
         subtitle="Choose from athletic dark-mode palettes designed for crisp readability"
       >
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {THEME_ORDER.map((themeKey) => {
             const def = THEME_DEFINITIONS[themeKey];
             const isActive = theme === themeKey;

@@ -19,12 +19,12 @@ export const StatCard: React.FC<StatCardProps> = ({
   trend,
 }) => {
   return (
-    <div className="group bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 flex items-start justify-between gap-3 shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:border-tracker-accent/50 hover:bg-tracker-surfaceLight/40 hover:shadow-lg hover:shadow-tracker-accent/10">
+    <div className="group bg-tracker-surface border border-tracker-border/80 rounded-2xl p-4 sm:p-5 flex items-start justify-between gap-3 transition-all duration-150 ease-out hover:border-tracker-accent/45 hover:bg-tracker-surfaceLight/40">
       <div className="min-w-0 flex-1 space-y-1.5">
         <p className="type-kicker text-tracker-textDim truncate">
           {label}
         </p>
-        <p className="font-display text-xl sm:text-2xl font-bold text-tracker-text font-mono-numbers leading-none tracking-tight truncate">
+        <p className="font-display text-xl sm:text-2xl font-semibold text-tracker-text font-mono-numbers leading-none tracking-tight truncate">
           {value}
         </p>
         {(subtext || trend) && (

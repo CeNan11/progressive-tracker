@@ -189,28 +189,28 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
   return (
     <div className="space-y-6">
       {/* A. Flexible Welcome & Quick-Launch Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-tracker-surface via-tracker-surfaceLight/50 to-tracker-accent/10 border border-tracker-border p-5 sm:p-7 shadow-lg">
+      <div className="relative overflow-hidden rounded-2xl bg-tracker-surface border border-tracker-border/80 p-5 sm:p-7">
         <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
           {/* Left: Greeting, Split Status & Primary Actions */}
           <div className="lg:col-span-7 space-y-5">
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="type-kicker text-tracker-accent">
-                  Flexible Rotation
+                  Training Split
                 </span>
                 <span className="w-1 h-1 rounded-full bg-tracker-border" />
                 <span className="text-xs text-tracker-textMuted">{formattedDate}</span>
               </div>
 
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-tracker-text tracking-tight leading-tight">
+              <h1 className="font-display text-2xl sm:text-3xl font-semibold text-tracker-text tracking-tight leading-tight">
                 {getGreeting()}, <span className="text-tracker-accent">{data.user.username}</span>
               </h1>
 
               <div className="flex flex-wrap items-center gap-2.5 pt-0.5 text-[13px] text-tracker-textMuted">
-                <span>Up next in split:</span>
-                <span className={`px-2.5 py-1 rounded-lg font-semibold text-xs border ${getWorkoutTypeColor(today_schedule.workout_type)}`}>
+                <span>Today's focus:</span>
+                <span className={`px-2.5 py-1 rounded-lg font-medium text-xs border ${getWorkoutTypeColor(today_schedule.workout_type)}`}>
                   {today_schedule.workout_type}
-                  {today_schedule.is_rest ? ' (Optional Rest)' : ' Routine'}
+                  {today_schedule.is_rest ? ' (Recovery)' : ''}
                 </span>
                 {today_schedule.is_completed_today && (
                   <span className="inline-flex items-center gap-1 text-xs text-emerald-400 font-medium">
@@ -232,7 +232,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 >
                   {today_schedule.is_rest
                     ? `Train ${primaryWorkoutTarget.workout_type} Anyway`
-                    : `Start ${primaryWorkoutTarget.workout_type} Workout`}
+                    : `Start ${primaryWorkoutTarget.workout_type}`}
                 </Button>
 
                 {today_schedule.is_rest && (
@@ -256,14 +256,14 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   <button
                     key={tpl.id}
                     onClick={() => onStartWorkout(tpl.id, tpl.name)}
-                    className="px-2.5 py-1 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border hover:border-tracker-accent/60 text-xs font-medium text-tracker-text transition-colors"
+                    className="px-2.5 py-1 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border/80 hover:border-tracker-accent/50 text-xs font-medium text-tracker-text transition-colors"
                   >
                     {tpl.name}
                   </button>
                 ))}
                 <button
                   onClick={() => onStartWorkout(undefined, 'Custom')}
-                  className="px-2.5 py-1 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border hover:border-tracker-accent/60 text-xs font-medium text-tracker-accent transition-colors"
+                  className="px-2.5 py-1 rounded-lg bg-tracker-bg/80 hover:bg-tracker-surfaceLight border border-tracker-border/80 hover:border-tracker-accent/50 text-xs font-medium text-tracker-accent transition-colors"
                 >
                   + Custom
                 </button>
@@ -273,16 +273,16 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
           {/* Right: Structured Next-Session Overload Targets Panel */}
           {nextWorkoutTargets.length > 0 && (
-            <div className="lg:col-span-5 p-4 rounded-xl bg-tracker-bg/75 border border-tracker-border/80 backdrop-blur-sm space-y-3">
-              <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-tracker-border/60">
+            <div className="lg:col-span-5 p-4 rounded-xl bg-tracker-bg/80 border border-tracker-border/60 space-y-3">
+              <div className="flex items-start justify-between gap-3 pb-2.5 border-b border-tracker-border/45">
                 <div className="space-y-0.5">
                   <p className="type-kicker text-tracker-accent flex items-center gap-1.5">
                     <Flame className="w-3.5 h-3.5" />
-                    Next {primaryWorkoutTarget.workout_type} Target
+                    {primaryWorkoutTarget.workout_type} · Beat Last Session
                   </p>
                   {targetsWithHistory.length === 0 ? (
                     <p className="text-xs text-tracker-textMuted leading-relaxed">
-                      Log your first {primaryWorkoutTarget.workout_type} session to establish baseline reps.
+                      Log your first {primaryWorkoutTarget.workout_type} session to set your baseline.
                     </p>
                   ) : (
                     <p className="text-xs text-tracker-textMuted">
@@ -293,20 +293,20 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   )}
                 </div>
                 {targetsWithHistory.length > 0 && (
-                  <span className="px-2.5 py-1 rounded-lg bg-tracker-accent/15 border border-tracker-accent/30 text-xs font-bold font-mono-numbers text-tracker-accent shrink-0">
+                  <span className="px-2.5 py-1 rounded-lg bg-tracker-accent/15 border border-tracker-accent/30 text-xs font-semibold font-mono-numbers text-tracker-accent shrink-0">
                     {totalOverloadTargetReps}+ reps
                   </span>
                 )}
               </div>
 
-              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-0.5">
+              <div className="divide-y divide-tracker-border/40 max-h-48 overflow-y-auto pr-0.5">
                 {nextWorkoutTargets.map((item) =>
                   item.hasHistory ? (
                     <button
                       key={item.id}
                       type="button"
                       onClick={() => onNavigateToProgress(item.id)}
-                      className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-tracker-surface/90 border border-tracker-border/70 hover:border-tracker-accent/60 hover:bg-tracker-surfaceLight/70 text-xs transition-colors text-left"
+                      className="w-full flex items-center justify-between gap-3 px-2.5 py-2.5 first:pt-1 last:pb-1 hover:bg-tracker-surfaceLight/50 rounded-lg text-xs transition-colors text-left"
                       title={`Last logged: ${item.previousReps} reps @ ${item.weightUsed} kg`}
                     >
                       <span className="font-medium text-tracker-text truncate">{item.name}</span>
@@ -318,10 +318,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   ) : (
                     <div
                       key={item.id}
-                      className="w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-tracker-surface/40 border border-tracker-border/40 text-xs text-tracker-textDim"
+                      className="w-full flex items-center justify-between gap-3 px-2.5 py-2.5 first:pt-1 last:pb-1 text-xs text-tracker-textDim"
                     >
                       <span className="font-medium text-tracker-textMuted truncate">{item.name}</span>
-                      <span className="shrink-0 text-[11px]">No history</span>
+                      <span className="shrink-0 text-[11px]">Baseline pending</span>
                     </div>
                   )
                 )}
@@ -369,8 +369,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {/* C. Last Reps & Progressive Overload Reference */}
       <Card
-        title="Last Reps & Progressive Overload Targets"
-        subtitle="Your most recent sets, weight, and rep target for each exercise — independent of workout dates"
+        title="Recent Sets & Next Targets"
+        subtitle="Last logged sets, weight, and the rep count to beat next session."
         action={
           <div className="flex flex-wrap items-center gap-1 bg-tracker-bg p-1 rounded-xl border border-tracker-border/60">
             {filterTabs.map(tab => (
@@ -460,8 +460,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
       {/* D. Workout Split Rotation (Click any step to start) */}
       <Card
-        title="Workout Split Rotation"
-        subtitle="Advances based on your completed workouts — click any split to train it right now"
+        title="Split Rotation"
+        subtitle="Advances automatically as you log sessions — tap any day to start."
         action={
           <button 
             onClick={onNavigateToSchedule}
@@ -529,8 +529,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         {/* Repetitions Over Time Chart */}
         <div className="lg:col-span-2">
           <Card
-            title="Total Repetitions Over Recent Sessions"
-            subtitle="Session-by-session volume progression (regardless of days between workouts)"
+            title="Rep Volume Trend"
+            subtitle="Total reps logged per session over time."
             action={
               <button
                 onClick={() => onNavigateToProgress()}
@@ -712,9 +712,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           </div>
         ) : (
           <div className="py-8 text-center text-tracker-textMuted">
-            <p className="text-sm font-medium">No recent workouts recorded yet.</p>
+            <p className="text-sm font-medium">No sessions logged yet.</p>
             <p className="text-xs text-tracker-textDim mt-1">
-              Click any split above to start logging your reps and progressive overload.
+              Pick a split above to log your first session and set your baseline.
             </p>
           </div>
         )}
