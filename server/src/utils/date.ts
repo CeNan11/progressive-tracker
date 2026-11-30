@@ -10,6 +10,18 @@ export function getLocalDateString(date: Date = new Date()): string {
   return `${year}-${month}-${day}`;
 }
 
+export function getDateStringDaysAgo(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return getLocalDateString(d);
+}
+
+export function getDateStringMonthsAgo(months: number): string {
+  const d = new Date();
+  d.setMonth(d.getMonth() - months);
+  return getLocalDateString(d);
+}
+
 export function getDaysSince(dateStr: string): number | null {
   if (!dateStr) return null;
   const parts = dateStr.split('-').map(Number);

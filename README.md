@@ -59,29 +59,33 @@ Designed with a **dark olive-green aesthetic** (`#28301C`, `#323D25`, `#9A7E3B`,
 
 - **Frontend**: React 18, TypeScript, Vite, Tailwind CSS
 - **Visuals & Charts**: Recharts, Lucide React
-- **Backend**: Node.js, Express, TypeScript, TSX
-- **Database**: SQLite with `better-sqlite3` (WAL mode enabled, foreign keys enforced)
+- **Backend**: Node.js, Express, TypeScript (runs locally or as a Vercel Serverless Function at `/api`)
+- **Database**: Cloud PostgreSQL (`pg` — Neon / Supabase / Vercel Postgres) for multi-device sync on Vercel, with automatic local SQLite (`better-sqlite3`) fallback for offline development
 
 ---
 
-## Running the Project
+## Deploying to Vercel with Multi-Device Sync
+
+This repository includes a Vercel Serverless API (`api/index.ts`) backed by PostgreSQL so all devices opening your Vercel link share the same workout data.
+
+1. In your Vercel project **Settings → General**, verify **Root Directory** is empty (repository root).
+2. Open your Vercel project **Storage** tab → **Create Database** → choose **Neon** (Serverless Postgres) or **Supabase** (Postgres) and link it to this project. Vercel will automatically set `DATABASE_URL` / `POSTGRES_URL`.
+3. Trigger a **Redeploy** (or push to `main`). The API automatically creates all tables and seeds the default 9 exercises and 6-day split on first request.
+4. Open **Settings & Data** inside the deployed app to confirm **Cloud PostgreSQL Active** (and optionally upload any workouts previously saved in browser storage).
+
+---
+
+## Running the Project Locally
 
 ### Install Dependencies:
 ```bash
-# Server dependencies
-cd server && npm install
-
-# Client dependencies
-cd ../client && npm install
+npm run install:all
 ```
 
 ### Run in Development:
 ```bash
-# Terminal 1: Backend API (port 5000)
-cd server && npm run dev
-
-# Terminal 2: Frontend Client (port 5173 with API proxy)
-cd client && npm run dev
+# Uses local SQLite (server/data/tracker.db) by default, or PostgreSQL if DATABASE_URL is set
+npm run dev
 ```
 
 Visit [http://localhost:5173](http://localhost:5173) in your browser.

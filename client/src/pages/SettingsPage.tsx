@@ -5,15 +5,16 @@ import {
   Upload,
   FileText, 
   Database, 
-  RotateCcw, 
   AlertTriangle, 
   Check, 
   Dumbbell, 
   Calendar,
   Sparkles,
-  ExternalLink
+  Cloud,
+  CloudOff,
+  RefreshCw,
 } from 'lucide-react';
-import { api } from '../services/api';
+import { api, BackendStatus } from '../services/api';
 import { WorkoutTemplate } from '../types';
 import { Card } from '../components/common/Card';
 import { Button } from '../components/common/Button';
@@ -34,6 +35,10 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
 }) => {
   const { theme, setTheme } = useTheme();
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
+  const [backendStatus, setBackendStatus] = useState<BackendStatus | null>(null);
+  const [localSessionCount, setLocalSessionCount] = useState<number>(0);
+  const [syncingLocal, setSyncingLocal] = useState(false);
+  const [checkingSync, setCheckingSync] = useState(false);
   const [loading, setLoading] = useState(false);
   const [importing, setImporting] = useState(false);
   const [message, setMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
@@ -52,9 +57,38 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
     }
   };
 
+  const loadSyncStatus = async (force = false) => {
+    try {
+      setCheckingSync(true);
+      const status = await api.getBackendStatus(force);
+      setBackendStatus(status);
+      setLocalSessionCount(api.getLocalBrowserSessionCount());
+    } finally {
+      setCheckingSync(false);
+    }
+  };
+
   useEffect(() => {
     loadTemplates();
+    loadSyncStatus();
   }, []);
+
+  const handleUploadLocalToCloud = async () => {
+    try {
+      setSyncingLocal(true);
+      const res = await api.uploadLocalBrowserDataToCloud();
+      setMessage({ type: 'success', text: res.message });
+      await loadTemplates();
+      onDataReset();
+    } catch (err: any) {
+      setMessage({
+        type: 'error',
+        text: err?.message || 'Failed to upload browser workouts to cloud.',
+      });
+    } finally {
+      setSyncingLocal(false);
+    }
+  };
 
   const handleExportJson = () => {
     void api.exportJson();
@@ -135,6 +169,88 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           <span>{message.text}</span>
         </div>
       )}
+
+      {/* Multi-Device Cloud Sync Status */}
+      <Card
+        title="Multi-Device Cloud Sync"
+        subtitle="Live database connection status across your devices"
+        action={
+          <Button
+            variant="secondary"
+            size="sm"
+            icon={<RefreshCw className={`w-3.5 h-3.5 ${checkingSync ? 'animate-spin' : ''}`} />}
+            onClick={() => loadSyncStatus(true)}
+            disabled={checkingSync}
+          >
+            Re-check
+          </Button>
+        }
+      >
+        <div className="space-y-3">
+          <div
+            className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
+              backendStatus?.mode === 'cloud_postgres'
+                ? 'bg-emerald-950/25 border-emerald-700/40'
+                : backendStatus?.mode === 'local_sqlite'
+                  ? 'bg-sky-950/25 border-sky-700/40'
+                  : 'bg-amber-950/25 border-amber-700/40'
+            }`}
+          >
+            <div className="flex items-start gap-3">
+              {backendStatus?.mode === 'cloud_postgres' ? (
+                <Cloud className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
+              ) : backendStatus?.mode === 'local_sqlite' ? (
+                <Database className="w-5 h-5 text-sky-400 shrink-0 mt-0.5" />
+              ) : (
+                <CloudOff className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+              )}
+              <div>
+                <div className="flex items-center gap-2">
+                  <span className="text-sm font-bold text-tracker-text">
+                    {backendStatus?.mode === 'cloud_postgres'
+                      ? 'Cloud PostgreSQL Active'
+                      : backendStatus?.mode === 'local_sqlite'
+                        ? 'Local SQLite Server Active'
+                        : 'Browser-Only Storage (Not Synced)'}
+                  </span>
+                  <span
+                    className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${
+                      backendStatus?.mode === 'cloud_postgres'
+                        ? 'bg-emerald-500/20 text-emerald-300'
+                        : backendStatus?.mode === 'local_sqlite'
+                          ? 'bg-sky-500/20 text-sky-300'
+                          : 'bg-amber-500/20 text-amber-300'
+                    }`}
+                  >
+                    {backendStatus?.database || 'checking...'}
+                  </span>
+                </div>
+                <p className="text-xs text-tracker-textMuted mt-1">
+                  {backendStatus?.message || 'Checking backend connection...'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {backendStatus?.mode === 'cloud_postgres' && localSessionCount > 0 && (
+            <div className="p-3.5 rounded-xl bg-tracker-bg border border-tracker-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="text-xs text-tracker-textMuted">
+                Found <strong className="text-tracker-text">{localSessionCount}</strong> workout session(s) saved earlier in this browser&apos;s local storage. Upload them to your shared cloud database if you haven&apos;t yet.
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                icon={<Upload className="w-4 h-4 text-emerald-400" />}
+                onClick={handleUploadLocalToCloud}
+                loading={syncingLocal}
+                className="shrink-0"
+              >
+                Upload Browser Data to Cloud
+              </Button>
+            </div>
+          )}
+        </div>
+      </Card>
 
       {/* Visual Identity & Theme Appearance */}
       <Card
@@ -284,7 +400,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
       >
         <div className="space-y-3 text-xs text-tracker-textMuted">
           <p>
-            Localhost stores logs in SQLite while static deployments (like Vercel) store logs in your browser. Export your JSON backup from localhost and import it here to bring over your workout history.
+            When connected to Cloud PostgreSQL on Vercel, all workout sessions automatically sync across every device you open the link on. You can also export or import JSON/CSV backups anytime.
           </p>
 
           <input

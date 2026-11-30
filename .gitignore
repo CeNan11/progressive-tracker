@@ -3,4 +3,5 @@ dist/
 *.log
 .DS_Store
 *.local
+.env
 server/data/*.db*
