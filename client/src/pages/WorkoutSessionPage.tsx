@@ -930,14 +930,14 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
             <div
               key={`${ex.exercise_id}-${exIdx}`}
               className={`
-                rounded-xl border transition-colors p-4 sm:p-5
+                surface-card rounded-2xl transition-all p-4 sm:p-5
                 ${ex.skipped
-                  ? 'bg-tracker-surface/40 border-tracker-border/50 opacity-55'
+                  ? 'opacity-50'
                   : isCompletedCard
-                    ? 'bg-tracker-surface border-emerald-500/35'
+                    ? '!border-[#22E58B]/40'
                     : isCurrentFocus
-                      ? 'bg-tracker-surface border-tracker-border border-l-2 border-l-tracker-accent'
-                      : 'bg-tracker-surface border-tracker-border'
+                      ? 'border-l-2 !border-l-tracker-accent'
+                      : ''
                 }
               `}
             >
@@ -1116,10 +1116,10 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                           className={`
                             grid grid-cols-12 gap-1.5 sm:gap-2 items-center rounded-xl p-2 sm:p-2.5 border transition-all duration-150
                             ${set.completed
-                              ? 'bg-emerald-950/25 border-emerald-500/35'
+                              ? 'bg-[#22E58B]/[0.11] border-[#22E58B]/35'
                               : isActiveSetRow
-                                ? 'bg-tracker-accent/8 border-tracker-accent/55 ring-1 ring-tracker-accent/25'
-                                : 'bg-tracker-bg/50 border-tracker-border/60'
+                                ? 'bg-tracker-accent/[0.08] border-tracker-accent/50'
+                                : 'bg-[#0F1117]/70 border-white/[0.06]'
                             }
                           `}
                         >

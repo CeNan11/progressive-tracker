@@ -68,8 +68,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
         `}
       >
         {/* Brand Logo & Name — h-16 (64px) aligns bottom divider line exactly with main Header */}
-        <div className="px-4 h-14 shrink-0 border-b border-tracker-border flex items-center gap-3">
-          <div className="w-9 h-9 shrink-0 rounded-lg bg-tracker-surfaceLight border border-tracker-border flex items-center justify-center text-tracker-text">
+        <div className="px-4 h-14 shrink-0 border-b border-white/[0.06] flex items-center gap-3">
+          <div className="w-9 h-9 shrink-0 rounded-xl bg-tracker-accent/15 border border-tracker-accent/30 flex items-center justify-center text-tracker-accent">
             <Dumbbell className="w-4 h-4" />
           </div>
           <div
@@ -78,17 +78,17 @@ export const Sidebar: React.FC<SidebarProps> = ({
               ${isExpanded ? 'opacity-100 translate-x-0 delay-75' : 'opacity-0 -translate-x-2 pointer-events-none'}
             `}
           >
-            <span className="block text-sm font-semibold text-tracker-text leading-tight tracking-tight">
-              Overload
+            <span className="block font-display text-sm font-bold text-tracker-text leading-tight tracking-tight">
+              OVERLOAD
             </span>
             <p className="text-[11px] text-tracker-textDim mt-0.5">
-              Dumbbell Log
+              Strength Log
             </p>
           </div>
         </div>
 
         {/* Navigation links */}
-        <nav className="flex-1 px-3 py-4 space-y-0.5 overflow-y-auto overflow-x-hidden">
+        <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto overflow-x-hidden">
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = currentTab === item.key;
@@ -100,21 +100,24 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => onSelectTab(item.key as NavItemKey)}
                 title={!isExpanded ? item.label : undefined}
                 className={`
-                  w-full flex items-center justify-between px-3 py-2 rounded-lg text-[13px] font-medium
+                  w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-[13px] font-medium
                   transition-colors duration-150 relative group
                   ${isActive
-                    ? 'bg-tracker-surfaceLight text-tracker-text font-semibold'
+                    ? 'bg-tracker-accent/15 text-tracker-text font-semibold'
                     : isStartWorkout && isWorkoutInProgress
-                      ? 'bg-emerald-500/10 text-emerald-400'
-                      : 'text-tracker-textMuted hover:text-tracker-text hover:bg-tracker-surfaceLight/50'
+                      ? 'bg-[#22E58B]/10 text-[#22E58B]'
+                      : 'text-tracker-textMuted hover:text-tracker-text hover:bg-white/[0.04]'
                   }
                 `}
               >
+                {isActive && (
+                  <span className="absolute left-0 top-2 bottom-2 w-[3px] rounded-r-full bg-tracker-accent" />
+                )}
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative shrink-0 flex items-center justify-center">
-                    <Icon className={`w-4 h-4 ${isActive ? 'text-tracker-text' : 'text-tracker-textMuted group-hover:text-tracker-text'}`} />
+                    <Icon className={`w-4 h-4 ${isActive ? 'text-tracker-accent' : 'text-tracker-textMuted group-hover:text-tracker-text'}`} />
                     {!isExpanded && isStartWorkout && isWorkoutInProgress && (
-                      <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-emerald-400" />
+                      <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-[#22E58B]" />
                     )}
                   </div>
                   <span

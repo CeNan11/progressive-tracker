@@ -163,8 +163,8 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
         </div>
       ) : stats ? (
         <div className="space-y-6">
-          {/* Key Metrics Overview Strip (flat hairline bar instead of 4 floating tiles) */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 border border-tracker-border rounded-xl bg-tracker-surface divide-y lg:divide-y-0 lg:divide-x divide-tracker-border">
+          {/* Key Metrics Overview Strip */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 surface-card rounded-2xl divide-y lg:divide-y-0 lg:divide-x divide-white/[0.06]">
             <div className="p-4 space-y-1">
               <span className="text-xs text-tracker-textDim block">All-time PR</span>
               <p className="text-xl font-semibold text-tracker-text font-mono-numbers leading-tight">

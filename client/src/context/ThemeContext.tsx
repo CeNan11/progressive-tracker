@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export type AppTheme =
+  | 'forge-ember'
   | 'graphite'
   | 'warm-olive'
   | 'opengym-lime'
   | 'noir-indigo'
-  | 'titanium-amber'
-  | 'midnight-cyan';
+  | 'titanium-amber';
 
 export interface ThemeColors {
   bg: string;
@@ -34,38 +34,38 @@ export interface ThemeDefinition {
 }
 
 export const THEME_ORDER: AppTheme[] = [
-  'graphite',
+  'forge-ember',
   'warm-olive',
   'opengym-lime',
+  'graphite',
   'noir-indigo',
   'titanium-amber',
-  'midnight-cyan',
 ];
 
-export const DEFAULT_THEME: AppTheme = 'graphite';
+export const DEFAULT_THEME: AppTheme = 'forge-ember';
 
 export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
-  graphite: {
-    id: 'graphite',
-    name: 'Graphite',
-    shortName: 'Graphite',
+  'forge-ember': {
+    id: 'forge-ember',
+    name: 'Forge Ember',
+    shortName: 'Ember',
     description:
-      'Quiet matte charcoal with crisp off-white controls and hairline borders — zero visual noise.',
+      'Athletic obsidian surfaces with subtle specular rims and kinetic ember accents inspired by Strava & WHOOP.',
     colors: {
-      bg: '#0B0B0C',
-      surface: '#121214',
-      surfaceLight: '#19191C',
-      surfaceHover: '#212125',
-      border: '#232327',
-      accent: '#E4E4E7',
-      accentHover: '#FFFFFF',
-      accentDim: '#A1A1AA',
-      accentLight: '#FAFAFA',
-      accentText: '#0B0B0C',
-      text: '#F4F4F5',
-      textMuted: '#A1A1AA',
-      textDim: '#71717A',
-      chartGrid: '#1F1F23',
+      bg: '#0A0B0E',
+      surface: '#151820',
+      surfaceLight: '#1C202B',
+      surfaceHover: '#232836',
+      border: '#252A36',
+      accent: '#FF5A1F',
+      accentHover: '#FF713D',
+      accentDim: '#C2410C',
+      accentLight: '#FDBA74',
+      accentText: '#FFFFFF',
+      text: '#F5F7FA',
+      textMuted: '#98A2B3',
+      textDim: '#667085',
+      chartGrid: '#222633',
     },
   },
   'warm-olive': {
@@ -73,21 +73,21 @@ export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
     name: 'Warm Olive',
     shortName: 'Olive',
     description:
-      'Matte dark olive slate with muted brass accents for a grounded, tactile training log.',
+      'Matte dark olive slate with muted brass accents for a grounded training log.',
     colors: {
-      bg: '#141711',
-      surface: '#1B2017',
+      bg: '#121510',
+      surface: '#1A1F16',
       surfaceLight: '#232A1E',
       surfaceHover: '#2C3426',
       border: '#2D3527',
-      accent: '#C9B472',
-      accentHover: '#DAC88D',
+      accent: '#D4B96A',
+      accentHover: '#E3CC84',
       accentDim: '#9A864B',
-      accentLight: '#ECE3C3',
-      accentText: '#141711',
-      text: '#EEEDE4',
-      textMuted: '#A8AB9C',
-      textDim: '#7B7F71',
+      accentLight: '#F3E8C4',
+      accentText: '#121510',
+      text: '#F2F0E6',
+      textMuted: '#A6AA9A',
+      textDim: '#767B6C',
       chartGrid: '#283022',
     },
   },
@@ -96,58 +96,81 @@ export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
     name: 'openGym Lime',
     shortName: 'Lime',
     description:
-      'Neutral dark surfaces on pure black with sharp lime accents.',
+      'Neutral charcoal surfaces with high-visibility electric lime highlights.',
     colors: {
-      bg: '#000000',
-      surface: '#161618',
-      surfaceLight: '#222225',
-      surfaceHover: '#2D2D31',
-      border: '#2B2B30',
+      bg: '#08090A',
+      surface: '#141618',
+      surfaceLight: '#1D2024',
+      surfaceHover: '#262A2F',
+      border: '#282C32',
       accent: '#A3E635',
       accentHover: '#BEF264',
       accentDim: '#65A30D',
       accentLight: '#ECFCCB',
       accentText: '#0A0D06',
       text: '#FFFFFF',
-      textMuted: '#A8A8B0',
-      textDim: '#7E7E86',
-      chartGrid: '#242428',
+      textMuted: '#A1A6AE',
+      textDim: '#6D737C',
+      chartGrid: '#22262B',
+    },
+  },
+  graphite: {
+    id: 'graphite',
+    name: 'Graphite',
+    shortName: 'Graphite',
+    description:
+      'Monochrome matte charcoal with crisp white controls and minimal distraction.',
+    colors: {
+      bg: '#0B0B0C',
+      surface: '#131316',
+      surfaceLight: '#1B1B1F',
+      surfaceHover: '#242429',
+      border: '#25252A',
+      accent: '#F4F4F5',
+      accentHover: '#FFFFFF',
+      accentDim: '#A1A1AA',
+      accentLight: '#FAFAFA',
+      accentText: '#0B0B0C',
+      text: '#F4F4F5',
+      textMuted: '#A1A1AA',
+      textDim: '#71717A',
+      chartGrid: '#222227',
     },
   },
   'noir-indigo': {
     id: 'noir-indigo',
     name: 'Noir Indigo',
-    shortName: 'Noir',
+    shortName: 'Indigo',
     description:
-      'Pure OLED black surfaces, hairline borders, and focused indigo highlights.',
+      'Deep slate-black surfaces paired with focused indigo accents.',
     colors: {
-      bg: '#000000',
-      surface: '#0A0A0A',
-      surfaceLight: '#141414',
-      surfaceHover: '#1D1D1D',
-      border: '#222222',
-      accent: '#5B6CF7',
-      accentHover: '#7786FA',
-      accentDim: '#4656D6',
+      bg: '#07080D',
+      surface: '#11131D',
+      surfaceLight: '#191C2A',
+      surfaceHover: '#212538',
+      border: '#24283B',
+      accent: '#6366F1',
+      accentHover: '#818CF8',
+      accentDim: '#4F46E5',
       accentLight: '#C7D2FE',
       accentText: '#FFFFFF',
-      text: '#EDEDED',
-      textMuted: '#9E9E9E',
-      textDim: '#787878',
-      chartGrid: '#1A1A1A',
+      text: '#F4F5F8',
+      textMuted: '#98A0B3',
+      textDim: '#646C80',
+      chartGrid: '#1F2335',
     },
   },
   'titanium-amber': {
     id: 'titanium-amber',
     name: 'Titanium Amber',
-    shortName: 'Titanium',
+    shortName: 'Amber',
     description:
-      'Brushed dark steel with warm amber indicators.',
+      'Brushed dark steel with warm amber-gold performance indicators.',
     colors: {
-      bg: '#0E1014',
-      surface: '#171A21',
-      surfaceLight: '#20252F',
-      surfaceHover: '#282F3C',
+      bg: '#0C0E12',
+      surface: '#151820',
+      surfaceLight: '#1E222D',
+      surfaceHover: '#272C3A',
       border: '#2C3340',
       accent: '#F59E0B',
       accentHover: '#FBBF24',
@@ -155,46 +178,20 @@ export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
       accentLight: '#FDE68A',
       accentText: '#111315',
       text: '#F3F4F6',
-      textMuted: '#ADB5C2',
-      textDim: '#909AA9',
-      chartGrid: '#2C3340',
-    },
-  },
-  'midnight-cyan': {
-    id: 'midnight-cyan',
-    name: 'Midnight Cyan',
-    shortName: 'Midnight',
-    description:
-      'Deep navy surfaces with crisp cyan accents.',
-    colors: {
-      bg: '#090B10',
-      surface: '#111622',
-      surfaceLight: '#182032',
-      surfaceHover: '#1F2A40',
-      border: '#232D42',
-      accent: '#22D3EE',
-      accentHover: '#67E8F9',
-      accentDim: '#0891B2',
-      accentLight: '#A5F3FC',
-      accentText: '#04141D',
-      text: '#F1F5F9',
-      textMuted: '#A6B5C9',
-      textDim: '#8C9DB5',
-      chartGrid: '#1E293B',
+      textMuted: '#9CA3AF',
+      textDim: '#6B7280',
+      chartGrid: '#252B36',
     },
   },
 };
 
 function resolveSavedTheme(saved: string | null): AppTheme {
-  // Migrate users who previously only had the old default ('midnight-cyan' or 'olive') to the new calm default once
-  if (!saved || saved === 'olive') return DEFAULT_THEME;
-  if (saved === 'obsidian-volt') return 'opengym-lime';
-  if (saved === 'crimson-noir' || saved === 'red-black') return DEFAULT_THEME;
+  if (!saved) return DEFAULT_THEME;
   if (saved in THEME_DEFINITIONS) return saved as AppTheme;
   return DEFAULT_THEME;
 }
 
-const THEME_STORAGE_KEY = 'tracker_theme_v2';
+const THEME_STORAGE_KEY = 'tracker_theme_v3';
 
 interface ThemeContextType {
   theme: AppTheme;

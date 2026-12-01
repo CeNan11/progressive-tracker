@@ -22,9 +22,17 @@ export function formatDaysAgo(dateStr?: string | null): string {
   if (days === null) return 'Never';
   if (days === 0) return 'Today';
   if (days === 1) return 'Yesterday';
-  if (days < 14) return `${days} days ago`;
+  if (days < 14) return `${days}d ago`;
   const weeks = Math.floor(days / 7);
-  if (weeks < 8) return `${weeks} week${weeks > 1 ? 's' : ''} ago`;
+  if (weeks < 8) return `${weeks}w ago`;
   const months = Math.floor(days / 30);
-  return `${months} month${months > 1 ? 's' : ''} ago`;
+  return `${months}mo ago`;
+}
+
+export function formatShortDate(dateStr?: string | null): string {
+  if (!dateStr) return '';
+  const parts = dateStr.split('-').map(Number);
+  if (parts.length !== 3 || parts.some(isNaN)) return dateStr;
+  const d = new Date(parts[0], parts[1] - 1, parts[2]);
+  return new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric' }).format(d);
 }

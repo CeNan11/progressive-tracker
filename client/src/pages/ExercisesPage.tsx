@@ -268,8 +268,8 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
           <p className="text-sm text-tracker-textMuted">Loading exercises...</p>
         </div>
       ) : filteredExercises.length > 0 ? (
-        <div className="border border-tracker-border rounded-xl bg-tracker-surface divide-y divide-tracker-border/80 overflow-hidden">
-          <div className="hidden md:grid grid-cols-12 gap-3 px-4 py-2.5 text-[11px] font-medium text-tracker-textDim bg-tracker-bg/40">
+        <div className="surface-card rounded-2xl divide-y divide-white/[0.06] overflow-hidden">
+          <div className="hidden md:grid grid-cols-12 gap-3 px-5 py-3 text-[11px] font-semibold uppercase tracking-wider text-tracker-textDim bg-[#0F1117]/60">
             <div className="col-span-4">Exercise</div>
             <div className="col-span-2">Weight / Range</div>
             <div className="col-span-3">Last Session</div>
