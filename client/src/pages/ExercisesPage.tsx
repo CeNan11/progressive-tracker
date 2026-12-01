@@ -65,7 +65,7 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
     try {
       setLoading(true);
       const [exData, tplData] = await Promise.all([
-        api.getExercises(selectedMuscle !== 'All' ? selectedMuscle : undefined),
+        api.getExercises(),
         api.getTemplates(),
       ]);
       setExercises(exData);
@@ -79,7 +79,7 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
 
   useEffect(() => {
     loadExercises();
-  }, [selectedMuscle]);
+  }, []);
 
   const openCreateModal = () => {
     setEditingExercise(null);
@@ -154,6 +154,36 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
     return matchesSearch && matchesMuscle;
   });
 
+  const getMuscleCount = (group: MuscleGroup | 'All') =>
+    group === 'All' ? exercises.length : exercises.filter(e => e.muscle_group === group).length;
+
+  const getStatusPill = (ex: Exercise) => {
+    const last = ex.last_performance;
+    if (!last || last.total_reps <= 0) {
+      return {
+        label: 'Baseline',
+        className: 'bg-tracker-surfaceLight text-tracker-textDim border-tracker-border/60',
+      };
+    }
+    const allHitMax = last.sets.length > 0 && last.sets.every((s) => s.repetitions >= ex.target_max_reps);
+    if (allHitMax) {
+      return {
+        label: 'Target Hit',
+        className: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35',
+      };
+    }
+    if (ex.personal_record_reps && last.total_reps >= ex.personal_record_reps) {
+      return {
+        label: 'Gaining · PR',
+        className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+      };
+    }
+    return {
+      label: 'Building',
+      className: 'bg-amber-500/12 text-amber-300 border-amber-500/30',
+    };
+  };
+
   return (
     <div className="space-y-6">
       {/* Top Header */}
@@ -196,23 +226,34 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
             />
           </div>
 
-          {/* Muscle Group Pill Filters */}
+          {/* Muscle Group Pill Filters with Counts (lifttrace inspired) */}
           <div className="flex flex-wrap items-center gap-1.5 w-full md:w-auto">
             {muscleGroups.map((group) => {
               const isSelected = selectedMuscle === group;
+              const count = getMuscleCount(group);
+              if (group !== 'All' && count === 0) return null;
               return (
                 <button
                   key={group}
                   onClick={() => setSelectedMuscle(group)}
                   className={`
-                    px-3 py-1.5 rounded-xl text-xs font-semibold transition-all
+                    px-3 py-1.5 rounded-xl text-xs font-semibold transition-all inline-flex items-center gap-1.5
                     ${isSelected 
                       ? 'bg-tracker-accent text-tracker-accentText font-bold shadow-sm' 
                       : 'bg-tracker-bg text-tracker-textMuted hover:text-tracker-text border border-tracker-border/60'
                     }
                   `}
                 >
-                  {group}
+                  <span>{group}</span>
+                  <span
+                    className={`text-[10px] font-mono-numbers px-1.5 py-0.5 rounded-md ${
+                      isSelected
+                        ? 'bg-black/15 text-tracker-accentText'
+                        : 'bg-tracker-surfaceLight text-tracker-textDim'
+                    }`}
+                  >
+                    {count}
+                  </span>
                 </button>
               );
             })}
@@ -228,7 +269,9 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
         </div>
       ) : filteredExercises.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredExercises.map((ex) => (
+          {filteredExercises.map((ex) => {
+            const statusPill = getStatusPill(ex);
+            return (
             <Card
               key={ex.id}
               hoverable
@@ -236,9 +279,14 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-2">
-                  <h3 className="font-display text-base font-semibold text-tracker-text leading-snug">
-                    {ex.name}
-                  </h3>
+                  <div className="min-w-0 space-y-1">
+                    <h3 className="font-display text-base font-semibold text-tracker-text leading-snug">
+                      {ex.name}
+                    </h3>
+                    <span className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-bold ${statusPill.className}`}>
+                      {statusPill.label}
+                    </span>
+                  </div>
                   <Badge variant="gold" size="sm" className="shrink-0">
                     {ex.muscle_group}
                   </Badge>
@@ -318,7 +366,8 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
                 </div>
               </div>
             </Card>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <Card className="text-center py-12">

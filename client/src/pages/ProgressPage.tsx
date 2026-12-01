@@ -8,7 +8,8 @@ import {
   ResponsiveContainer, 
   CartesianGrid,
   Area,
-  AreaChart
+  AreaChart,
+  ReferenceLine
 } from 'recharts';
 import { 
   TrendingUp, 
@@ -95,7 +96,37 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
   const latest = stats?.latest_performance;
   const previous = stats?.previous_performance;
   const repDelta = latest && previous ? latest.total_reps - previous.total_reps : null;
+  const repPctDelta =
+    repDelta !== null && previous && previous.total_reps > 0
+      ? Math.round((repDelta / previous.total_reps) * 100)
+      : null;
   const lastSetReps = latest && latest.sets.length > 0 ? latest.sets[latest.sets.length - 1].repetitions : null;
+
+  // LiftShift-inspired semantic progression verdict
+  const progressionVerdict = (() => {
+    if (!latest || !previous || repDelta === null) {
+      return {
+        label: 'Baseline',
+        className: 'bg-tracker-surfaceLight text-tracker-textMuted border-tracker-border',
+      };
+    }
+    if (repDelta > 0) {
+      return {
+        label: `Gaining (+${repDelta} reps${repPctDelta !== null ? ` · +${repPctDelta}%` : ''})`,
+        className: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35',
+      };
+    }
+    if (repDelta === 0) {
+      return {
+        label: 'Plateauing (Matched last)',
+        className: 'bg-amber-500/15 text-amber-300 border-amber-500/35',
+      };
+    }
+    return {
+      label: `Dropping (${repDelta} reps)`,
+      className: 'bg-rose-500/15 text-rose-300 border-rose-500/35',
+    };
+  })();
 
   return (
     <div className="space-y-6">
@@ -201,7 +232,14 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
 
           {/* Last Session & Next Overload Target Banner */}
           <Card
-            title="Last Recorded Reps & Next Overload Goal"
+            title={
+              <span className="flex flex-wrap items-center gap-2">
+                <span>Last Recorded Reps &amp; Next Overload Goal</span>
+                <span className={`px-2.5 py-0.5 rounded-full border text-xs font-bold ${progressionVerdict.className}`}>
+                  {progressionVerdict.label}
+                </span>
+              </span>
+            }
             subtitle={latest ? `Last performed ${formatDaysAgo(latest.date)} (${latest.date}) at ${latest.weight} kg` : 'No completed sessions for this exercise yet'}
           >
             {latest ? (
@@ -285,6 +323,21 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
                       </linearGradient>
                     </defs>
                     <CartesianGrid strokeDasharray="3 3" stroke={colors.chartGrid || colors.border} strokeOpacity={0.5} vertical={false} />
+                    {stats.personal_record_total_reps > 0 && (
+                      <ReferenceLine
+                        y={stats.personal_record_total_reps}
+                        stroke="#F59E0B"
+                        strokeDasharray="4 4"
+                        strokeOpacity={0.65}
+                        label={{
+                          value: `PR ${stats.personal_record_total_reps}`,
+                          position: 'insideTopRight',
+                          fill: '#FBBF24',
+                          fontSize: 11,
+                          fontWeight: 700,
+                        }}
+                      />
+                    )}
                     <XAxis
                       dataKey="date"
                       stroke={colors.textDim}
