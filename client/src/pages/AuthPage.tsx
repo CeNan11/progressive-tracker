@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Dumbbell, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { LiquidEmberBackground } from '../components/common/LiquidEmberBackground';
 
 type AuthMode = 'login' | 'register' | 'claim';
 
@@ -49,39 +50,16 @@ export const AuthPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#0A0B0E] text-tracker-text flex items-center justify-center px-6 py-10 sm:px-10 lg:px-16">
-      {/* Moving Orange / Ember Ambient Gradient Mesh */}
-      <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div
-          className="animate-ember-drift-a absolute -top-32 -left-24 w-[620px] h-[620px] rounded-full blur-[110px]"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(255, 90, 31, 0.34) 0%, rgba(255, 138, 60, 0.16) 42%, transparent 72%)',
-          }}
-        />
-        <div
-          className="animate-ember-drift-b absolute -bottom-40 -right-20 w-[700px] h-[700px] rounded-full blur-[125px]"
-          style={{
-            background:
-              'radial-gradient(circle, rgba(255, 106, 43, 0.30) 0%, rgba(217, 59, 8, 0.14) 45%, transparent 72%)',
-          }}
-        />
-        <div
-          className="animate-ember-drift-a absolute top-1/3 left-1/2 -translate-x-1/2 w-[520px] h-[360px] rounded-full blur-[100px]"
-          style={{
-            animationDelay: '-6s',
-            background:
-              'radial-gradient(circle, rgba(255, 160, 82, 0.14) 0%, rgba(255, 90, 31, 0.06) 50%, transparent 75%)',
-          }}
-        />
-      </div>
+      {/* Cursor-Responsive Liquid Molten-Ember Shader Background */}
+      <LiquidEmberBackground />
       <div
-        className="pointer-events-none absolute inset-0 opacity-65"
+        className="pointer-events-none fixed inset-0 z-[1] opacity-40"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
           backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 25%, transparent 82%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 25%, transparent 82%)',
+          maskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 20%, transparent 82%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 20%, transparent 82%)',
         }}
       />
 
