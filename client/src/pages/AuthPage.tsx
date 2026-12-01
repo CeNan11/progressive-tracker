@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { Dumbbell } from 'lucide-react';
+import { Dumbbell, Eye, EyeOff, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { Button } from '../components/common/Button';
 
 type AuthMode = 'login' | 'register' | 'claim';
 
@@ -12,6 +11,7 @@ export const AuthPage: React.FC = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -48,156 +48,234 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div
-      className="min-h-screen bg-tracker-bg text-tracker-text flex items-center justify-center px-6 py-10 sm:px-10 lg:px-16"
-      style={{
-        backgroundImage:
-          'radial-gradient(ellipse 55% 65% at 15% 45%, var(--tracker-hero-glow) 0%, transparent 70%)',
-      }}
-    >
-      <div className="w-full max-w-[1320px] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-        {/* Left: Monumental Poster Typography — ZERO small filler text */}
-        <div className="lg:col-span-7 space-y-6 select-none">
+    <div className="relative min-h-screen overflow-hidden bg-[#0A0B0E] text-tracker-text flex items-center justify-center px-6 py-10 sm:px-10 lg:px-16">
+      {/* Subtle Architectural Grid + Directional Ember Light Backdrop (Resend / Linear / Dribbble craft) */}
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: `
+            radial-gradient(640px circle at 76% 36%, rgba(255, 90, 31, 0.14), transparent 68%),
+            radial-gradient(560px circle at 18% 58%, rgba(255, 138, 76, 0.08), transparent 72%)
+          `,
+        }}
+      />
+      <div
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
+          backgroundSize: '64px 64px',
+          maskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 25%, transparent 82%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 25%, transparent 82%)',
+        }}
+      />
+
+      <div className="relative z-10 w-full max-w-[1320px] grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        {/* Left: Monumental Poster Typography with Forged Metallic + Ember Gradient */}
+        <div className="lg:col-span-7 space-y-7 select-none">
           <div className="inline-flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-tracker-accent/15 border border-tracker-accent/35 flex items-center justify-center text-tracker-accent">
+            <div className="w-11 h-11 rounded-xl bg-gradient-to-b from-[#FF6B35]/20 to-[#FF5A1F]/5 border border-[#FF5A1F]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center justify-center text-[#FF6B35]">
               <Dumbbell className="w-5 h-5" />
             </div>
-            <span className="font-display text-sm font-bold tracking-[0.18em] uppercase text-tracker-textMuted">
+            <span className="font-display text-xs font-bold tracking-[0.22em] uppercase text-[#98A2B3]">
               OVERLOAD
             </span>
           </div>
 
-          <h1 className="font-display text-5xl sm:text-7xl lg:text-[84px] xl:text-[96px] font-extrabold tracking-[-0.045em] leading-[0.94] text-tracker-text">
-            BEAT
-            <br />
-            YOUR LAST
-            <br />
-            <span className="text-tracker-accent">SESSION.</span>
+          <h1 className="font-display text-5xl sm:text-7xl lg:text-[84px] xl:text-[98px] font-extrabold tracking-[-0.045em] leading-[0.94]">
+            <span
+              className="block bg-clip-text text-transparent"
+              style={{
+                backgroundImage:
+                  'linear-gradient(180deg, #FFFFFF 0%, #D9DDE7 56%, #8891A3 100%)',
+              }}
+            >
+              BEAT
+            </span>
+            <span
+              className="block bg-clip-text text-transparent"
+              style={{
+                backgroundImage:
+                  'linear-gradient(180deg, #F5F7FA 0%, #CFD4E0 55%, #7D8698 100%)',
+              }}
+            >
+              YOUR LAST
+            </span>
+            <span
+              className="block bg-clip-text text-transparent"
+              style={{
+                backgroundImage:
+                  'linear-gradient(135deg, #FFF1E6 0%, #FF965A 34%, #FF5A1F 74%, #D83B08 100%)',
+                filter: 'drop-shadow(0 12px 32px rgba(255, 90, 31, 0.22))',
+              }}
+            >
+              SESSION.
+            </span>
           </h1>
         </div>
 
-        {/* Right: Clean, Zero-Fluff Auth Card */}
-        <div className="lg:col-span-5 w-full max-w-[420px] lg:ml-auto space-y-5">
-          <form onSubmit={handleSubmit} className="hero-surface rounded-2xl p-6 sm:p-8 space-y-5">
-            <div className="space-y-1">
-              <h2 className="font-display text-2xl font-bold tracking-tight text-tracker-text">
-                {mode === 'claim'
-                  ? 'Claim your log'
-                  : mode === 'login'
-                    ? 'Sign in'
-                    : 'Create account'}
-              </h2>
-              {mode === 'claim' && hasUnclaimedOwner && ownerWorkoutCount > 0 && (
-                <p className="text-xs font-medium text-tracker-accent">
-                  {ownerWorkoutCount} saved workouts ready
+        {/* Right: Layered Frosted Obsidian Login Card with Specular Top Rim */}
+        <div className="lg:col-span-5 w-full max-w-[420px] lg:ml-auto">
+          <div className="relative rounded-2xl bg-[#111318]/85 backdrop-blur-xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_28px_70px_-14px_rgba(0,0,0,0.8)] overflow-hidden">
+            {/* Centered Top-Edge Ember-to-White Specular Hairline */}
+            <div
+              className="pointer-events-none absolute top-0 left-6 right-6 h-px"
+              style={{
+                background:
+                  'linear-gradient(90deg, transparent 0%, rgba(255,90,31,0.55) 35%, rgba(255,255,255,0.28) 65%, transparent 100%)',
+              }}
+            />
+
+            <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
+              {/* Sleek Recessed Segmented Switcher */}
+              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0A0B0E]/85 border border-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]">
+                {hasUnclaimedOwner && (
+                  <button
+                    type="button"
+                    onClick={() => switchMode('claim')}
+                    className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 ${
+                      mode === 'claim'
+                        ? 'bg-[#1C202A] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_8px_rgba(0,0,0,0.4)]'
+                        : 'text-[#7C8394] hover:text-[#D4D8E2]'
+                    }`}
+                  >
+                    Claim
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => switchMode('login')}
+                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 ${
+                    mode === 'login'
+                      ? 'bg-[#1C202A] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_8px_rgba(0,0,0,0.4)]'
+                      : 'text-[#7C8394] hover:text-[#D4D8E2]'
+                  }`}
+                >
+                  Sign in
+                </button>
+                <button
+                  type="button"
+                  onClick={() => switchMode('register')}
+                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 ${
+                    mode === 'register'
+                      ? 'bg-[#1C202A] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_8px_rgba(0,0,0,0.4)]'
+                      : 'text-[#7C8394] hover:text-[#D4D8E2]'
+                  }`}
+                >
+                  Create account
+                </button>
+              </div>
+
+              {/* Card Title */}
+              <div className="flex items-baseline justify-between gap-3">
+                <h2 className="font-display text-2xl font-bold tracking-tight text-white">
+                  {mode === 'claim'
+                    ? 'Claim your log'
+                    : mode === 'login'
+                      ? 'Sign in'
+                      : 'Create account'}
+                </h2>
+                {mode === 'claim' && hasUnclaimedOwner && ownerWorkoutCount > 0 && (
+                  <span className="text-[11px] font-semibold font-mono-numbers px-2 py-0.5 rounded-md bg-[#FF5A1F]/15 border border-[#FF5A1F]/30 text-[#FF8A4C] whitespace-nowrap">
+                    {ownerWorkoutCount} workouts
+                  </span>
+                )}
+              </div>
+
+              {error && (
+                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-xl px-3.5 py-2.5">
+                  {error}
                 </p>
               )}
-            </div>
 
-            {error && (
-              <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-lg px-3 py-2">
-                {error}
-              </p>
-            )}
-
-            <div className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-tracker-textMuted block">
-                  {mode === 'login' ? 'Username or email' : 'Username'}
-                </label>
-                <input
-                  type="text"
-                  required
-                  minLength={2}
-                  maxLength={32}
-                  autoFocus
-                  autoComplete="username"
-                  value={username}
-                  onChange={(e) => setUsername(e.target.value)}
-                  placeholder="conan"
-                  className="w-full bg-[#0F1117] border border-white/[0.1] rounded-xl px-4 py-3 text-sm text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-medium text-tracker-textMuted block">
-                  Password
-                </label>
-                <input
-                  type="password"
-                  required
-                  minLength={6}
-                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••"
-                  className="w-full bg-[#0F1117] border border-white/[0.1] rounded-xl px-4 py-3 text-sm text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent"
-                />
-              </div>
-
-              {mode !== 'login' && (
+              {/* Recessed Obsidian Inputs */}
+              <div className="space-y-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-tracker-textMuted block">
-                    Confirm password
+                  <label className="text-xs font-medium text-[#98A2B3] block">
+                    {mode === 'login' ? 'Username or email' : 'Username'}
                   </label>
                   <input
-                    type="password"
+                    type="text"
                     required
-                    minLength={6}
-                    autoComplete="new-password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full bg-[#0F1117] border border-white/[0.1] rounded-xl px-4 py-3 text-sm text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent"
+                    minLength={2}
+                    maxLength={32}
+                    autoFocus
+                    autoComplete="username"
+                    value={username}
+                    onChange={(e) => setUsername(e.target.value)}
+                    placeholder="conan"
+                    className="w-full h-11 rounded-xl bg-[#0A0B0E]/80 border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] px-4 text-sm text-white placeholder:text-[#555B6A] transition-all focus:outline-none focus:border-[#FF5A1F]/70 focus:ring-2 focus:ring-[#FF5A1F]/20"
                   />
                 </div>
-              )}
-            </div>
 
-            <Button
-              type="submit"
-              variant="primary"
-              size="lg"
-              loading={submitting}
-              className="w-full rounded-xl py-3 text-sm"
-            >
-              {mode === 'claim'
-                ? 'Save & continue'
-                : mode === 'login'
-                  ? 'Sign in'
-                  : 'Create account'}
-            </Button>
-          </form>
+                <div className="space-y-1.5">
+                  <label className="text-xs font-medium text-[#98A2B3] block">
+                    Password
+                  </label>
+                  <div className="relative">
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full h-11 rounded-xl bg-[#0A0B0E]/80 border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] pl-4 pr-11 text-sm text-white placeholder:text-[#555B6A] transition-all focus:outline-none focus:border-[#FF5A1F]/70 focus:ring-2 focus:ring-[#FF5A1F]/20"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      tabIndex={-1}
+                      aria-label={showPassword ? 'Hide password' : 'Show password'}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#7C8291] hover:text-white transition-colors"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                </div>
 
-          {/* Quiet Mode Links */}
-          <div className="flex items-center justify-center gap-5 text-xs text-tracker-textDim">
-            {mode !== 'login' && (
+                {mode !== 'login' && (
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-medium text-[#98A2B3] block">
+                      Confirm password
+                    </label>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      autoComplete="new-password"
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      placeholder="••••••••"
+                      className="w-full h-11 rounded-xl bg-[#0A0B0E]/80 border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] px-4 text-sm text-white placeholder:text-[#555B6A] transition-all focus:outline-none focus:border-[#FF5A1F]/70 focus:ring-2 focus:ring-[#FF5A1F]/20"
+                    />
+                  </div>
+                )}
+              </div>
+
+              {/* Forged Ember Gradient CTA with Top Sheen */}
               <button
-                type="button"
-                onClick={() => switchMode('login')}
-                className="hover:text-tracker-text transition-colors font-medium"
+                type="submit"
+                disabled={submitting}
+                className="w-full h-11 rounded-xl font-semibold text-sm text-white inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#FF6D38] to-[#E3460E] hover:from-[#FF7A49] hover:to-[#F04D12] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_28px_-6px_rgba(255,90,31,0.45)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.36),0_14px_32px_-4px_rgba(255,90,31,0.58)] active:scale-[0.99] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
               >
-                Sign in
+                {submitting ? (
+                  <span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                ) : (
+                  <>
+                    <span>
+                      {mode === 'claim'
+                        ? 'Save & continue'
+                        : mode === 'login'
+                          ? 'Sign in'
+                          : 'Create account'}
+                    </span>
+                    <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
               </button>
-            )}
-            {mode !== 'register' && (
-              <button
-                type="button"
-                onClick={() => switchMode('register')}
-                className="hover:text-tracker-text transition-colors font-medium"
-              >
-                Create account
-              </button>
-            )}
-            {hasUnclaimedOwner && mode !== 'claim' && (
-              <button
-                type="button"
-                onClick={() => switchMode('claim')}
-                className="text-tracker-accent hover:underline font-medium"
-              >
-                Claim existing log
-              </button>
-            )}
+            </form>
           </div>
         </div>
       </div>

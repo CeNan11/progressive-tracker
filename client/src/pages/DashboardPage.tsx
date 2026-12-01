@@ -328,7 +328,13 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   )}
                 </div>
 
-                <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-[-0.035em] text-tracker-text leading-none">
+                <h1
+                  className="font-display text-4xl sm:text-5xl font-extrabold tracking-[-0.035em] leading-none bg-clip-text text-transparent"
+                  style={{
+                    backgroundImage:
+                      'linear-gradient(180deg, #FFFFFF 0%, #D9DDE7 62%, #8F97A8 100%)',
+                  }}
+                >
                   {today_schedule.is_rest ? 'Rest Day' : `${today_schedule.workout_type} Day`}
                 </h1>
               </div>
