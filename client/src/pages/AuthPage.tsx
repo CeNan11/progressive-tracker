@@ -80,15 +80,15 @@ export const AuthPage: React.FC = () => {
       </header>
 
       {/* Full-Viewport Center Stage */}
-      <main className="relative z-10 flex-1 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      <main className="relative z-10 flex-1 w-full px-6 sm:px-10 lg:px-12 xl:px-16 py-10 lg:py-12 flex flex-col lg:flex-row items-center justify-center gap-10 lg:gap-12 xl:gap-16 2xl:gap-20">
         {/* Left: Viewport-Scaled Monumental Poster Typography */}
-        <div className="lg:col-span-7 xl:col-span-8 select-none">
+        <div className="w-full lg:w-auto select-none">
           <h1
-            className="font-display font-extrabold tracking-[-0.05em] leading-[0.89]"
-            style={{ fontSize: 'clamp(3.4rem, 8.2vw, 9.25rem)' }}
+            className="font-display font-extrabold tracking-[-0.05em] leading-[0.88]"
+            style={{ fontSize: 'clamp(3.3rem, 8.6vw, 10.75rem)' }}
           >
             <span
-              className="block bg-clip-text text-transparent"
+              className="block whitespace-nowrap bg-clip-text text-transparent"
               style={{
                 backgroundImage:
                   'linear-gradient(180deg, #FFFFFF 0%, #E2E5EC 58%, #9AA1B0 100%)',
@@ -97,7 +97,7 @@ export const AuthPage: React.FC = () => {
               BEAT
             </span>
             <span
-              className="block bg-clip-text text-transparent"
+              className="block whitespace-nowrap bg-clip-text text-transparent"
               style={{
                 backgroundImage:
                   'linear-gradient(180deg, #F5F7FA 0%, #D4D8E2 55%, #8991A3 100%)',
@@ -106,7 +106,7 @@ export const AuthPage: React.FC = () => {
               YOUR LAST
             </span>
             <span
-              className="block bg-clip-text text-transparent animate-ember-text"
+              className="block whitespace-nowrap bg-clip-text text-transparent animate-ember-text"
               style={{
                 backgroundImage:
                   'linear-gradient(120deg, #FF5A1F 0%, #FFB067 28%, #FFF0E3 50%, #FF6B2B 72%, #D93B08 100%)',
@@ -119,7 +119,7 @@ export const AuthPage: React.FC = () => {
         </div>
 
         {/* Right: Substantial Warm Obsidian Smoked-Glass Monolith */}
-        <div className="lg:col-span-5 xl:col-span-4 w-full max-w-[440px] lg:ml-auto">
+        <div className="w-full max-w-[440px] lg:max-w-none lg:w-[410px] xl:w-[450px] 2xl:w-[470px] shrink-0">
           <div
             className="relative rounded-3xl overflow-hidden border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_32px_72px_-12px_rgba(0,0,0,0.68)]"
             style={{
