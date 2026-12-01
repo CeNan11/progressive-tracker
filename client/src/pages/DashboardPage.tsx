@@ -328,7 +328,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   )}
                 </div>
 
-                <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-tracker-text leading-[1.08]">
+                <h1 className="font-display text-4xl sm:text-5xl font-extrabold tracking-[-0.035em] text-tracker-text leading-none">
                   {today_schedule.is_rest ? 'Rest Day' : `${today_schedule.workout_type} Day`}
                 </h1>
               </div>
@@ -479,11 +479,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </span>
                 )}
               </div>
-              <div className="flex items-baseline gap-2">
-                <span className="font-display text-4xl font-extrabold text-tracker-text font-mono-numbers tracking-tight leading-none">
+              <div className="flex items-baseline gap-2.5 pt-1">
+                <span className="font-display text-5xl font-extrabold text-tracker-text font-mono-numbers tracking-[-0.04em] leading-none">
                   {stats.total_repetitions.toLocaleString()}
                 </span>
-                <span className="text-sm font-medium text-tracker-textMuted">reps</span>
+                <span className="text-sm font-semibold text-tracker-textMuted">reps</span>
               </div>
               <p className="text-xs text-tracker-textDim font-mono-numbers">
                 {stats.total_workouts} {stats.total_workouts === 1 ? 'session' : 'sessions'}
@@ -494,21 +494,21 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             <div className="grid grid-cols-3 gap-2.5">
               <div className="rounded-xl bg-[#0F1117]/75 border border-white/[0.06] p-3.5">
                 <p className="text-[11px] font-medium text-tracker-textDim">PRs</p>
-                <p className="font-display text-2xl font-bold text-tracker-text font-mono-numbers mt-1 leading-none">
+                <p className="font-display text-3xl font-extrabold text-tracker-text font-mono-numbers mt-1 leading-none">
                   {stats.total_personal_records}
                 </p>
               </div>
 
               <div className="rounded-xl bg-[#0F1117]/75 border border-white/[0.06] p-3.5">
                 <p className="text-[11px] font-medium text-tracker-textDim">14d</p>
-                <p className="font-display text-2xl font-bold text-[#22E58B] font-mono-numbers mt-1 leading-none">
+                <p className="font-display text-3xl font-extrabold text-[#22E58B] font-mono-numbers mt-1 leading-none">
                   {trainedLast14}
                 </p>
               </div>
 
               <div className="rounded-xl bg-[#0F1117]/75 border border-white/[0.06] p-3.5">
                 <p className="text-[11px] font-medium text-tracker-textDim">Last</p>
-                <p className="font-display text-base font-bold text-tracker-text mt-1.5 leading-tight truncate">
+                <p className="font-display text-lg font-extrabold text-tracker-text mt-1.5 leading-tight truncate">
                   {stats.last_workout ? formatDaysAgo(stats.last_workout.workout_date) : '—'}
                 </p>
               </div>
