@@ -709,7 +709,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
   const restReachedTarget = restSeconds >= restTargetSeconds;
 
   return (
-    <div className="space-y-5 max-w-4xl mx-auto pb-20">
+    <div className="space-y-5 w-full pb-20">
       {/* ─── Sticky Session Rail ─── */}
       <div className="sticky top-14 z-20 bg-tracker-bg/95 backdrop-blur-sm pt-3 pb-3 border-b border-tracker-border space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -917,8 +917,9 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
         </Card>
       )}
 
-      {/* ─── Exercises List (Smart Active/Completed Accordion States inspired by lifttrace) ─── */}
-      <div className="space-y-4">
+      {/* ─── Exercises List + Side Notes Rail on Wide Screens ─── */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+      <div className="xl:col-span-8 space-y-4">
         {exercises.map((ex, exIdx) => {
           const exStats = calculateExerciseStats(ex);
           const isCurrentFocus = exIdx === firstActiveExIdx;
@@ -1322,40 +1323,68 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
         })}
       </div>
 
-      {/* Workout Notes */}
-      <Card title="Workout Notes" subtitle="Optional reflections, energy levels, dumbbell feel">
-        <textarea
-          rows={3}
-          value={workoutNotes}
-          onChange={(e) => setWorkoutNotes(e.target.value)}
-          placeholder="How did this workout feel? Form notes, fatigue, tempo..."
-          className="w-full bg-tracker-bg border border-tracker-border rounded-xl p-3 text-xs text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent resize-none"
-        />
-      </Card>
+      {/* Right Rail on Wide Screens: Session Summary, Notes & Actions */}
+      <div className="xl:col-span-4 xl:sticky xl:top-36 space-y-4">
+        <Card title="Session Summary" subtitle="Live progress for this workout">
+          <div className="grid grid-cols-3 gap-2 text-center mb-4">
+            <div className="p-2.5 rounded-lg bg-tracker-bg border border-tracker-border">
+              <p className="text-[11px] text-tracker-textDim">Sets</p>
+              <p className="text-base font-semibold text-tracker-text font-mono-numbers mt-0.5">
+                {completedSetsCount}/{totalPlannedSets}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-tracker-bg border border-tracker-border">
+              <p className="text-[11px] text-tracker-textDim">Reps</p>
+              <p className="text-base font-semibold text-tracker-text font-mono-numbers mt-0.5">
+                {totalWorkoutReps}
+              </p>
+            </div>
+            <div className="p-2.5 rounded-lg bg-tracker-bg border border-tracker-border">
+              <p className="text-[11px] text-tracker-textDim">Time</p>
+              <p className="text-base font-semibold text-tracker-text font-mono-numbers mt-0.5">
+                {formatTimer(durationSeconds)}
+              </p>
+            </div>
+          </div>
 
-      {/* Bottom Save Bar */}
-      <div className="flex items-center justify-between pt-4">
-        <Button
-          variant="outline"
-          size="md"
-          onClick={() => {
-            if (completedSetsCount > 0) setShowExitConfirm(true);
-            else onCancel();
-          }}
-        >
-          Cancel Workout
-        </Button>
+          <div className="space-y-2">
+            <label className="text-xs font-medium text-tracker-textMuted block">
+              Workout Notes
+            </label>
+            <textarea
+              rows={4}
+              value={workoutNotes}
+              onChange={(e) => setWorkoutNotes(e.target.value)}
+              placeholder="How did this workout feel? Form notes, fatigue, tempo..."
+              className="w-full bg-tracker-bg border border-tracker-border rounded-lg p-3 text-xs text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent resize-none"
+            />
+          </div>
 
-        <Button
-          variant="primary"
-          size="lg"
-          icon={<CheckCircle2 className="w-4 h-4" />}
-          onClick={handleSaveWorkout}
-          loading={saving}
-          className="px-6"
-        >
-          Finish &amp; Save Workout
-        </Button>
+          <div className="flex items-center justify-between gap-2 pt-4 mt-4 border-t border-tracker-border/80">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                if (completedSetsCount > 0) setShowExitConfirm(true);
+                else onCancel();
+              }}
+            >
+              Cancel
+            </Button>
+
+            <Button
+              variant="primary"
+              size="md"
+              icon={<CheckCircle2 className="w-4 h-4" />}
+              onClick={handleSaveWorkout}
+              loading={saving}
+              className="flex-1"
+            >
+              Finish &amp; Save
+            </Button>
+          </div>
+        </Card>
+      </div>
       </div>
 
       {/* Modal: Add Exercise during workout */}

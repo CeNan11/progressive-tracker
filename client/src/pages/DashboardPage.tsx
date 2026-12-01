@@ -69,7 +69,7 @@ const MiniSparkline: React.FC<{ sets?: { set_number: number; repetitions: number
   const min = Math.min(...values);
   const max = Math.max(...values);
   const range = Math.max(1, max - min);
-  const w = 48;
+  const w = 52;
   const h = 16;
   const pad = 2;
 
@@ -218,7 +218,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     exercise_snapshots = [],
   } = data;
 
-  // Next non-rest training target
   const currentCycleIdx = schedule_cycle.findIndex(
     (item) => item.cycle_order === today_schedule.cycle_order
   );
@@ -245,7 +244,6 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
       t.name.toLowerCase() === primaryTarget.workout_type.toLowerCase()
   );
 
-  // Exercises list filtered by understated tab bar
   const splitTabs = ['Up Next', ...templates.map((t) => t.name), 'All'];
   const visibleExercises: Exercise[] = (() => {
     if (selectedSplitTab === 'All') return exercise_snapshots;
@@ -269,13 +267,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
   const trainedThisWeek = last7Days.filter((d) => d.trained).length;
 
-  // Top PRs (clean flat list)
   const topPRs = [...exercise_snapshots]
     .filter((ex) => (ex.personal_record_reps || 0) > 0)
     .sort((a, b) => (b.personal_record_reps || 0) - (a.personal_record_reps || 0))
     .slice(0, 6);
 
-  // Muscle breakdown (clean thin horizontal bars)
   const muscleTotals = new Map<string, number>();
   exercise_snapshots.forEach((ex) => {
     const count = ex.times_performed || 0;
@@ -294,9 +290,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
     .slice(0, 6);
 
   return (
-    <div className="space-y-8">
-      {/* ─── 1. Quiet Editorial Header (No glow blobs, no box-in-box) ─── */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-tracker-border">
+    <div className="space-y-6">
+      {/* ─── 1. Full-Width Quiet Header ─── */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-tracker-border">
         <div className="space-y-1.5">
           <p className="text-xs text-tracker-textDim">{formattedDate}</p>
           <div className="flex flex-wrap items-center gap-3">
@@ -309,7 +305,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </span>
             )}
           </div>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-xs text-tracker-textMuted">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-0.5 text-xs text-tracker-textMuted">
             <span>Quick launch:</span>
             {templates.map((tpl) => (
               <button
@@ -353,35 +349,35 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       </div>
 
-      {/* ─── 2. Flat Typographic Metric Strip (No icon boxes, no bouncing tiles) ─── */}
+      {/* ─── 2. Full-Width Flat Metric Strip ─── */}
       <div className="grid grid-cols-2 sm:grid-cols-5 border border-tracker-border rounded-xl bg-tracker-surface divide-y sm:divide-y-0 sm:divide-x divide-tracker-border">
-        <div className="px-4 py-3.5">
+        <div className="px-5 py-4">
           <p className="text-xs text-tracker-textDim">Workouts</p>
-          <p className="text-xl font-semibold text-tracker-text font-mono-numbers mt-1">
+          <p className="text-2xl font-semibold text-tracker-text font-mono-numbers mt-1">
             {stats.total_workouts}
           </p>
         </div>
-        <div className="px-4 py-3.5">
+        <div className="px-5 py-4">
           <p className="text-xs text-tracker-textDim">This month</p>
-          <p className="text-xl font-semibold text-tracker-text font-mono-numbers mt-1">
+          <p className="text-2xl font-semibold text-tracker-text font-mono-numbers mt-1">
             {stats.workouts_this_month}
           </p>
         </div>
-        <div className="px-4 py-3.5">
+        <div className="px-5 py-4">
           <p className="text-xs text-tracker-textDim">Total reps</p>
-          <p className="text-xl font-semibold text-tracker-text font-mono-numbers mt-1">
+          <p className="text-2xl font-semibold text-tracker-text font-mono-numbers mt-1">
             {stats.total_repetitions.toLocaleString()}
           </p>
         </div>
-        <div className="px-4 py-3.5">
+        <div className="px-5 py-4">
           <p className="text-xs text-tracker-textDim">Rep PRs</p>
-          <p className="text-xl font-semibold text-tracker-text font-mono-numbers mt-1">
+          <p className="text-2xl font-semibold text-tracker-text font-mono-numbers mt-1">
             {stats.total_personal_records}
           </p>
         </div>
-        <div className="px-4 py-3.5 col-span-2 sm:col-span-1">
+        <div className="px-5 py-4 col-span-2 sm:col-span-1">
           <p className="text-xs text-tracker-textDim">Last trained</p>
-          <p className="text-base font-medium text-tracker-text mt-1.5 truncate">
+          <p className="text-lg font-medium text-tracker-text mt-1.5 truncate">
             {stats.last_workout ? formatDaysAgo(stats.last_workout.workout_date) : '—'}
             {stats.last_workout && (
               <span className="text-xs text-tracker-textDim font-normal ml-1.5">
@@ -392,270 +388,118 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
       </div>
 
-      {/* ─── 3. Clean 2-Column Editorial Layout ─── */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-        {/* LEFT PRIMARY COLUMN */}
-        <div className="lg:col-span-8 space-y-8">
-          {/* A. Next Targets / Exercise Reference Table */}
-          <section className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="text-[15px] font-semibold text-tracker-text">
-                Targets to beat
-              </h2>
+      {/* ─── 3. Row 1: Targets Table (Wide) + Consistency & Rotation ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Targets to beat */}
+        <section className="lg:col-span-7 xl:col-span-8 flex flex-col space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="text-[15px] font-semibold text-tracker-text">
+              Targets to beat
+            </h2>
 
-              <div className="flex items-center gap-4 text-xs border-b border-transparent">
-                {splitTabs.map((tab) => {
-                  const active = selectedSplitTab === tab;
+            <div className="flex items-center gap-4 text-xs">
+              {splitTabs.map((tab) => {
+                const active = selectedSplitTab === tab;
+                return (
+                  <button
+                    key={tab}
+                    onClick={() => setSelectedSplitTab(tab)}
+                    className={`pb-1 transition-colors border-b-2 ${
+                      active
+                        ? 'text-tracker-text font-medium border-tracker-accent'
+                        : 'text-tracker-textDim hover:text-tracker-textMuted border-transparent'
+                    }`}
+                  >
+                    {tab === 'Up Next' ? `${primaryTarget.workout_type} (Next)` : tab}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex-1 border border-tracker-border rounded-xl bg-tracker-surface overflow-hidden">
+            {visibleExercises.length > 0 ? (
+              <div className="divide-y divide-tracker-border/80">
+                <div className="hidden sm:grid grid-cols-12 gap-3 px-5 py-2.5 text-[11px] font-medium text-tracker-textDim bg-tracker-bg/40">
+                  <div className="col-span-4">Exercise</div>
+                  <div className="col-span-2">Muscle</div>
+                  <div className="col-span-1 text-right">Weight</div>
+                  <div className="col-span-3 text-right">Last sets</div>
+                  <div className="col-span-2 text-right">Next goal</div>
+                </div>
+
+                {visibleExercises.map((ex) => {
+                  const last = ex.last_performance;
+                  const atPR = Boolean(
+                    last && ex.personal_record_reps && last.total_reps >= ex.personal_record_reps
+                  );
+
                   return (
                     <button
-                      key={tab}
-                      onClick={() => setSelectedSplitTab(tab)}
-                      className={`pb-1 transition-colors border-b-2 ${
-                        active
-                          ? 'text-tracker-text font-medium border-tracker-accent'
-                          : 'text-tracker-textDim hover:text-tracker-textMuted border-transparent'
-                      }`}
+                      key={ex.id}
+                      type="button"
+                      onClick={() => onNavigateToProgress(ex.id)}
+                      className="w-full text-left px-5 py-3.5 hover:bg-tracker-surfaceLight/50 transition-colors grid grid-cols-12 gap-2 sm:gap-3 items-center"
                     >
-                      {tab === 'Up Next' ? `${primaryTarget.workout_type} (Next)` : tab}
+                      <div className="col-span-7 sm:col-span-4 min-w-0">
+                        <p className="text-[13px] font-medium text-tracker-text truncate">
+                          {ex.name}
+                        </p>
+                        <p className="text-[11px] text-tracker-textDim">
+                          {last ? formatDaysAgo(last.workout_date) : 'No history yet'}
+                        </p>
+                      </div>
+
+                      <div className="hidden sm:block sm:col-span-2 text-xs text-tracker-textDim truncate">
+                        {ex.muscle_group}
+                      </div>
+
+                      <div className="col-span-5 sm:col-span-1 text-right font-mono-numbers text-xs text-tracker-textMuted">
+                        {last ? last.weight_used : ex.default_weight} kg
+                      </div>
+
+                      <div className="col-span-7 sm:col-span-3 sm:text-right font-mono-numbers text-xs text-tracker-textMuted">
+                        {last ? (
+                          <span>
+                            {last.sets.map((s) => s.repetitions).join(' · ')}
+                            <span className="text-tracker-textDim ml-1.5">({last.total_reps})</span>
+                          </span>
+                        ) : (
+                          <span className="text-tracker-textDim">—</span>
+                        )}
+                      </div>
+
+                      <div className="col-span-5 sm:col-span-2 text-right font-mono-numbers text-xs">
+                        {last ? (
+                          <span
+                            className={
+                              atPR
+                                ? 'text-emerald-400 font-semibold'
+                                : 'text-tracker-text font-medium'
+                            }
+                          >
+                            {last.total_reps + 1}+ reps
+                          </span>
+                        ) : (
+                          <span className="text-tracker-textDim">
+                            {ex.target_min_reps}–{ex.target_max_reps}r
+                          </span>
+                        )}
+                      </div>
                     </button>
                   );
                 })}
               </div>
-            </div>
+            ) : (
+              <p className="text-xs text-tracker-textMuted py-10 text-center">
+                No exercises in this filter.
+              </p>
+            )}
+          </div>
+        </section>
 
-            <div className="border border-tracker-border rounded-xl bg-tracker-surface overflow-hidden">
-              {visibleExercises.length > 0 ? (
-                <div className="divide-y divide-tracker-border/80">
-                  {/* Table Header */}
-                  <div className="hidden sm:grid grid-cols-12 gap-3 px-4 py-2.5 text-[11px] font-medium text-tracker-textDim bg-tracker-bg/40">
-                    <div className="col-span-5">Exercise</div>
-                    <div className="col-span-2 text-right">Weight</div>
-                    <div className="col-span-3 text-right">Last sets</div>
-                    <div className="col-span-2 text-right">Next goal</div>
-                  </div>
-
-                  {visibleExercises.map((ex) => {
-                    const last = ex.last_performance;
-                    const atPR =
-                      Boolean(last && ex.personal_record_reps && last.total_reps >= ex.personal_record_reps);
-
-                    return (
-                      <button
-                        key={ex.id}
-                        type="button"
-                        onClick={() => onNavigateToProgress(ex.id)}
-                        className="w-full text-left px-4 py-3 hover:bg-tracker-surfaceLight/50 transition-colors grid grid-cols-12 gap-2 sm:gap-3 items-center"
-                      >
-                        <div className="col-span-7 sm:col-span-5 min-w-0">
-                          <p className="text-[13px] font-medium text-tracker-text truncate">
-                            {ex.name}
-                          </p>
-                          <p className="text-[11px] text-tracker-textDim">
-                            {ex.muscle_group}
-                            {last ? ` · ${formatDaysAgo(last.workout_date)}` : ''}
-                          </p>
-                        </div>
-
-                        <div className="col-span-5 sm:col-span-2 text-right font-mono-numbers text-xs text-tracker-textMuted">
-                          {last ? last.weight_used : ex.default_weight} kg
-                        </div>
-
-                        <div className="col-span-7 sm:col-span-3 sm:text-right font-mono-numbers text-xs text-tracker-textMuted">
-                          {last ? (
-                            <span>
-                              {last.sets.map((s) => s.repetitions).join(' · ')}
-                              <span className="text-tracker-textDim ml-1.5">({last.total_reps})</span>
-                            </span>
-                          ) : (
-                            <span className="text-tracker-textDim">No logs yet</span>
-                          )}
-                        </div>
-
-                        <div className="col-span-5 sm:col-span-2 text-right font-mono-numbers text-xs">
-                          {last ? (
-                            <span className={atPR ? 'text-emerald-400 font-semibold' : 'text-tracker-text font-medium'}>
-                              {last.total_reps + 1}+ reps
-                            </span>
-                          ) : (
-                            <span className="text-tracker-textDim">
-                              {ex.target_min_reps}–{ex.target_max_reps}r
-                            </span>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              ) : (
-                <p className="text-xs text-tracker-textMuted py-8 text-center">
-                  No exercises in this filter.
-                </p>
-              )}
-            </div>
-          </section>
-
-          {/* B. Volume Trend Chart */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <div>
-                <h2 className="text-[15px] font-semibold text-tracker-text">Rep volume</h2>
-                <p className="text-xs text-tracker-textDim">Total repetitions per session</p>
-              </div>
-              <div className="flex items-center gap-3 text-xs">
-                {([
-                  { key: '7', label: '7S' },
-                  { key: '15', label: '15S' },
-                  { key: 'all', label: 'All' },
-                ] as const).map((opt) => (
-                  <button
-                    key={opt.key}
-                    type="button"
-                    onClick={() => setTrendWindow(opt.key)}
-                    className={`transition-colors ${
-                      trendWindow === opt.key
-                        ? 'text-tracker-text font-semibold'
-                        : 'text-tracker-textDim hover:text-tracker-textMuted'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-                <span className="text-tracker-border">|</span>
-                <button
-                  onClick={() => onNavigateToProgress()}
-                  className="text-tracker-textMuted hover:text-tracker-text inline-flex items-center gap-1"
-                >
-                  Analytics <ArrowRight className="w-3 h-3" />
-                </button>
-              </div>
-            </div>
-
-            <div className="border border-tracker-border rounded-xl bg-tracker-surface p-4 sm:p-5">
-              {visibleTrends.length > 0 ? (
-                <div className="h-56 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart
-                      data={visibleTrends}
-                      margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
-                    >
-                      <defs>
-                        <linearGradient id="quietRepGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="0%" stopColor={colors.accent} stopOpacity={0.18} />
-                          <stop offset="100%" stopColor={colors.accent} stopOpacity={0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid
-                        strokeDasharray="2 4"
-                        stroke={colors.chartGrid || colors.border}
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="date"
-                        stroke={colors.textDim}
-                        tick={{ fill: colors.textDim, fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                        tickFormatter={(_d, idx) => {
-                          const row = visibleTrends[idx] as any;
-                          const dateStr = row?.workout_date || row?.date || '';
-                          return dateStr ? dateStr.slice(5) : `#${idx + 1}`;
-                        }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        stroke={colors.textDim}
-                        tick={{ fill: colors.textDim, fontSize: 11, fontFamily: 'JetBrains Mono' }}
-                        axisLine={false}
-                        tickLine={false}
-                      />
-                      <Tooltip content={<MinimalTooltip colors={colors} />} />
-                      <Area
-                        type="monotone"
-                        dataKey="total_reps"
-                        stroke={colors.accent}
-                        strokeWidth={2}
-                        fillOpacity={1}
-                        fill="url(#quietRepGrad)"
-                        dot={false}
-                        activeDot={{ r: 4, fill: colors.accent, strokeWidth: 2, stroke: colors.surface }}
-                      />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-              ) : (
-                <div className="h-40 flex items-center justify-center text-xs text-tracker-textDim">
-                  Log your first workout to plot your rep volume curve.
-                </div>
-              )}
-            </div>
-          </section>
-
-          {/* C. Recent Sessions (Clean hairline list) */}
-          <section className="space-y-3">
-            <div className="flex items-center justify-between">
-              <h2 className="text-[15px] font-semibold text-tracker-text">Recent sessions</h2>
-              <button
-                onClick={onNavigateToHistory}
-                className="text-xs text-tracker-textMuted hover:text-tracker-text inline-flex items-center gap-1"
-              >
-                All history <ArrowRight className="w-3 h-3" />
-              </button>
-            </div>
-
-            <div className="border border-tracker-border rounded-xl bg-tracker-surface divide-y divide-tracker-border/80">
-              {recent_sessions.length > 0 ? (
-                recent_sessions.slice(0, 6).map((session) => {
-                  const isRest = session.workout_type.toLowerCase() === 'rest';
-                  return (
-                    <button
-                      key={session.id}
-                      type="button"
-                      onClick={() => onViewSessionDetail(session)}
-                      className="w-full text-left px-4 py-3 hover:bg-tracker-surfaceLight/50 transition-colors flex items-center justify-between gap-4"
-                    >
-                      <div className="min-w-0">
-                        <p className="text-[13px] font-medium text-tracker-text">
-                          {session.workout_type}
-                          {!isRest && session.duration_minutes ? (
-                            <span className="text-xs text-tracker-textDim font-normal font-mono-numbers ml-2">
-                              {session.duration_minutes}m
-                            </span>
-                          ) : null}
-                        </p>
-                        <p className="text-[11px] text-tracker-textDim font-mono-numbers">
-                          {session.workout_date} · {formatDaysAgo(session.workout_date)}
-                        </p>
-                      </div>
-
-                      <div className="flex items-center gap-3 shrink-0">
-                        {isRest ? (
-                          <span className="text-xs text-tracker-textDim">Rest</span>
-                        ) : (
-                          <div className="text-right font-mono-numbers">
-                            <p className="text-[13px] font-semibold text-tracker-text">
-                              {session.total_reps || 0} reps
-                            </p>
-                            <p className="text-[11px] text-tracker-textDim">
-                              {session.total_exercises || 0} ex · {session.total_sets || 0} sets
-                            </p>
-                          </div>
-                        )}
-                        <ChevronRight className="w-4 h-4 text-tracker-textDim" />
-                      </div>
-                    </button>
-                  );
-                })
-              ) : (
-                <p className="text-xs text-tracker-textDim py-8 text-center">
-                  No completed sessions yet.
-                </p>
-              )}
-            </div>
-          </section>
-        </div>
-
-        {/* RIGHT SECONDARY RAIL */}
-        <div className="lg:col-span-4 space-y-8">
-          {/* 1. Unified Consistency (7-day dots + 14-week monochrome heatmap) */}
+        {/* Consistency + Split Rotation stacked tightly */}
+        <div className="lg:col-span-5 xl:col-span-4 flex flex-col gap-6">
           <section className="space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-[15px] font-semibold text-tracker-text">Consistency</h2>
@@ -665,11 +509,18 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             </div>
 
             <div className="border border-tracker-border rounded-xl bg-tracker-surface p-4 space-y-4">
-              {/* Quiet 7-day dot strip */}
               <div className="grid grid-cols-7 gap-1 text-center pb-3.5 border-b border-tracker-border/80">
                 {last7Days.map((d) => (
-                  <div key={d.date} className="flex flex-col items-center gap-1.5" title={d.label ? `${d.date} · ${d.label}` : d.date}>
-                    <span className={`text-[11px] ${d.isToday ? 'text-tracker-text font-semibold' : 'text-tracker-textDim'}`}>
+                  <div
+                    key={d.date}
+                    className="flex flex-col items-center gap-1.5"
+                    title={d.label ? `${d.date} · ${d.label}` : d.date}
+                  >
+                    <span
+                      className={`text-[11px] ${
+                        d.isToday ? 'text-tracker-text font-semibold' : 'text-tracker-textDim'
+                      }`}
+                    >
                       {d.letter}
                     </span>
                     <span
@@ -687,13 +538,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 ))}
               </div>
 
-              {/* Compact 12-week heatmap */}
-              <WorkoutHeatmap data={mergedConsistency} weeksToShow={12} />
+              <WorkoutHeatmap data={mergedConsistency} weeksToShow={16} />
             </div>
           </section>
 
-          {/* 2. Rotation (Compact quiet list, replaces 6 bouncy cards) */}
-          <section className="space-y-3">
+          <section className="space-y-3 flex-1 flex flex-col">
             <div className="flex items-center justify-between">
               <h2 className="text-[15px] font-semibold text-tracker-text">Split rotation</h2>
               <button
@@ -704,7 +553,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               </button>
             </div>
 
-            <div className="border border-tracker-border rounded-xl bg-tracker-surface divide-y divide-tracker-border/70">
+            <div className="flex-1 border border-tracker-border rounded-xl bg-tracker-surface grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-2 divide-y divide-tracker-border/70 overflow-hidden">
               {schedule_cycle.map((item) => {
                 const isNext = item.is_current_day;
                 const isRest = item.workout_type.toLowerCase() === 'rest';
@@ -713,53 +562,217 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                     key={item.cycle_order}
                     type="button"
                     onClick={() => onStartWorkout(item.template_id || undefined, item.workout_type)}
-                    className={`w-full px-3.5 py-2.5 flex items-center justify-between text-left transition-colors hover:bg-tracker-surfaceLight/50 ${
-                      isNext ? 'bg-tracker-surfaceLight/40' : ''
+                    className={`px-3.5 py-2.5 flex items-center justify-between text-left border-r border-tracker-border/60 transition-colors hover:bg-tracker-surfaceLight/50 ${
+                      isNext ? 'bg-tracker-surfaceLight/50' : ''
                     }`}
                   >
-                    <div className="flex items-center gap-3">
-                      <span className="text-[11px] font-mono-numbers text-tracker-textDim w-4">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="text-[11px] font-mono-numbers text-tracker-textDim">
                         {item.cycle_order}
                       </span>
-                      <span className={`text-[13px] ${isNext ? 'font-semibold text-tracker-text' : 'text-tracker-textMuted'}`}>
+                      <span
+                        className={`text-[13px] truncate ${
+                          isNext ? 'font-semibold text-tracker-text' : 'text-tracker-textMuted'
+                        }`}
+                      >
                         {item.workout_type}
                       </span>
                     </div>
-                    <div className="flex items-center gap-2 text-xs">
-                      {isNext ? (
-                        <span className="text-[11px] font-medium text-emerald-400">Up next</span>
-                      ) : (
-                        <span className="text-[11px] text-tracker-textDim">
-                          {isRest ? 'Log' : 'Start'}
-                        </span>
-                      )}
-                    </div>
+                    {isNext ? (
+                      <span className="text-[10px] font-medium text-emerald-400 shrink-0">
+                        Next
+                      </span>
+                    ) : (
+                      <span className="text-[10px] text-tracker-textDim shrink-0">
+                        {isRest ? 'Rest' : 'Go'}
+                      </span>
+                    )}
                   </button>
                 );
               })}
             </div>
           </section>
+        </div>
+      </div>
 
-          {/* 3. Personal Records (Flat ranked rows, zero glassmorphic cards) */}
-          {topPRs.length > 0 && (
-            <section className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h2 className="text-[15px] font-semibold text-tracker-text">Personal records</h2>
+      {/* ─── 4. Row 2: Balanced 3-Column Bottom Strip (Chart | Recent Sessions | PRs & Muscles) ─── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* Volume Trend Chart */}
+        <section className="lg:col-span-6 xl:col-span-5 flex flex-col space-y-3">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="text-[15px] font-semibold text-tracker-text">Rep volume</h2>
+            <div className="flex items-center gap-3 text-xs">
+              {([
+                { key: '7', label: '7S' },
+                { key: '15', label: '15S' },
+                { key: 'all', label: 'All' },
+              ] as const).map((opt) => (
                 <button
-                  onClick={() => onNavigateToProgress()}
-                  className="text-xs text-tracker-textMuted hover:text-tracker-text"
+                  key={opt.key}
+                  type="button"
+                  onClick={() => setTrendWindow(opt.key)}
+                  className={`transition-colors ${
+                    trendWindow === opt.key
+                      ? 'text-tracker-text font-semibold'
+                      : 'text-tracker-textDim hover:text-tracker-textMuted'
+                  }`}
                 >
-                  All
+                  {opt.label}
                 </button>
-              </div>
+              ))}
+              <span className="text-tracker-border">|</span>
+              <button
+                onClick={() => onNavigateToProgress()}
+                className="text-tracker-textMuted hover:text-tracker-text inline-flex items-center gap-1"
+              >
+                Analytics <ArrowRight className="w-3 h-3" />
+              </button>
+            </div>
+          </div>
 
-              <div className="border border-tracker-border rounded-xl bg-tracker-surface divide-y divide-tracker-border/70">
-                {topPRs.map((ex) => (
+          <div className="flex-1 border border-tracker-border rounded-xl bg-tracker-surface p-4 sm:p-5 flex flex-col justify-center">
+            {visibleTrends.length > 0 ? (
+              <div className="h-64 w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart
+                    data={visibleTrends}
+                    margin={{ top: 8, right: 8, left: -24, bottom: 0 }}
+                  >
+                    <defs>
+                      <linearGradient id="quietRepGrad" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="0%" stopColor={colors.accent} stopOpacity={0.18} />
+                        <stop offset="100%" stopColor={colors.accent} stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="2 4"
+                      stroke={colors.chartGrid || colors.border}
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="date"
+                      stroke={colors.textDim}
+                      tick={{ fill: colors.textDim, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                      tickFormatter={(_d, idx) => {
+                        const row = visibleTrends[idx] as any;
+                        const dateStr = row?.workout_date || row?.date || '';
+                        return dateStr ? dateStr.slice(5) : `#${idx + 1}`;
+                      }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis
+                      stroke={colors.textDim}
+                      tick={{ fill: colors.textDim, fontSize: 11, fontFamily: 'JetBrains Mono' }}
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <Tooltip content={<MinimalTooltip colors={colors} />} />
+                    <Area
+                      type="monotone"
+                      dataKey="total_reps"
+                      stroke={colors.accent}
+                      strokeWidth={2}
+                      fillOpacity={1}
+                      fill="url(#quietRepGrad)"
+                      dot={false}
+                      activeDot={{ r: 4, fill: colors.accent, strokeWidth: 2, stroke: colors.surface }}
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <div className="h-56 flex items-center justify-center text-xs text-tracker-textDim">
+                Log your first workout to plot your rep volume curve.
+              </div>
+            )}
+          </div>
+        </section>
+
+        {/* Recent Sessions */}
+        <section className="lg:col-span-6 xl:col-span-4 flex flex-col space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold text-tracker-text">Recent sessions</h2>
+            <button
+              onClick={onNavigateToHistory}
+              className="text-xs text-tracker-textMuted hover:text-tracker-text inline-flex items-center gap-1"
+            >
+              All history <ArrowRight className="w-3 h-3" />
+            </button>
+          </div>
+
+          <div className="flex-1 border border-tracker-border rounded-xl bg-tracker-surface divide-y divide-tracker-border/80">
+            {recent_sessions.length > 0 ? (
+              recent_sessions.slice(0, 6).map((session) => {
+                const isRest = session.workout_type.toLowerCase() === 'rest';
+                return (
+                  <button
+                    key={session.id}
+                    type="button"
+                    onClick={() => onViewSessionDetail(session)}
+                    className="w-full text-left px-4 py-3 hover:bg-tracker-surfaceLight/50 transition-colors flex items-center justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-medium text-tracker-text truncate">
+                        {session.workout_type}
+                        {!isRest && session.duration_minutes ? (
+                          <span className="text-xs text-tracker-textDim font-normal font-mono-numbers ml-2">
+                            {session.duration_minutes}m
+                          </span>
+                        ) : null}
+                      </p>
+                      <p className="text-[11px] text-tracker-textDim font-mono-numbers">
+                        {session.workout_date} · {formatDaysAgo(session.workout_date)}
+                      </p>
+                    </div>
+
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      {isRest ? (
+                        <span className="text-xs text-tracker-textDim">Rest</span>
+                      ) : (
+                        <div className="text-right font-mono-numbers">
+                          <p className="text-[13px] font-semibold text-tracker-text">
+                            {session.total_reps || 0} reps
+                          </p>
+                          <p className="text-[11px] text-tracker-textDim">
+                            {session.total_exercises || 0} ex · {session.total_sets || 0} sets
+                          </p>
+                        </div>
+                      )}
+                      <ChevronRight className="w-4 h-4 text-tracker-textDim" />
+                    </div>
+                  </button>
+                );
+              })
+            ) : (
+              <p className="text-xs text-tracker-textDim py-10 text-center">
+                No completed sessions yet.
+              </p>
+            )}
+          </div>
+        </section>
+
+        {/* Personal Records + Muscle Distribution */}
+        <div className="lg:col-span-12 xl:col-span-3 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-6">
+          <section className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-[15px] font-semibold text-tracker-text">Personal records</h2>
+              <button
+                onClick={() => onNavigateToProgress()}
+                className="text-xs text-tracker-textMuted hover:text-tracker-text"
+              >
+                All
+              </button>
+            </div>
+
+            <div className="border border-tracker-border rounded-xl bg-tracker-surface divide-y divide-tracker-border/70">
+              {topPRs.length > 0 ? (
+                topPRs.slice(0, 5).map((ex) => (
                   <button
                     key={ex.id}
                     type="button"
                     onClick={() => onNavigateToProgress(ex.id)}
-                    className="w-full px-3.5 py-2.5 flex items-center justify-between gap-3 text-left hover:bg-tracker-surfaceLight/50 transition-colors"
+                    className="w-full px-3.5 py-2.5 flex items-center justify-between gap-2 text-left hover:bg-tracker-surfaceLight/50 transition-colors"
                   >
                     <div className="min-w-0">
                       <p className="text-[13px] font-medium text-tracker-text truncate">
@@ -769,33 +782,32 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         {ex.last_performance?.weight_used ?? ex.default_weight} kg
                       </p>
                     </div>
-                    <div className="flex items-center gap-3 shrink-0">
+                    <div className="flex items-center gap-2.5 shrink-0">
                       <MiniSparkline
                         sets={ex.last_performance?.sets}
                         stroke={colors.textMuted}
                       />
-                      <span className="text-[13px] font-semibold text-tracker-text font-mono-numbers w-14 text-right">
-                        {ex.personal_record_reps} r
+                      <span className="text-[13px] font-semibold text-tracker-text font-mono-numbers w-11 text-right">
+                        {ex.personal_record_reps}r
                       </span>
                     </div>
                   </button>
-                ))}
-              </div>
-            </section>
-          )}
+                ))
+              ) : (
+                <p className="text-xs text-tracker-textDim py-6 text-center">No PRs yet.</p>
+              )}
+            </div>
+          </section>
 
-          {/* 4. Muscle Split Balance (Quiet thin bars) */}
           {muscleBreakdown.length > 0 && (
             <section className="space-y-3">
               <h2 className="text-[15px] font-semibold text-tracker-text">Muscle distribution</h2>
-              <div className="border border-tracker-border rounded-xl bg-tracker-surface p-4 space-y-3">
+              <div className="border border-tracker-border rounded-xl bg-tracker-surface p-4 space-y-2.5">
                 {muscleBreakdown.map((item) => (
                   <div key={item.group} className="space-y-1">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-tracker-textMuted">{item.group}</span>
-                      <span className="font-mono-numbers text-tracker-textDim">
-                        {item.pct}%
-                      </span>
+                      <span className="font-mono-numbers text-tracker-textDim">{item.pct}%</span>
                     </div>
                     <div className="h-1.5 w-full rounded-full bg-tracker-surfaceLight overflow-hidden">
                       <div

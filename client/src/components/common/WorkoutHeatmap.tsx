@@ -17,7 +17,7 @@ const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 export const WorkoutHeatmap: React.FC<WorkoutHeatmapProps> = ({
   data,
-  weeksToShow = 14,
+  weeksToShow = 16,
 }) => {
   const dataMap = useMemo(() => {
     const m: Record<string, HeatmapDay> = {};
@@ -90,15 +90,15 @@ export const WorkoutHeatmap: React.FC<WorkoutHeatmapProps> = ({
   };
 
   return (
-    <div className="w-full overflow-x-auto">
-      <div className="flex mb-1.5 pl-6" style={{ gap: '3px' }}>
+    <div className="w-full">
+      {/* Month labels aligned to full-width columns */}
+      <div className="flex items-center mb-1.5 pl-5 gap-[3px]">
         {grid.map((_, wi) => {
           const monthLabel = monthLabels.find((m) => m.weekIndex === wi);
           return (
             <div
               key={wi}
-              className="text-[10px] text-tracker-textDim flex-shrink-0"
-              style={{ width: '13px', textAlign: 'left' }}
+              className="flex-1 min-w-0 text-[10px] text-tracker-textDim leading-none overflow-visible whitespace-nowrap"
             >
               {monthLabel?.label || ''}
             </div>
@@ -106,22 +106,22 @@ export const WorkoutHeatmap: React.FC<WorkoutHeatmapProps> = ({
         })}
       </div>
 
-      <div className="flex gap-1">
-        <div className="flex flex-col mr-0.5" style={{ gap: '3px' }}>
+      {/* Full-width responsive grid */}
+      <div className="flex items-stretch gap-1.5">
+        <div className="grid grid-rows-7 gap-[3px] w-3.5 shrink-0">
           {DAYS.map((day, i) => (
             <div
               key={day}
-              className="text-[9px] text-tracker-textDim flex items-center"
-              style={{ height: '13px', width: '18px' }}
+              className="text-[9px] text-tracker-textDim flex items-center justify-end pr-0.5 leading-none"
             >
               {i % 2 === 1 ? day.slice(0, 1) : ''}
             </div>
           ))}
         </div>
 
-        <div className="flex" style={{ gap: '3px' }}>
+        <div className="flex-1 flex gap-[3px] min-w-0">
           {grid.map((week, wi) => (
-            <div key={wi} className="flex flex-col" style={{ gap: '3px' }}>
+            <div key={wi} className="flex-1 flex flex-col gap-[3px] min-w-0">
               {week.map(({ dateStr }) => {
                 const { cls, title } = getCellStyle(dateStr);
                 const isToday = dateStr === today;
@@ -129,10 +129,9 @@ export const WorkoutHeatmap: React.FC<WorkoutHeatmapProps> = ({
                   <div
                     key={dateStr}
                     title={title}
-                    className={`rounded-[3px] flex-shrink-0 ${cls} ${
-                      isToday ? 'ring-1 ring-tracker-text/70 ring-offset-1 ring-offset-tracker-surface' : ''
+                    className={`w-full aspect-square rounded-[3px] ${cls} ${
+                      isToday ? 'ring-1 ring-tracker-text/75 ring-offset-1 ring-offset-tracker-surface' : ''
                     }`}
-                    style={{ width: '13px', height: '13px' }}
                   />
                 );
               })}
@@ -141,19 +140,22 @@ export const WorkoutHeatmap: React.FC<WorkoutHeatmapProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-4 mt-3 text-[11px] text-tracker-textDim">
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-tracker-surfaceLight/80 inline-block" />
-          None
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-tracker-textDim/35 inline-block" />
-          Rest
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-500/80 inline-block" />
-          Trained
-        </span>
+      <div className="flex items-center justify-between gap-4 mt-3 text-[11px] text-tracker-textDim">
+        <div className="flex items-center gap-3.5">
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-[2px] bg-tracker-surfaceLight/80 inline-block" />
+            None
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-[2px] bg-tracker-textDim/35 inline-block" />
+            Rest
+          </span>
+          <span className="inline-flex items-center gap-1.5">
+            <span className="w-2.5 h-2.5 rounded-[2px] bg-emerald-500/80 inline-block" />
+            Trained
+          </span>
+        </div>
+        <span className="font-mono-numbers">{weeksToShow}w</span>
       </div>
     </div>
   );

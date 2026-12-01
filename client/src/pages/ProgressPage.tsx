@@ -275,7 +275,9 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
             )}
           </Card>
 
-          {/* Range Selector & Historical Chart */}
+          {/* Chart + Historical Workout Table side-by-side on wide screens */}
+          <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+          <div className="xl:col-span-7">
           <Card
             title={`${stats.exercise.name} Repetition Progression`}
             subtitle="Historical total reps achieved over time with fixed weight dumbbells"
@@ -385,11 +387,13 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
               </div>
             )}
           </Card>
+          </div>
 
           {/* Historical Workout Table */}
+          <div className="xl:col-span-5">
           <Card
             title="Workout Log History"
-            subtitle="Complete breakdown of every date, weight used, and individual set repetitions"
+            subtitle="Every date, weight used, and set breakdown"
           >
             {stats.history && stats.history.length > 0 ? (
               <div className="overflow-x-auto">
@@ -451,6 +455,8 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
               </p>
             )}
           </Card>
+          </div>
+          </div>
         </div>
       ) : null}
     </div>
