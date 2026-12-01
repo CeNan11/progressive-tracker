@@ -49,33 +49,44 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#0A0B0E] text-tracker-text flex items-center justify-center px-6 py-10 sm:px-10 lg:px-16">
-      {/* Cursor-Responsive Liquid Molten-Ember Shader Background */}
+    <div className="relative min-h-screen overflow-hidden bg-[#0A0B0E] text-tracker-text flex flex-col justify-between">
+      {/* Continuous Uniform Diagonal Ember Shader Background */}
       <LiquidEmberBackground />
       <div
-        className="pointer-events-none fixed inset-0 z-[1] opacity-35"
+        className="pointer-events-none fixed inset-0 z-[1] opacity-30"
         style={{
           backgroundImage:
-            'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
-          backgroundSize: '64px 64px',
-          maskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 20%, transparent 82%)',
-          WebkitMaskImage: 'radial-gradient(ellipse 75% 70% at 50% 45%, black 20%, transparent 82%)',
+            'linear-gradient(to right, rgba(255,255,255,0.035) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.035) 1px, transparent 1px)',
+          backgroundSize: '72px 72px',
+          maskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, black 30%, transparent 90%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 85% 80% at 50% 50%, black 30%, transparent 90%)',
         }}
       />
 
-      <div className="relative z-10 w-full max-w-[1280px] grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-        {/* Left: Monumental Poster Typography */}
-        <div className="lg:col-span-7 space-y-7 select-none">
-          <div className="inline-flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-white/[0.06] backdrop-blur-md border border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-center text-[#FF6B35]">
-              <Dumbbell className="w-5 h-5" />
-            </div>
-            <span className="font-display text-xs font-bold tracking-[0.22em] uppercase text-white/60">
-              OVERLOAD
-            </span>
+      {/* Full-Width Top Editorial Bar */}
+      <header className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-6 flex items-center justify-between border-b border-white/[0.07]">
+        <div className="inline-flex items-center gap-3 select-none">
+          <div className="w-10 h-10 rounded-xl bg-white/[0.06] backdrop-blur-md border border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-center text-[#FF6B35]">
+            <Dumbbell className="w-5 h-5" />
           </div>
+          <span className="font-display text-sm font-extrabold tracking-[0.22em] uppercase text-white">
+            OVERLOAD
+          </span>
+        </div>
 
-          <h1 className="font-display text-5xl sm:text-7xl lg:text-[84px] xl:text-[98px] font-extrabold tracking-[-0.045em] leading-[0.94]">
+        <span className="hidden sm:inline-block font-display text-xs font-semibold tracking-[0.2em] uppercase text-white/45 select-none">
+          PROGRESSIVE DUMBBELL LOG
+        </span>
+      </header>
+
+      {/* Full-Viewport Center Stage */}
+      <main className="relative z-10 flex-1 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-10 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+        {/* Left: Viewport-Scaled Monumental Poster Typography */}
+        <div className="lg:col-span-7 xl:col-span-8 select-none">
+          <h1
+            className="font-display font-extrabold tracking-[-0.05em] leading-[0.89]"
+            style={{ fontSize: 'clamp(3.4rem, 8.2vw, 9.25rem)' }}
+          >
             <span
               className="block bg-clip-text text-transparent"
               style={{
@@ -99,7 +110,7 @@ export const AuthPage: React.FC = () => {
               style={{
                 backgroundImage:
                   'linear-gradient(120deg, #FF5A1F 0%, #FFB067 28%, #FFF0E3 50%, #FF6B2B 72%, #D93B08 100%)',
-                filter: 'drop-shadow(0 12px 32px rgba(255, 90, 31, 0.28))',
+                filter: 'drop-shadow(0 14px 36px rgba(255, 90, 31, 0.28))',
               }}
             >
               SESSION.
@@ -107,17 +118,16 @@ export const AuthPage: React.FC = () => {
           </h1>
         </div>
 
-        {/* Right: Warm Obsidian Smoked-Glass Monolith (Dribbble 26137348 / Vercel / Linear craft) */}
-        <div className="lg:col-span-5 w-full max-w-[368px] lg:ml-auto">
+        {/* Right: Substantial Warm Obsidian Smoked-Glass Monolith */}
+        <div className="lg:col-span-5 xl:col-span-4 w-full max-w-[440px] lg:ml-auto">
           <div
             className="relative rounded-3xl overflow-hidden border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_32px_72px_-12px_rgba(0,0,0,0.68)]"
             style={{
-              backgroundColor: 'rgba(13, 9, 8, 0.54)',
+              backgroundColor: 'rgba(13, 9, 8, 0.56)',
               backdropFilter: 'blur(28px) saturate(130%)',
               WebkitBackdropFilter: 'blur(28px) saturate(130%)',
             }}
           >
-            {/* Subtle Top Specular Glass Edge */}
             <div
               className="pointer-events-none absolute top-0 left-8 right-8 h-px"
               style={{
@@ -126,10 +136,9 @@ export const AuthPage: React.FC = () => {
               }}
             />
 
-            <form onSubmit={handleSubmit} className="p-7 sm:p-8 space-y-6">
-              {/* Single Clean Header — zero repeated mode labels */}
+            <form onSubmit={handleSubmit} className="p-8 sm:p-10 space-y-6">
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-white">
+                <h2 className="font-display text-2xl sm:text-[28px] font-bold tracking-[-0.03em] text-white">
                   {mode === 'claim'
                     ? 'Claim your log'
                     : mode === 'login'
@@ -137,7 +146,7 @@ export const AuthPage: React.FC = () => {
                       : 'Start your log'}
                 </h2>
                 {mode === 'claim' && hasUnclaimedOwner && ownerWorkoutCount > 0 && (
-                  <span className="text-[11px] font-semibold font-mono-numbers px-2 py-0.5 rounded-full bg-[#FF5A1F]/18 border border-[#FF5A1F]/35 text-[#FF9B66] whitespace-nowrap">
+                  <span className="text-[11px] font-semibold font-mono-numbers px-2.5 py-0.5 rounded-full bg-[#FF5A1F]/18 border border-[#FF5A1F]/35 text-[#FF9B66] whitespace-nowrap">
                     {ownerWorkoutCount} saved
                   </span>
                 )}
@@ -149,13 +158,12 @@ export const AuthPage: React.FC = () => {
                 </p>
               )}
 
-              {/* Tactile Translucent Smoked-Glass Inputs with Quiet Left Icons */}
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div className="relative">
                   <label htmlFor="auth-username" className="sr-only">
                     {mode === 'login' ? 'Username or email' : 'Username'}
                   </label>
-                  <User className="pointer-events-none w-4 h-4 text-white/35 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <User className="pointer-events-none w-4 h-4 text-white/35 absolute left-4 top-1/2 -translate-y-1/2" />
                   <input
                     id="auth-username"
                     type="text"
@@ -167,7 +175,7 @@ export const AuthPage: React.FC = () => {
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder={mode === 'login' ? 'Username or email' : 'Username'}
-                    className="w-full h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.07] border border-white/[0.09] pl-10 pr-4 text-sm text-white placeholder:text-white/35 transition-all focus:outline-none focus:bg-white/[0.08] focus:border-white/35 focus:ring-4 focus:ring-white/[0.06]"
+                    className="w-full h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.07] border border-white/[0.09] pl-11 pr-4 text-sm text-white placeholder:text-white/35 transition-all focus:outline-none focus:bg-white/[0.08] focus:border-white/35 focus:ring-4 focus:ring-white/[0.06]"
                   />
                 </div>
 
@@ -175,7 +183,7 @@ export const AuthPage: React.FC = () => {
                   <label htmlFor="auth-password" className="sr-only">
                     Password
                   </label>
-                  <Lock className="pointer-events-none w-4 h-4 text-white/35 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <Lock className="pointer-events-none w-4 h-4 text-white/35 absolute left-4 top-1/2 -translate-y-1/2" />
                   <input
                     id="auth-password"
                     type={showPassword ? 'text' : 'password'}
@@ -185,7 +193,7 @@ export const AuthPage: React.FC = () => {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Password"
-                    className="w-full h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.07] border border-white/[0.09] pl-10 pr-11 text-sm text-white placeholder:text-white/35 transition-all focus:outline-none focus:bg-white/[0.08] focus:border-white/35 focus:ring-4 focus:ring-white/[0.06]"
+                    className="w-full h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.07] border border-white/[0.09] pl-11 pr-11 text-sm text-white placeholder:text-white/35 transition-all focus:outline-none focus:bg-white/[0.08] focus:border-white/35 focus:ring-4 focus:ring-white/[0.06]"
                   />
                   <button
                     type="button"
@@ -203,7 +211,7 @@ export const AuthPage: React.FC = () => {
                     <label htmlFor="auth-confirm" className="sr-only">
                       Confirm password
                     </label>
-                    <Lock className="pointer-events-none w-4 h-4 text-white/35 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                    <Lock className="pointer-events-none w-4 h-4 text-white/35 absolute left-4 top-1/2 -translate-y-1/2" />
                     <input
                       id="auth-confirm"
                       type={showPassword ? 'text' : 'password'}
@@ -213,13 +221,12 @@ export const AuthPage: React.FC = () => {
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
                       placeholder="Confirm password"
-                      className="w-full h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.07] border border-white/[0.09] pl-10 pr-4 text-sm text-white placeholder:text-white/35 transition-all focus:outline-none focus:bg-white/[0.08] focus:border-white/35 focus:ring-4 focus:ring-white/[0.06]"
+                      className="w-full h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.07] border border-white/[0.09] pl-11 pr-4 text-sm text-white placeholder:text-white/35 transition-all focus:outline-none focus:bg-white/[0.08] focus:border-white/35 focus:ring-4 focus:ring-white/[0.06]"
                     />
                   </div>
                 )}
               </div>
 
-              {/* High-Contrast Pure White Primary CTA (Vercel / Linear contrast over warm ember) */}
               <button
                 type="submit"
                 disabled={submitting}
@@ -241,8 +248,7 @@ export const AuthPage: React.FC = () => {
                 )}
               </button>
 
-              {/* Quiet Inline Mode Toggle at Bottom */}
-              <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-xs text-white/50">
+              <div className="pt-3 border-t border-white/[0.08] flex items-center justify-between text-xs text-white/50">
                 {mode === 'login' ? (
                   <>
                     <span>New here?</span>
@@ -280,7 +286,29 @@ export const AuthPage: React.FC = () => {
             </form>
           </div>
         </div>
-      </div>
+      </main>
+
+      {/* Full-Width Bottom Editorial Anchor Strip (Zero prose — pure bold anchors) */}
+      <footer className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-5 border-t border-white/[0.07] grid grid-cols-3 gap-4 select-none">
+        <div className="flex items-baseline gap-2.5">
+          <span className="font-mono-numbers text-xs font-bold text-[#FF6B35]">01</span>
+          <span className="font-display text-xs sm:text-sm font-bold tracking-[0.12em] uppercase text-white/75 truncate">
+            Rep Overload
+          </span>
+        </div>
+        <div className="flex items-baseline justify-center gap-2.5">
+          <span className="font-mono-numbers text-xs font-bold text-[#FF6B35]">02</span>
+          <span className="font-display text-xs sm:text-sm font-bold tracking-[0.12em] uppercase text-white/75 truncate">
+            6-Day Split
+          </span>
+        </div>
+        <div className="flex items-baseline justify-end gap-2.5">
+          <span className="font-mono-numbers text-xs font-bold text-[#FF6B35]">03</span>
+          <span className="font-display text-xs sm:text-sm font-bold tracking-[0.12em] uppercase text-white/75 truncate">
+            Cloud Sync
+          </span>
+        </div>
+      </footer>
     </div>
   );
 };
