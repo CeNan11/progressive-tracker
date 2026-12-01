@@ -9,10 +9,13 @@ import { ExercisesPage } from './pages/ExercisesPage';
 import { ProgressPage } from './pages/ProgressPage';
 import { WorkoutHistoryPage } from './pages/WorkoutHistoryPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AuthPage } from './pages/AuthPage';
 import { WorkoutDetailModal } from './components/history/WorkoutDetailModal';
 import { WorkoutSession } from './types';
+import { useAuth } from './context/AuthContext';
 
 export default function App() {
+  const { user, loading: authLoading, requiresAuth } = useAuth();
   const [currentTab, setCurrentTab] = useState<NavItemKey>('dashboard');
   const [selectedProgressExerciseId, setSelectedProgressExerciseId] = useState<number | undefined>();
   const [activeWorkoutTemplateId, setActiveWorkoutTemplateId] = useState<number | undefined>();
@@ -46,6 +49,21 @@ export default function App() {
     setSelectedProgressExerciseId(exerciseId);
     setCurrentTab('progress');
   };
+
+  if (authLoading) {
+    return (
+      <div className="min-h-screen bg-tracker-bg text-tracker-text flex items-center justify-center">
+        <div className="flex flex-col items-center gap-3">
+          <div className="w-7 h-7 rounded-full border-2 border-tracker-accent border-t-transparent animate-spin" />
+          <p className="text-xs text-tracker-textMuted">Checking session…</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (requiresAuth && !user) {
+    return <AuthPage />;
+  }
 
   return (
     <div className="min-h-screen bg-tracker-bg text-tracker-text flex flex-col md:flex-row antialiased">

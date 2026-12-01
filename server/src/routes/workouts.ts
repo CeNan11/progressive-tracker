@@ -1,13 +1,15 @@
 import { Router, Request, Response } from 'express';
 import { DbClient } from '../db/types';
 import { OverloadService } from '../services/overloadService';
+import { getReqUserId } from '../services/authService';
 
 export function createWorkoutsRouter(db: DbClient): Router {
   const router = Router();
 
-  // GET all workouts with filtering and pagination
+  // GET all workouts for authenticated user
   router.get('/', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const { type, status, limit, offset } = req.query;
 
       let query = `
@@ -21,9 +23,9 @@ export function createWorkoutsRouter(db: DbClient): Router {
         LEFT JOIN workout_templates wt ON ws.template_id = wt.id
         LEFT JOIN exercise_logs el ON el.session_id = ws.id
         LEFT JOIN set_logs sl ON sl.exercise_log_id = el.id
-        WHERE 1=1
+        WHERE ws.user_id = ?
       `;
-      const params: any[] = [];
+      const params: any[] = [userId];
 
       if (type && typeof type === 'string' && type !== 'All') {
         query += ` AND ws.workout_type = ?`;
@@ -65,13 +67,14 @@ export function createWorkoutsRouter(db: DbClient): Router {
   // GET single workout session with full breakdown & progressive overload comparisons
   router.get('/:id', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const id = parseInt(String(req.params.id), 10);
       const session = await db.queryOne<any>(
         `SELECT ws.*, wt.name as template_name
          FROM workout_sessions ws
          LEFT JOIN workout_templates wt ON ws.template_id = wt.id
-         WHERE ws.id = ?`,
-        [id]
+         WHERE ws.id = ? AND ws.user_id = ?`,
+        [id, userId]
       );
 
       if (!session) {
@@ -119,6 +122,7 @@ export function createWorkoutsRouter(db: DbClient): Router {
 
         const comparison = await OverloadService.analyzeExercisePerformance(
           db,
+          userId,
           Number(log.exercise_id),
           Number(log.weight_used),
           sets,
@@ -165,9 +169,10 @@ export function createWorkoutsRouter(db: DbClient): Router {
     }
   });
 
-  // POST live comparison preview for set input during workout
+  // POST live comparison preview
   router.post('/compare', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const { exercise_id, weight_used, sets, session_id } = req.body;
       if (!exercise_id) {
         return res.status(400).json({ error: 'exercise_id is required' });
@@ -175,6 +180,7 @@ export function createWorkoutsRouter(db: DbClient): Router {
 
       const comparison = await OverloadService.analyzeExercisePerformance(
         db,
+        userId,
         Number(exercise_id),
         parseFloat(weight_used) || 10,
         sets || [],
@@ -190,6 +196,7 @@ export function createWorkoutsRouter(db: DbClient): Router {
   // POST save workout session
   router.post('/', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const {
         template_id,
         workout_type,
@@ -211,10 +218,11 @@ export function createWorkoutsRouter(db: DbClient): Router {
       const newSessionId = await db.transaction(async (tx) => {
         const insertedSession = await tx.queryOne<{ id: number }>(
           `INSERT INTO workout_sessions (
-             template_id, workout_type, workout_date, started_at, completed_at, duration_minutes, status, notes
-           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             user_id, template_id, workout_type, workout_date, started_at, completed_at, duration_minutes, status, notes
+           ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
            RETURNING id`,
           [
+            userId,
             template_id || null,
             workout_type,
             workout_date,
@@ -272,6 +280,7 @@ export function createWorkoutsRouter(db: DbClient): Router {
   // PUT update workout session
   router.put('/:id', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const id = parseInt(String(req.params.id), 10);
       const {
         template_id,
@@ -285,11 +294,19 @@ export function createWorkoutsRouter(db: DbClient): Router {
         exercise_logs,
       } = req.body;
 
+      const owned = await db.queryOne<{ id: number }>(
+        'SELECT id FROM workout_sessions WHERE id = ? AND user_id = ?',
+        [id, userId]
+      );
+      if (!owned) {
+        return res.status(404).json({ error: 'Workout session not found.' });
+      }
+
       await db.transaction(async (tx) => {
         await tx.execute(
           `UPDATE workout_sessions
            SET template_id = ?, workout_type = ?, workout_date = ?, started_at = ?, completed_at = ?, duration_minutes = ?, status = ?, notes = ?
-           WHERE id = ?`,
+           WHERE id = ? AND user_id = ?`,
           [
             template_id || null,
             workout_type,
@@ -300,6 +317,7 @@ export function createWorkoutsRouter(db: DbClient): Router {
             status || 'completed',
             notes || null,
             id,
+            userId,
           ]
         );
 
@@ -347,8 +365,12 @@ export function createWorkoutsRouter(db: DbClient): Router {
   // DELETE workout session
   router.delete('/:id', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const id = parseInt(String(req.params.id), 10);
-      const info = await db.execute('DELETE FROM workout_sessions WHERE id = ?', [id]);
+      const info = await db.execute(
+        'DELETE FROM workout_sessions WHERE id = ? AND user_id = ?',
+        [id, userId]
+      );
 
       if (info.rowCount === 0) {
         return res.status(404).json({ error: 'Workout session not found.' });

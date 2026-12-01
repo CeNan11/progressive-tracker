@@ -1,6 +1,8 @@
 import express, { Express } from 'express';
 import cors from 'cors';
 import { DbClient } from './db/types';
+import { requireAuth } from './services/authService';
+import { createAuthRouter } from './routes/auth';
 import { createExercisesRouter } from './routes/exercises';
 import { createTemplatesRouter } from './routes/templates';
 import { createScheduleRouter } from './routes/schedule';
@@ -22,15 +24,7 @@ export function createApp(db: DbClient): Express {
     next();
   });
 
-  // Mount API routes
-  app.use('/api/exercises', createExercisesRouter(db));
-  app.use('/api/templates', createTemplatesRouter(db));
-  app.use('/api/schedule', createScheduleRouter(db));
-  app.use('/api/workouts', createWorkoutsRouter(db));
-  app.use('/api/stats', createStatsRouter(db));
-  app.use('/api/settings', createSettingsRouter(db));
-
-  // Health check endpoint
+  // Public health check endpoint
   app.get('/api/health', async (_req, res) => {
     try {
       await db.queryOne('SELECT 1 as ok');
@@ -38,6 +32,7 @@ export function createApp(db: DbClient): Express {
         status: 'ok',
         database: db.dialect,
         storage: db.dialect === 'postgres' ? 'cloud_postgres' : 'local_sqlite',
+        auth: true,
         time: new Date().toISOString(),
       });
     } catch (err: any) {
@@ -48,6 +43,18 @@ export function createApp(db: DbClient): Express {
       });
     }
   });
+
+  // Public authentication routes (login, register, claim-owner, status, logout)
+  app.use('/api/auth', createAuthRouter(db));
+
+  // Protected per-user API routes (strict multi-user data isolation)
+  const authGuard = requireAuth(db);
+  app.use('/api/exercises', authGuard, createExercisesRouter(db));
+  app.use('/api/templates', authGuard, createTemplatesRouter(db));
+  app.use('/api/schedule', authGuard, createScheduleRouter(db));
+  app.use('/api/workouts', authGuard, createWorkoutsRouter(db));
+  app.use('/api/stats', authGuard, createStatsRouter(db));
+  app.use('/api/settings', authGuard, createSettingsRouter(db));
 
   return app;
 }

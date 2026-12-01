@@ -12,6 +12,21 @@ import { localStore } from './localStore';
 const envApiUrl = (import.meta as unknown as { env?: Record<string, string> }).env?.VITE_API_URL;
 const API_BASE = envApiUrl ? envApiUrl.replace(/\/$/, '') : '/api';
 const LOCAL_STORAGE_KEY = 'progressive_tracker_store_v1';
+const AUTH_TOKEN_KEY = 'progressive_tracker_auth_token';
+
+export interface AuthUser {
+  id: number;
+  username: string;
+  email: string | null;
+  created_at: string;
+}
+
+export interface AuthStatusResponse {
+  authenticated: boolean;
+  user: AuthUser | null;
+  has_unclaimed_owner: boolean;
+  owner_workout_count: number;
+}
 
 export interface BackendStatus {
   connected: boolean;
@@ -21,11 +36,43 @@ export interface BackendStatus {
 }
 
 let backendStatusPromise: Promise<BackendStatus> | null = null;
+let onUnauthorizedCallback: (() => void) | null = null;
+
+export function setOnUnauthorized(cb: (() => void) | null) {
+  onUnauthorizedCallback = cb;
+}
+
+export function getStoredAuthToken(): string | null {
+  try {
+    return typeof window !== 'undefined' ? localStorage.getItem(AUTH_TOKEN_KEY) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredAuthToken(token: string | null): void {
+  try {
+    if (typeof window === 'undefined') return;
+    if (token) {
+      localStorage.setItem(AUTH_TOKEN_KEY, token);
+    } else {
+      localStorage.removeItem(AUTH_TOKEN_KEY);
+    }
+  } catch {
+    // ignore storage errors
+  }
+}
 
 function apiFetch(url: string, init?: RequestInit): Promise<Response> {
+  const token = getStoredAuthToken();
+  const headers = new Headers(init?.headers || {});
+  if (token && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${token}`);
+  }
   return fetch(url, {
     cache: 'no-store',
     ...init,
+    headers,
   });
 }
 
@@ -93,9 +140,13 @@ async function isRemoteBackendAvailable(): Promise<boolean> {
   return status.connected;
 }
 
-async function handleResponse<T>(res: Response): Promise<T> {
+async function handleResponse<T>(res: Response, skipAuthRedirect = false): Promise<T> {
   const contentType = res.headers.get('content-type') || '';
   if (!res.ok) {
+    if (res.status === 401 && !skipAuthRedirect) {
+      setStoredAuthToken(null);
+      if (onUnauthorizedCallback) onUnauthorizedCallback();
+    }
     const errorBody = contentType.includes('application/json')
       ? await res.json().catch(() => ({ error: res.statusText }))
       : { error: res.statusText };
@@ -410,7 +461,14 @@ export const api = {
   // Settings & Exports
   async exportJson(): Promise<void> {
     if (await isRemoteBackendAvailable()) {
-      window.open(`${API_BASE}/settings/export`, '_blank');
+      const res = await apiFetch(`${API_BASE}/settings/export`);
+      if (!res.ok) throw new Error('Failed to export JSON backup.');
+      const text = await res.text();
+      triggerFileDownload(
+        `progressive_tracker_export_${new Date().toISOString().slice(0, 10)}.json`,
+        text,
+        'application/json'
+      );
       return;
     }
     const { filename, content } = localStore.exportJson();
@@ -419,11 +477,99 @@ export const api = {
 
   async exportCsv(): Promise<void> {
     if (await isRemoteBackendAvailable()) {
-      window.open(`${API_BASE}/settings/export-csv`, '_blank');
+      const res = await apiFetch(`${API_BASE}/settings/export-csv`);
+      if (!res.ok) throw new Error('Failed to export CSV history.');
+      const text = await res.text();
+      triggerFileDownload(
+        `workout_history_${new Date().toISOString().slice(0, 10)}.csv`,
+        text,
+        'text/csv;charset=utf-8;'
+      );
       return;
     }
     const { filename, content } = localStore.exportCsv();
     triggerFileDownload(filename, content, 'text/csv;charset=utf-8;');
+  },
+
+  // Authentication
+  async getAuthStatus(): Promise<AuthStatusResponse> {
+    return handleResponse<AuthStatusResponse>(
+      await apiFetch(`${API_BASE}/auth/status`),
+      true
+    );
+  },
+
+  async login(identifier: string, password: string): Promise<{ token: string; user: AuthUser }> {
+    const res = await handleResponse<{ token: string; user: AuthUser }>(
+      await apiFetch(`${API_BASE}/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ identifier, password }),
+      }),
+      true
+    );
+    setStoredAuthToken(res.token);
+    return res;
+  },
+
+  async register(data: {
+    username: string;
+    email?: string;
+    password: string;
+  }): Promise<{ token: string; user: AuthUser }> {
+    const res = await handleResponse<{ token: string; user: AuthUser }>(
+      await apiFetch(`${API_BASE}/auth/register`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      }),
+      true
+    );
+    setStoredAuthToken(res.token);
+    return res;
+  },
+
+  async claimOwner(data: {
+    username: string;
+    email?: string;
+    password: string;
+  }): Promise<{ token: string; user: AuthUser; message: string }> {
+    const res = await handleResponse<{ token: string; user: AuthUser; message: string }>(
+      await apiFetch(`${API_BASE}/auth/claim-owner`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      }),
+      true
+    );
+    setStoredAuthToken(res.token);
+    return res;
+  },
+
+  async logout(): Promise<void> {
+    try {
+      if (await isRemoteBackendAvailable()) {
+        await apiFetch(`${API_BASE}/auth/logout`, { method: 'POST' });
+      }
+    } finally {
+      setStoredAuthToken(null);
+    }
+  },
+
+  async updateProfile(data: {
+    username?: string;
+    email?: string;
+    currentPassword?: string;
+    newPassword?: string;
+  }): Promise<{ user: AuthUser; message: string }> {
+    return handleResponse<{ user: AuthUser; message: string }>(
+      await apiFetch(`${API_BASE}/auth/profile`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data),
+      }),
+      true
+    );
   },
 
   async importJson(payload: unknown): Promise<{ message: string }> {

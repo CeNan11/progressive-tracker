@@ -1,14 +1,16 @@
 import { Router, Request, Response } from 'express';
 import { DbClient } from '../db/types';
-import { seedDatabase } from '../db/seed';
+import { seedUserDefaults } from '../db/seed';
 import { getLocalDateString } from '../utils/date';
+import { getReqUserId } from '../services/authService';
 
 export function createSettingsRouter(db: DbClient): Router {
   const router = Router();
 
-  // GET export full data as JSON
-  router.get('/export', async (_req: Request, res: Response) => {
+  // GET export authenticated user's data as JSON (strictly scoped, never includes password hashes or other users)
+  router.get('/export', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const [
         users,
         templates,
@@ -19,18 +21,37 @@ export function createSettingsRouter(db: DbClient): Router {
         exerciseLogs,
         setLogs,
       ] = await Promise.all([
-        db.queryAll('SELECT * FROM users'),
-        db.queryAll('SELECT * FROM workout_templates'),
-        db.queryAll('SELECT * FROM scheduled_workouts'),
-        db.queryAll('SELECT * FROM exercises'),
-        db.queryAll('SELECT * FROM template_exercises'),
-        db.queryAll('SELECT * FROM workout_sessions'),
-        db.queryAll('SELECT * FROM exercise_logs'),
-        db.queryAll('SELECT * FROM set_logs'),
+        db.queryAll('SELECT id, username, created_at FROM users WHERE id = ?', [userId]),
+        db.queryAll('SELECT id, name, description, created_at FROM workout_templates WHERE user_id = ?', [userId]),
+        db.queryAll('SELECT id, template_id, cycle_order, workout_type FROM scheduled_workouts WHERE user_id = ?', [userId]),
+        db.queryAll('SELECT id, name, muscle_group, default_weight, target_min_reps, target_max_reps, notes, created_at FROM exercises WHERE user_id = ?', [userId]),
+        db.queryAll(
+          `SELECT te.id, te.template_id, te.exercise_id, te.exercise_order, te.default_sets
+           FROM template_exercises te
+           JOIN workout_templates wt ON te.template_id = wt.id
+           WHERE wt.user_id = ?`,
+          [userId]
+        ),
+        db.queryAll('SELECT id, template_id, workout_type, workout_date, started_at, completed_at, duration_minutes, status, notes, created_at FROM workout_sessions WHERE user_id = ?', [userId]),
+        db.queryAll(
+          `SELECT el.id, el.session_id, el.exercise_id, el.weight_used, el.exercise_order, el.notes
+           FROM exercise_logs el
+           JOIN workout_sessions ws ON el.session_id = ws.id
+           WHERE ws.user_id = ?`,
+          [userId]
+        ),
+        db.queryAll(
+          `SELECT sl.id, sl.exercise_log_id, sl.set_number, sl.repetitions
+           FROM set_logs sl
+           JOIN exercise_logs el ON sl.exercise_log_id = el.id
+           JOIN workout_sessions ws ON el.session_id = ws.id
+           WHERE ws.user_id = ?`,
+          [userId]
+        ),
       ]);
 
       const exportData = {
-        version: '1.0',
+        version: '2.0',
         exported_at: new Date().toISOString(),
         data: {
           users,
@@ -55,9 +76,10 @@ export function createSettingsRouter(db: DbClient): Router {
     }
   });
 
-  // POST import full data from JSON export
+  // POST import JSON backup ONLY into the authenticated user's own isolated workspace (remaps IDs cleanly!)
   router.post('/import', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const data = req.body?.data;
       const requiredArrays = [
         'templates',
@@ -77,39 +99,53 @@ export function createSettingsRouter(db: DbClient): Router {
       }
 
       await db.transaction(async (tx) => {
-        await tx.execute('DELETE FROM set_logs');
-        await tx.execute('DELETE FROM exercise_logs');
-        await tx.execute('DELETE FROM workout_sessions');
-        await tx.execute('DELETE FROM template_exercises');
-        await tx.execute('DELETE FROM scheduled_workouts');
-        await tx.execute('DELETE FROM exercises');
-        await tx.execute('DELETE FROM workout_templates');
-        await tx.execute('DELETE FROM users');
+        // Delete ONLY this user's existing records
+        await tx.execute(
+          `DELETE FROM set_logs WHERE exercise_log_id IN (
+             SELECT el.id FROM exercise_logs el
+             JOIN workout_sessions ws ON el.session_id = ws.id
+             WHERE ws.user_id = ?
+           )`,
+          [userId]
+        );
+        await tx.execute(
+          `DELETE FROM exercise_logs WHERE session_id IN (
+             SELECT id FROM workout_sessions WHERE user_id = ?
+           )`,
+          [userId]
+        );
+        await tx.execute('DELETE FROM workout_sessions WHERE user_id = ?', [userId]);
+        await tx.execute(
+          `DELETE FROM template_exercises WHERE template_id IN (
+             SELECT id FROM workout_templates WHERE user_id = ?
+           )`,
+          [userId]
+        );
+        await tx.execute('DELETE FROM scheduled_workouts WHERE user_id = ?', [userId]);
+        await tx.execute('DELETE FROM exercises WHERE user_id = ?', [userId]);
+        await tx.execute('DELETE FROM workout_templates WHERE user_id = ?', [userId]);
 
-        const users =
-          Array.isArray(data.users) && data.users.length > 0
-            ? data.users
-            : [{ id: 1, username: 'Athlete', created_at: new Date().toISOString() }];
-        for (const u of users) {
-          await tx.execute('INSERT INTO users (id, username, created_at) VALUES (?, ?, ?)', [
-            u.id ?? 1,
-            u.username || 'Athlete',
-            u.created_at || new Date().toISOString(),
-          ]);
-        }
-
+        const templateIdMap = new Map<number, number>();
         for (const t of data.templates) {
-          await tx.execute(
-            'INSERT INTO workout_templates (id, name, description, created_at) VALUES (?, ?, ?, ?)',
-            [t.id, t.name, t.description ?? null, t.created_at || new Date().toISOString()]
+          const inserted = await tx.queryOne<{ id: number }>(
+            `INSERT INTO workout_templates (user_id, name, description, created_at)
+             VALUES (?, ?, ?, ?)
+             RETURNING id`,
+            [userId, t.name, t.description ?? null, t.created_at || new Date().toISOString()]
           );
+          if (t.id !== undefined && t.id !== null) {
+            templateIdMap.set(Number(t.id), Number(inserted!.id));
+          }
         }
 
+        const exerciseIdMap = new Map<number, number>();
         for (const e of data.exercises) {
-          await tx.execute(
-            'INSERT INTO exercises (id, name, muscle_group, default_weight, target_min_reps, target_max_reps, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+          const inserted = await tx.queryOne<{ id: number }>(
+            `INSERT INTO exercises (user_id, name, muscle_group, default_weight, target_min_reps, target_max_reps, notes, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+             RETURNING id`,
             [
-              e.id,
+              userId,
               e.name,
               e.muscle_group,
               e.default_weight ?? 10,
@@ -119,28 +155,48 @@ export function createSettingsRouter(db: DbClient): Router {
               e.created_at || new Date().toISOString(),
             ]
           );
+          if (e.id !== undefined && e.id !== null) {
+            exerciseIdMap.set(Number(e.id), Number(inserted!.id));
+          }
         }
 
         for (const s of data.scheduled_workouts) {
+          const mappedTemplateId =
+            s.template_id !== null && s.template_id !== undefined
+              ? templateIdMap.get(Number(s.template_id)) ?? null
+              : null;
           await tx.execute(
-            'INSERT INTO scheduled_workouts (id, template_id, cycle_order, workout_type) VALUES (?, ?, ?, ?)',
-            [s.id, s.template_id ?? null, s.cycle_order, s.workout_type]
+            `INSERT INTO scheduled_workouts (user_id, template_id, cycle_order, workout_type)
+             VALUES (?, ?, ?, ?)`,
+            [userId, mappedTemplateId, s.cycle_order, s.workout_type]
           );
         }
 
         for (const te of data.template_exercises) {
-          await tx.execute(
-            'INSERT INTO template_exercises (template_id, exercise_id, exercise_order, default_sets) VALUES (?, ?, ?, ?)',
-            [te.template_id, te.exercise_id, te.exercise_order, te.default_sets ?? 3]
-          );
+          const mappedTemplateId = templateIdMap.get(Number(te.template_id));
+          const mappedExerciseId = exerciseIdMap.get(Number(te.exercise_id));
+          if (mappedTemplateId && mappedExerciseId) {
+            await tx.execute(
+              `INSERT INTO template_exercises (template_id, exercise_id, exercise_order, default_sets)
+               VALUES (?, ?, ?, ?)`,
+              [mappedTemplateId, mappedExerciseId, te.exercise_order, te.default_sets ?? 3]
+            );
+          }
         }
 
+        const sessionIdMap = new Map<number, number>();
         for (const ws of data.workout_sessions) {
-          await tx.execute(
-            'INSERT INTO workout_sessions (id, template_id, workout_type, workout_date, started_at, completed_at, duration_minutes, status, notes, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+          const mappedTemplateId =
+            ws.template_id !== null && ws.template_id !== undefined
+              ? templateIdMap.get(Number(ws.template_id)) ?? null
+              : null;
+          const inserted = await tx.queryOne<{ id: number }>(
+            `INSERT INTO workout_sessions (user_id, template_id, workout_type, workout_date, started_at, completed_at, duration_minutes, status, notes, created_at)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+             RETURNING id`,
             [
-              ws.id,
-              ws.template_id ?? null,
+              userId,
+              mappedTemplateId,
               ws.workout_type,
               ws.workout_date,
               ws.started_at ?? null,
@@ -151,20 +207,43 @@ export function createSettingsRouter(db: DbClient): Router {
               ws.created_at || new Date().toISOString(),
             ]
           );
+          if (ws.id !== undefined && ws.id !== null) {
+            sessionIdMap.set(Number(ws.id), Number(inserted!.id));
+          }
         }
 
+        const exerciseLogIdMap = new Map<number, number>();
         for (const el of data.exercise_logs) {
-          await tx.execute(
-            'INSERT INTO exercise_logs (id, session_id, exercise_id, weight_used, exercise_order, notes) VALUES (?, ?, ?, ?, ?, ?)',
-            [el.id, el.session_id, el.exercise_id, el.weight_used, el.exercise_order, el.notes ?? null]
-          );
+          const mappedSessionId = sessionIdMap.get(Number(el.session_id));
+          const mappedExerciseId = exerciseIdMap.get(Number(el.exercise_id));
+          if (mappedSessionId && mappedExerciseId) {
+            const inserted = await tx.queryOne<{ id: number }>(
+              `INSERT INTO exercise_logs (session_id, exercise_id, weight_used, exercise_order, notes)
+               VALUES (?, ?, ?, ?, ?)
+               RETURNING id`,
+              [
+                mappedSessionId,
+                mappedExerciseId,
+                el.weight_used,
+                el.exercise_order,
+                el.notes ?? null,
+              ]
+            );
+            if (el.id !== undefined && el.id !== null) {
+              exerciseLogIdMap.set(Number(el.id), Number(inserted!.id));
+            }
+          }
         }
 
         for (const sl of data.set_logs) {
-          await tx.execute(
-            'INSERT INTO set_logs (id, exercise_log_id, set_number, repetitions) VALUES (?, ?, ?, ?)',
-            [sl.id, sl.exercise_log_id, sl.set_number, sl.repetitions]
-          );
+          const mappedLogId = exerciseLogIdMap.get(Number(sl.exercise_log_id));
+          if (mappedLogId) {
+            await tx.execute(
+              `INSERT INTO set_logs (exercise_log_id, set_number, repetitions)
+               VALUES (?, ?, ?)`,
+              [mappedLogId, sl.set_number, sl.repetitions]
+            );
+          }
         }
 
         if (tx.syncSequences) {
@@ -173,18 +252,19 @@ export function createSettingsRouter(db: DbClient): Router {
       });
 
       res.json({
-        message: `Imported ${data.workout_sessions.length} workout session(s) and ${data.exercises.length} exercise(s) successfully!`,
+        message: `Imported ${data.workout_sessions.length} workout session(s) and ${data.exercises.length} exercise(s) into your account!`,
       });
     } catch (err: any) {
       res.status(500).json({ error: err.message });
     }
   });
 
-  // GET export workout history as CSV
-  router.get('/export-csv', async (_req: Request, res: Response) => {
+  // GET export workout history as CSV (strictly scoped to userId)
+  router.get('/export-csv', async (req: Request, res: Response) => {
     try {
-      const rows = await db.queryAll<any>(`
-        SELECT 
+      const userId = getReqUserId(req);
+      const rows = await db.queryAll<any>(
+        `SELECT 
           ws.workout_date,
           ws.workout_type,
           ws.duration_minutes,
@@ -198,8 +278,10 @@ export function createSettingsRouter(db: DbClient): Router {
         LEFT JOIN exercise_logs el ON el.session_id = ws.id
         LEFT JOIN exercises e ON el.exercise_id = e.id
         LEFT JOIN set_logs sl ON sl.exercise_log_id = el.id
-        ORDER BY ws.workout_date DESC, ws.id DESC, el.exercise_order ASC, sl.set_number ASC
-      `);
+        WHERE ws.user_id = ?
+        ORDER BY ws.workout_date DESC, ws.id DESC, el.exercise_order ASC, sl.set_number ASC`,
+        [userId]
+      );
 
       const headers = [
         'Date',
@@ -241,26 +323,36 @@ export function createSettingsRouter(db: DbClient): Router {
     }
   });
 
-  // POST reset workout data
+  // POST reset workout data (strictly scoped to authenticated user)
   router.post('/reset', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const { mode } = req.body;
 
       if (mode === 'history_only') {
         await db.transaction(async (tx) => {
-          await tx.execute('DELETE FROM set_logs');
-          await tx.execute('DELETE FROM exercise_logs');
-          await tx.execute('DELETE FROM workout_sessions');
-          if (tx.syncSequences) {
-            await tx.syncSequences();
-          }
+          await tx.execute(
+            `DELETE FROM set_logs WHERE exercise_log_id IN (
+               SELECT el.id FROM exercise_logs el
+               JOIN workout_sessions ws ON el.session_id = ws.id
+               WHERE ws.user_id = ?
+             )`,
+            [userId]
+          );
+          await tx.execute(
+            `DELETE FROM exercise_logs WHERE session_id IN (
+               SELECT id FROM workout_sessions WHERE user_id = ?
+             )`,
+            [userId]
+          );
+          await tx.execute('DELETE FROM workout_sessions WHERE user_id = ?', [userId]);
         });
-        return res.json({ message: 'All workout session history has been cleared.' });
+        return res.json({ message: 'Your workout session history has been cleared.' });
       }
 
       if (mode === 'factory_reset') {
-        await seedDatabase(db, true);
-        return res.json({ message: 'Database reset to default settings and fresh templates.' });
+        await seedUserDefaults(db, userId, true);
+        return res.json({ message: 'Your account has been reset to default templates and exercises.' });
       }
 
       res
@@ -271,94 +363,110 @@ export function createSettingsRouter(db: DbClient): Router {
     }
   });
 
-  // POST seed sample demo workouts (strictly using only the 9 whitelisted exercises)
-  router.post('/seed-demo', async (_req: Request, res: Response) => {
+  // POST seed sample demo workouts strictly for authenticated user
+  router.post('/seed-demo', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
+      const userTemplates = await db.queryAll<{ id: number; name: string }>(
+        'SELECT id, name FROM workout_templates WHERE user_id = ?',
+        [userId]
+      );
+      const userExercises = await db.queryAll<{ id: number; name: string }>(
+        'SELECT id, name FROM exercises WHERE user_id = ?',
+        [userId]
+      );
+
+      const tplByName = new Map(userTemplates.map((t) => [t.name.toLowerCase(), Number(t.id)]));
+      const exByName = new Map(userExercises.map((e) => [e.name.toLowerCase(), Number(e.id)]));
+
       const sampleWorkouts = [
         {
           offsetDays: 14,
           type: 'Arms',
-          template_id: 1,
           exercises: [
-            { id: 1, weight: 10, sets: [10, 8, 7] },
-            { id: 2, weight: 10, sets: [10, 9, 8] },
-            { id: 3, weight: 10, sets: [10, 8, 8] },
-            { id: 4, weight: 10, sets: [8, 8, 7] },
+            { name: 'Preacher Curls', weight: 10, sets: [10, 8, 7] },
+            { name: 'Skull Crushers', weight: 10, sets: [10, 9, 8] },
+            { name: 'Front Raise', weight: 10, sets: [10, 8, 8] },
+            { name: 'Lateral Raise', weight: 10, sets: [8, 8, 7] },
           ],
         },
         {
           offsetDays: 12,
           type: 'Back',
-          template_id: 2,
           exercises: [
-            { id: 5, weight: 10, sets: [10, 9, 8] },
-            { id: 6, weight: 10, sets: [9, 8, 8] },
-            { id: 7, weight: 10, sets: [12, 12, 12] },
+            { name: 'Wide Dumbell Row', weight: 10, sets: [10, 9, 8] },
+            { name: 'Close Dumbell row', weight: 10, sets: [9, 8, 8] },
+            { name: 'Shrugs', weight: 10, sets: [12, 12, 12] },
           ],
         },
         {
           offsetDays: 10,
           type: 'Legs',
-          template_id: 3,
           exercises: [
-            { id: 8, weight: 10, sets: [10, 9, 9] },
-            { id: 9, weight: 10, sets: [10, 10, 9] },
+            { name: 'RDL', weight: 10, sets: [10, 9, 9] },
+            { name: 'Squats', weight: 10, sets: [10, 10, 9] },
           ],
         },
-        {
-          offsetDays: 8,
-          type: 'Rest',
-          template_id: null,
-          exercises: [],
-        },
+        { offsetDays: 8, type: 'Rest', exercises: [] },
         {
           offsetDays: 6,
           type: 'Arms',
-          template_id: 1,
           exercises: [
-            { id: 1, weight: 10, sets: [12, 10, 9] },
-            { id: 2, weight: 10, sets: [11, 10, 9] },
-            { id: 3, weight: 10, sets: [11, 9, 9] },
-            { id: 4, weight: 10, sets: [9, 9, 8] },
+            { name: 'Preacher Curls', weight: 10, sets: [12, 10, 9] },
+            { name: 'Skull Crushers', weight: 10, sets: [11, 10, 9] },
+            { name: 'Front Raise', weight: 10, sets: [11, 9, 9] },
+            { name: 'Lateral Raise', weight: 10, sets: [9, 9, 8] },
           ],
         },
         {
           offsetDays: 4,
           type: 'Back',
-          template_id: 2,
           exercises: [
-            { id: 5, weight: 10, sets: [11, 10, 9] },
-            { id: 6, weight: 10, sets: [10, 9, 8] },
-            { id: 7, weight: 10, sets: [14, 13, 12] },
+            { name: 'Wide Dumbell Row', weight: 10, sets: [11, 10, 9] },
+            { name: 'Close Dumbell row', weight: 10, sets: [10, 9, 8] },
+            { name: 'Shrugs', weight: 10, sets: [14, 13, 12] },
           ],
         },
         {
           offsetDays: 1,
           type: 'Legs',
-          template_id: 3,
           exercises: [
-            { id: 8, weight: 10, sets: [11, 10, 10] },
-            { id: 9, weight: 10, sets: [11, 11, 10] },
+            { name: 'RDL', weight: 10, sets: [11, 10, 10] },
+            { name: 'Squats', weight: 10, sets: [11, 11, 10] },
           ],
         },
       ];
 
       await db.transaction(async (tx) => {
-        await tx.execute('DELETE FROM set_logs');
-        await tx.execute('DELETE FROM exercise_logs');
-        await tx.execute('DELETE FROM workout_sessions');
+        await tx.execute(
+          `DELETE FROM set_logs WHERE exercise_log_id IN (
+             SELECT el.id FROM exercise_logs el
+             JOIN workout_sessions ws ON el.session_id = ws.id
+             WHERE ws.user_id = ?
+           )`,
+          [userId]
+        );
+        await tx.execute(
+          `DELETE FROM exercise_logs WHERE session_id IN (
+             SELECT id FROM workout_sessions WHERE user_id = ?
+           )`,
+          [userId]
+        );
+        await tx.execute('DELETE FROM workout_sessions WHERE user_id = ?', [userId]);
 
         for (const sw of sampleWorkouts) {
           const d = new Date();
           d.setDate(d.getDate() - sw.offsetDays);
           const dateStr = getLocalDateString(d);
+          const tplId = sw.type === 'Rest' ? null : tplByName.get(sw.type.toLowerCase()) ?? null;
 
           const insertedSession = await tx.queryOne<{ id: number }>(
-            `INSERT INTO workout_sessions (template_id, workout_type, workout_date, duration_minutes, status)
-             VALUES (?, ?, ?, ?, ?)
+            `INSERT INTO workout_sessions (user_id, template_id, workout_type, workout_date, duration_minutes, status)
+             VALUES (?, ?, ?, ?, ?, ?)
              RETURNING id`,
             [
-              sw.template_id,
+              userId,
+              tplId,
               sw.type,
               dateStr,
               sw.type === 'Rest' ? 0 : 42,
@@ -370,13 +478,15 @@ export function createSettingsRouter(db: DbClient): Router {
 
           for (let exIdx = 0; exIdx < sw.exercises.length; exIdx++) {
             const ex = sw.exercises[exIdx];
+            const exId = exByName.get(ex.name.toLowerCase());
+            if (!exId) continue;
+
             const insertedEx = await tx.queryOne<{ id: number }>(
               `INSERT INTO exercise_logs (session_id, exercise_id, weight_used, exercise_order)
                VALUES (?, ?, ?, ?)
                RETURNING id`,
-              [sessionId, ex.id, ex.weight, exIdx + 1]
+              [sessionId, exId, ex.weight, exIdx + 1]
             );
-
             const exLogId = Number(insertedEx!.id);
 
             for (let sIdx = 0; sIdx < ex.sets.length; sIdx++) {
@@ -391,7 +501,7 @@ export function createSettingsRouter(db: DbClient): Router {
       });
 
       res.json({
-        message: 'Sample workout data with progressive overload history generated successfully!',
+        message: 'Sample workout data generated for your account!',
       });
     } catch (err: any) {
       res.status(500).json({ error: err.message });

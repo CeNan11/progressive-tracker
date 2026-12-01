@@ -1,6 +1,7 @@
 import { Router, Request, Response } from 'express';
 import { DbClient } from '../db/types';
 import { OverloadService } from '../services/overloadService';
+import { getReqUserId } from '../services/authService';
 import {
   getLocalDateString,
   getDateStringMonthsAgo,
@@ -11,22 +12,23 @@ import {
 export function createStatsRouter(db: DbClient): Router {
   const router = Router();
 
-  // GET full dashboard payload
-  router.get('/dashboard', async (_req: Request, res: Response) => {
+  // GET full dashboard payload strictly scoped to authenticated user
+  router.get('/dashboard', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const today = new Date();
       const todayStr = getLocalDateString(today);
-      const currentMonthPrefix = todayStr.substring(0, 7); // YYYY-MM
+      const currentMonthPrefix = todayStr.substring(0, 7);
 
       // 1. User
       const user =
-        (await db.queryOne<{ username: string }>('SELECT username FROM users LIMIT 1')) || {
+        (await db.queryOne<{ username: string }>('SELECT username FROM users WHERE id = ?', [userId])) || {
           username: 'Athlete',
         };
 
       // 2. Schedule cycle
-      const schedule = await db.queryAll<any>(`
-        SELECT 
+      const schedule = await db.queryAll<any>(
+        `SELECT 
           sw.id,
           sw.cycle_order,
           sw.workout_type,
@@ -34,15 +36,16 @@ export function createStatsRouter(db: DbClient): Router {
           wt.name as template_name
         FROM scheduled_workouts sw
         LEFT JOIN workout_templates wt ON sw.template_id = wt.id
-        ORDER BY sw.cycle_order ASC
-      `);
+        WHERE sw.user_id = ?
+        ORDER BY sw.cycle_order ASC`,
+        [userId]
+      );
 
-      // Check today's workout
       const todaySession = await db.queryOne<any>(
         `SELECT * FROM workout_sessions 
-         WHERE workout_date = ? 
+         WHERE user_id = ? AND workout_date = ? 
          ORDER BY id DESC LIMIT 1`,
-        [todayStr]
+        [userId, todayStr]
       );
 
       const recentCycleSessions = await db.queryAll<{
@@ -51,9 +54,9 @@ export function createStatsRouter(db: DbClient): Router {
         status: string;
       }>(
         `SELECT workout_type, workout_date, status FROM workout_sessions 
-         WHERE status IN ('completed', 'rest')
+         WHERE user_id = ? AND status IN ('completed', 'rest')
          ORDER BY workout_date DESC, id DESC LIMIT ?`,
-        [Math.max(schedule.length, 6)]
+        [userId, Math.max(schedule.length, 6)]
       );
 
       const targetIndex = getNextCycleIndex(schedule, recentCycleSessions);
@@ -74,32 +77,36 @@ export function createStatsRouter(db: DbClient): Router {
       const [totalWorkoutsRow, monthWorkoutsRow, totalRepsRow, distinctDates, lastTrainingSession] =
         await Promise.all([
           db.queryOne<{ count: number }>(
-            `SELECT COUNT(*) as count FROM workout_sessions WHERE status IN ('completed', 'rest')`
+            `SELECT COUNT(*) as count FROM workout_sessions WHERE user_id = ? AND status IN ('completed', 'rest')`,
+            [userId]
           ),
           db.queryOne<{ count: number }>(
             `SELECT COUNT(*) as count FROM workout_sessions 
-             WHERE status IN ('completed', 'rest') AND workout_date LIKE ?`,
-            [`${currentMonthPrefix}%`]
+             WHERE user_id = ? AND status IN ('completed', 'rest') AND workout_date LIKE ?`,
+            [userId, `${currentMonthPrefix}%`]
           ),
           db.queryOne<{ total: number }>(
             `SELECT COALESCE(SUM(sl.repetitions), 0) as total
              FROM set_logs sl
              JOIN exercise_logs el ON sl.exercise_log_id = el.id
              JOIN workout_sessions ws ON el.session_id = ws.id
-             WHERE ws.status = 'completed'`
+             WHERE ws.user_id = ? AND ws.status = 'completed'`,
+            [userId]
           ),
           db.queryAll<{ workout_date: string }>(
             `SELECT DISTINCT workout_date 
              FROM workout_sessions 
-             WHERE status IN ('completed', 'rest')
-             ORDER BY workout_date DESC`
+             WHERE user_id = ? AND status IN ('completed', 'rest')
+             ORDER BY workout_date DESC`,
+            [userId]
           ),
           db.queryOne<{ id: number; workout_type: string; workout_date: string }>(
             `SELECT id, workout_type, workout_date
              FROM workout_sessions
-             WHERE status = 'completed'
+             WHERE user_id = ? AND status = 'completed'
              ORDER BY workout_date DESC, id DESC
-             LIMIT 1`
+             LIMIT 1`,
+            [userId]
           ),
         ]);
 
@@ -128,23 +135,25 @@ export function createStatsRouter(db: DbClient): Router {
         }
       }
 
-      // Personal records count & Exercise snapshots with last reps
-      const exercisesAll = await db.queryAll<any>(`
-        SELECT e.*, COUNT(DISTINCT el.id) as times_performed
-        FROM exercises e
-        LEFT JOIN exercise_logs el ON el.exercise_id = e.id
-        LEFT JOIN workout_sessions ws ON el.session_id = ws.id AND ws.status = 'completed'
-        GROUP BY e.id
-        ORDER BY e.id ASC
-      `);
+      // Personal records & Exercise snapshots
+      const exercisesAll = await db.queryAll<any>(
+        `SELECT e.*, COUNT(DISTINCT el.id) as times_performed
+         FROM exercises e
+         LEFT JOIN exercise_logs el ON el.exercise_id = e.id
+         LEFT JOIN workout_sessions ws ON el.session_id = ws.id AND ws.status = 'completed' AND ws.user_id = ?
+         WHERE e.user_id = ?
+         GROUP BY e.id
+         ORDER BY e.id ASC`,
+        [userId, userId]
+      );
 
       let totalPersonalRecords = 0;
       const exerciseSnapshots = await Promise.all(
         exercisesAll.map(async (ex) => {
           const exId = Number(ex.id);
           const [pr, prev] = await Promise.all([
-            OverloadService.getPersonalRecord(db, exId),
-            OverloadService.getPreviousPerformance(db, exId),
+            OverloadService.getPersonalRecord(db, userId, exId),
+            OverloadService.getPreviousPerformance(db, userId, exId),
           ]);
           if (pr > 0) {
             totalPersonalRecords++;
@@ -174,7 +183,8 @@ export function createStatsRouter(db: DbClient): Router {
 
       // Templates with exercise IDs and split freshness
       const templatesRaw = await db.queryAll<any>(
-        'SELECT * FROM workout_templates ORDER BY id ASC'
+        'SELECT * FROM workout_templates WHERE user_id = ? ORDER BY id ASC',
+        [userId]
       );
       const templates = await Promise.all(
         templatesRaw.map(async (t) => {
@@ -184,25 +194,25 @@ export function createStatsRouter(db: DbClient): Router {
               `SELECT e.id, e.name, e.muscle_group, te.exercise_order, te.default_sets
                FROM template_exercises te
                JOIN exercises e ON te.exercise_id = e.id
-               WHERE te.template_id = ?
+               WHERE te.template_id = ? AND e.user_id = ?
                ORDER BY te.exercise_order ASC`,
-              [tId]
+              [tId, userId]
             ),
             db.queryOne<{ workout_date: string; id: number; total_reps: number }>(
               `SELECT ws.workout_date, ws.id, COALESCE(SUM(sl.repetitions), 0) as total_reps
                FROM workout_sessions ws
                LEFT JOIN exercise_logs el ON el.session_id = ws.id
                LEFT JOIN set_logs sl ON sl.exercise_log_id = el.id
-               WHERE ws.status = 'completed' AND (ws.template_id = ? OR LOWER(ws.workout_type) = LOWER(?))
+               WHERE ws.user_id = ? AND ws.status = 'completed' AND (ws.template_id = ? OR LOWER(ws.workout_type) = LOWER(?))
                GROUP BY ws.id, ws.workout_date
                ORDER BY ws.workout_date DESC, ws.id DESC
                LIMIT 1`,
-              [tId, t.name]
+              [userId, tId, t.name]
             ),
             db.queryOne<{ count: number }>(
               `SELECT COUNT(*) as count FROM workout_sessions
-               WHERE status = 'completed' AND (template_id = ? OR LOWER(workout_type) = LOWER(?))`,
-              [tId, t.name]
+               WHERE user_id = ? AND status = 'completed' AND (template_id = ? OR LOWER(workout_type) = LOWER(?))`,
+              [userId, tId, t.name]
             ),
           ]);
 
@@ -221,9 +231,9 @@ export function createStatsRouter(db: DbClient): Router {
         })
       );
 
-      // 4. Recent Activity (last 5 sessions)
-      const recentSessionsRaw = await db.queryAll<any>(`
-        SELECT 
+      // 4. Recent Activity (last 10 sessions for rich cadence + recent list)
+      const recentSessionsRaw = await db.queryAll<any>(
+        `SELECT 
           ws.*,
           wt.name as template_name,
           COALESCE(SUM(sl.repetitions), 0) as total_reps,
@@ -233,10 +243,12 @@ export function createStatsRouter(db: DbClient): Router {
         LEFT JOIN workout_templates wt ON ws.template_id = wt.id
         LEFT JOIN exercise_logs el ON el.session_id = ws.id
         LEFT JOIN set_logs sl ON sl.exercise_log_id = el.id
+        WHERE ws.user_id = ?
         GROUP BY ws.id, wt.name
         ORDER BY ws.workout_date DESC, ws.id DESC
-        LIMIT 5
-      `);
+        LIMIT 14`,
+        [userId]
+      );
 
       const recentSessions = recentSessionsRaw.map((s) => ({
         ...s,
@@ -248,35 +260,58 @@ export function createStatsRouter(db: DbClient): Router {
         total_sets: Number(s.total_sets || 0),
       }));
 
-      // 5. Weekly consistency (past 7 days)
+      // 5. Weekly/cadence consistency (past 90 days of workout dates for 14D & 12W views)
       const dayNames = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-      const past7Dates: { day: string; date: string }[] = [];
-      for (let i = 6; i >= 0; i--) {
+      const past14Dates: { day: string; date: string }[] = [];
+      for (let i = 13; i >= 0; i--) {
         const d = new Date();
         d.setDate(d.getDate() - i);
-        past7Dates.push({ day: dayNames[d.getDay()], date: getLocalDateString(d) });
+        past14Dates.push({ day: dayNames[d.getDay()], date: getLocalDateString(d) });
       }
 
-      const past7Days = await Promise.all(
-        past7Dates.map(async ({ day, date }) => {
-          const sessionForDay = await db.queryOne<any>(
-            `SELECT workout_type, status 
-             FROM workout_sessions 
-             WHERE workout_date = ? 
-             ORDER BY id DESC LIMIT 1`,
-            [date]
-          );
-          return {
-            day,
-            date,
-            has_workout: !!sessionForDay,
-            workout_type: sessionForDay ? sessionForDay.workout_type : undefined,
-            status: sessionForDay ? sessionForDay.status : undefined,
-          };
-        })
+      const ninetyDaysSessions = await db.queryAll<{
+        workout_date: string;
+        workout_type: string;
+        status: string;
+      }>(
+        `SELECT workout_date, workout_type, status
+         FROM workout_sessions
+         WHERE user_id = ? AND status IN ('completed', 'rest')
+         ORDER BY workout_date DESC, id DESC
+         LIMIT 120`,
+        [userId]
       );
+      const sessionByDate = new Map<string, { workout_type: string; status: string }>();
+      for (const s of ninetyDaysSessions) {
+        if (!sessionByDate.has(s.workout_date)) {
+          sessionByDate.set(s.workout_date, { workout_type: s.workout_type, status: s.status });
+        }
+      }
 
-      // 6. Monthly workout volume (last 6 months)
+      const consistencyList = past14Dates.map(({ day, date }) => {
+        const match = sessionByDate.get(date);
+        return {
+          day,
+          date,
+          has_workout: Boolean(match),
+          workout_type: match?.workout_type,
+          status: match?.status,
+        };
+      });
+      // Also include older dates from the last 120 sessions so 12W heatmap has full history
+      for (const [date, info] of sessionByDate.entries()) {
+        if (!past14Dates.some((d) => d.date === date)) {
+          consistencyList.push({
+            day: '',
+            date,
+            has_workout: true,
+            workout_type: info.workout_type,
+            status: info.status,
+          });
+        }
+      }
+
+      // 6. Monthly volume (last 6 months)
       const sixMonthsAgo = getDateStringMonthsAgo(6);
       const monthlyVolumeRaw = await db.queryAll<any>(
         `SELECT 
@@ -286,10 +321,10 @@ export function createStatsRouter(db: DbClient): Router {
          FROM workout_sessions ws
          LEFT JOIN exercise_logs el ON el.session_id = ws.id
          LEFT JOIN set_logs sl ON sl.exercise_log_id = el.id
-         WHERE ws.status = 'completed' AND ws.workout_date >= ?
+         WHERE ws.user_id = ? AND ws.status = 'completed' AND ws.workout_date >= ?
          GROUP BY substr(ws.workout_date, 1, 7)
          ORDER BY month ASC`,
-        [sixMonthsAgo]
+        [userId, sixMonthsAgo]
       );
       const monthlyVolume = monthlyVolumeRaw.map((m) => ({
         month: m.month,
@@ -298,8 +333,8 @@ export function createStatsRouter(db: DbClient): Router {
       }));
 
       // 7. Recent rep trends (latest 15 completed workouts in chronological order)
-      const recentRepTrendsRaw = await db.queryAll<any>(`
-        SELECT * FROM (
+      const recentRepTrendsRaw = await db.queryAll<any>(
+        `SELECT * FROM (
           SELECT 
             ws.id,
             ws.workout_date,
@@ -308,13 +343,14 @@ export function createStatsRouter(db: DbClient): Router {
           FROM workout_sessions ws
           JOIN exercise_logs el ON el.session_id = ws.id
           JOIN set_logs sl ON sl.exercise_log_id = el.id
-          WHERE ws.status = 'completed'
+          WHERE ws.user_id = ? AND ws.status = 'completed'
           GROUP BY ws.id, ws.workout_date, ws.workout_type
           ORDER BY ws.workout_date DESC, ws.id DESC
           LIMIT 15
         ) sub
-        ORDER BY sub.workout_date ASC, sub.id ASC
-      `);
+        ORDER BY sub.workout_date ASC, sub.id ASC`,
+        [userId]
+      );
       const recentRepTrends = recentRepTrendsRaw.map((r) => ({
         id: Number(r.id),
         date: r.workout_date,
@@ -337,9 +373,9 @@ export function createStatsRouter(db: DbClient): Router {
             }
           : {
               cycle_order: 1,
-              workout_type: 'Arms',
-              template_id: 1,
-              template_name: 'Arms',
+              workout_type: templates[0]?.name || 'Arms',
+              template_id: templates[0]?.id || null,
+              template_name: templates[0]?.name || 'Arms',
               is_rest: false,
               is_completed_today: false,
             },
@@ -362,7 +398,7 @@ export function createStatsRouter(db: DbClient): Router {
         templates,
         exercise_snapshots: exerciseSnapshots,
         recent_sessions: recentSessions,
-        weekly_consistency: past7Days,
+        weekly_consistency: consistencyList,
         monthly_volume: monthlyVolume,
         recent_rep_trends: recentRepTrends,
       });

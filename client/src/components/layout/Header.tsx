@@ -1,8 +1,9 @@
 import React from 'react';
-import { Dumbbell, Play } from 'lucide-react';
+import { Dumbbell, Play, LogOut, User } from 'lucide-react';
 import { NavItemKey } from './Sidebar';
 import { Button } from '../common/Button';
 import { useTheme, THEME_DEFINITIONS, THEME_ORDER } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
 
 interface HeaderProps {
   currentTab: NavItemKey;
@@ -16,6 +17,7 @@ export const Header: React.FC<HeaderProps> = ({
   isWorkoutInProgress,
 }) => {
   const { theme, setTheme } = useTheme();
+  const { user, logout } = useAuth();
 
   const getTabTitle = (tab: NavItemKey) => {
     switch (tab) {
@@ -86,6 +88,23 @@ export const Header: React.FC<HeaderProps> = ({
           >
             {isWorkoutInProgress ? 'Resume Session' : 'Start Workout'}
           </Button>
+        )}
+
+        {user && (
+          <div className="flex items-center gap-1.5 pl-1 border-l border-white/[0.08]">
+            <span className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-tracker-surface border border-white/[0.08] text-xs font-medium text-tracker-text">
+              <User className="w-3.5 h-3.5 text-tracker-accent" />
+              <span className="max-w-[110px] truncate">{user.username}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => void logout()}
+              title="Sign out"
+              className="p-2 rounded-lg bg-tracker-surface border border-white/[0.08] text-tracker-textMuted hover:text-tracker-text hover:bg-tracker-surfaceLight transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+            </button>
+          </div>
         )}
       </div>
     </header>

@@ -13,6 +13,9 @@ import {
   Cloud,
   CloudOff,
   RefreshCw,
+  User,
+  LogOut,
+  Shield,
 } from 'lucide-react';
 import { api, BackendStatus } from '../services/api';
 import { WorkoutTemplate } from '../types';
@@ -21,6 +24,7 @@ import { Button } from '../components/common/Button';
 import { Modal } from '../components/common/Modal';
 import { PageHeader } from '../components/common/PageHeader';
 import { useTheme, THEME_DEFINITIONS, THEME_ORDER } from '../context/ThemeContext';
+import { useAuth } from '../context/AuthContext';
 
 interface SettingsPageProps {
   onNavigateToSchedule: () => void;
@@ -34,6 +38,39 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   onDataReset,
 }) => {
   const { theme, setTheme } = useTheme();
+  const { user, logout, updateProfile } = useAuth();
+  const [profileUsername, setProfileUsername] = useState(user?.username || '');
+  const [profileEmail, setProfileEmail] = useState(user?.email || '');
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setProfileUsername(user.username);
+      setProfileEmail(user.email || '');
+    }
+  }, [user]);
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setSavingProfile(true);
+      const msg = await updateProfile({
+        username: profileUsername,
+        email: profileEmail,
+        currentPassword: currentPassword || undefined,
+        newPassword: newPassword || undefined,
+      });
+      setCurrentPassword('');
+      setNewPassword('');
+      setMessage({ type: 'success', text: msg });
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err?.message || 'Failed to update account.' });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
   const [templates, setTemplates] = useState<WorkoutTemplate[]>([]);
   const [backendStatus, setBackendStatus] = useState<BackendStatus | null>(null);
   const [localSessionCount, setLocalSessionCount] = useState<number>(0);
@@ -168,6 +205,95 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           <Check className="w-4 h-4 shrink-0" />
           <span>{message.text}</span>
         </div>
+      )}
+
+      {/* Account & Security (Multi-User Profile) */}
+      {user && (
+        <Card
+          title={
+            <span className="flex items-center gap-2">
+              <Shield className="w-4 h-4 text-tracker-accent" />
+              Account &amp; Security
+            </span>
+          }
+          subtitle="Your workouts, PRs, and templates are private to this account"
+          action={
+            <Button
+              variant="secondary"
+              size="sm"
+              icon={<LogOut className="w-3.5 h-3.5" />}
+              onClick={() => void logout()}
+            >
+              Sign Out
+            </Button>
+          }
+        >
+          <form onSubmit={handleSaveProfile} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-tracker-textMuted flex items-center gap-1.5">
+                  <User className="w-3.5 h-3.5 text-tracker-textDim" />
+                  Username
+                </label>
+                <input
+                  type="text"
+                  required
+                  minLength={2}
+                  maxLength={32}
+                  value={profileUsername}
+                  onChange={(e) => setProfileUsername(e.target.value)}
+                  className="w-full bg-[#0F1117] border border-white/[0.1] rounded-xl px-3.5 py-2 text-sm text-tracker-text focus:outline-none focus:border-tracker-accent"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-tracker-textMuted block">
+                  Email <span className="text-tracker-textDim">(optional)</span>
+                </label>
+                <input
+                  type="email"
+                  value={profileEmail}
+                  onChange={(e) => setProfileEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full bg-[#0F1117] border border-white/[0.1] rounded-xl px-3.5 py-2 text-sm text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-tracker-textMuted block">
+                  Current Password <span className="text-tracker-textDim">(only if changing password)</span>
+                </label>
+                <input
+                  type="password"
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="••••••••"
+                  className="w-full bg-[#0F1117] border border-white/[0.1] rounded-xl px-3.5 py-2 text-sm text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-medium text-tracker-textMuted block">
+                  New Password <span className="text-tracker-textDim">(min 6 chars)</span>
+                </label>
+                <input
+                  type="password"
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Leave blank to keep current"
+                  className="w-full bg-[#0F1117] border border-white/[0.1] rounded-xl px-3.5 py-2 text-sm text-tracker-text placeholder:text-tracker-textDim focus:outline-none focus:border-tracker-accent"
+                />
+              </div>
+            </div>
+
+            <div className="flex justify-end">
+              <Button type="submit" variant="primary" size="sm" loading={savingProfile}>
+                Save Account Changes
+              </Button>
+            </div>
+          </form>
+        </Card>
       )}
 
       {/* Multi-Device Cloud Sync Status */}

@@ -1,14 +1,17 @@
 import { Router, Request, Response } from 'express';
 import { DbClient } from '../db/types';
+import { getReqUserId } from '../services/authService';
 
 export function createTemplatesRouter(db: DbClient): Router {
   const router = Router();
 
-  // GET all templates
-  router.get('/', async (_req: Request, res: Response) => {
+  // GET all templates for authenticated user
+  router.get('/', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const templates = await db.queryAll<any>(
-        'SELECT * FROM workout_templates ORDER BY name ASC'
+        'SELECT * FROM workout_templates WHERE user_id = ? ORDER BY name ASC',
+        [userId]
       );
 
       const result = await Promise.all(
@@ -20,9 +23,9 @@ export function createTemplatesRouter(db: DbClient): Router {
               te.default_sets
              FROM template_exercises te
              JOIN exercises e ON te.exercise_id = e.id
-             WHERE te.template_id = ?
+             WHERE te.template_id = ? AND e.user_id = ?
              ORDER BY te.exercise_order ASC`,
-            [t.id]
+            [t.id, userId]
           );
 
           return {
@@ -42,10 +45,11 @@ export function createTemplatesRouter(db: DbClient): Router {
   // GET single template by ID
   router.get('/:id', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const id = parseInt(String(req.params.id), 10);
       const template = await db.queryOne<any>(
-        'SELECT * FROM workout_templates WHERE id = ?',
-        [id]
+        'SELECT * FROM workout_templates WHERE id = ? AND user_id = ?',
+        [id, userId]
       );
 
       if (!template) {
@@ -59,9 +63,9 @@ export function createTemplatesRouter(db: DbClient): Router {
           te.default_sets
          FROM template_exercises te
          JOIN exercises e ON te.exercise_id = e.id
-         WHERE te.template_id = ?
+         WHERE te.template_id = ? AND e.user_id = ?
          ORDER BY te.exercise_order ASC`,
-        [template.id]
+        [template.id, userId]
       );
 
       res.json({
@@ -77,6 +81,7 @@ export function createTemplatesRouter(db: DbClient): Router {
   // POST create template
   router.post('/', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const { name, description, exercises } = req.body;
 
       if (!name || typeof name !== 'string') {
@@ -85,8 +90,8 @@ export function createTemplatesRouter(db: DbClient): Router {
 
       const created = await db.transaction(async (tx) => {
         const inserted = await tx.queryOne<any>(
-          'INSERT INTO workout_templates (name, description) VALUES (?, ?) RETURNING *',
-          [name.trim(), description ? description.trim() : null]
+          'INSERT INTO workout_templates (user_id, name, description) VALUES (?, ?, ?) RETURNING *',
+          [userId, name.trim(), description ? description.trim() : null]
         );
 
         const templateId = Number(inserted.id);
@@ -114,6 +119,7 @@ export function createTemplatesRouter(db: DbClient): Router {
   // PUT update template
   router.put('/:id', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const id = parseInt(String(req.params.id), 10);
       const { name, description, exercises } = req.body;
 
@@ -125,9 +131,9 @@ export function createTemplatesRouter(db: DbClient): Router {
         const row = await tx.queryOne<any>(
           `UPDATE workout_templates
            SET name = ?, description = ?
-           WHERE id = ?
+           WHERE id = ? AND user_id = ?
            RETURNING *`,
-          [name.trim(), description ? description.trim() : null, id]
+          [name.trim(), description ? description.trim() : null, id, userId]
         );
 
         if (row && Array.isArray(exercises)) {
@@ -159,8 +165,12 @@ export function createTemplatesRouter(db: DbClient): Router {
   // DELETE template
   router.delete('/:id', async (req: Request, res: Response) => {
     try {
+      const userId = getReqUserId(req);
       const id = parseInt(String(req.params.id), 10);
-      const info = await db.execute('DELETE FROM workout_templates WHERE id = ?', [id]);
+      const info = await db.execute(
+        'DELETE FROM workout_templates WHERE id = ? AND user_id = ?',
+        [id, userId]
+      );
 
       if (info.rowCount === 0) {
         return res.status(404).json({ error: 'Template not found.' });

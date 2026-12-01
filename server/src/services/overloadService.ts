@@ -3,32 +3,30 @@ import { OverloadComparison, MuscleGroup, ExerciseStats } from '../types';
 import { getDateStringDaysAgo } from '../utils/date';
 
 /**
- * Service handling all progressive overload calculations and history analytics.
- * Built specifically for fixed-weight dumbbells where rep progression is king.
+ * Service handling all progressive overload calculations and history analytics,
+ * strictly scoped to an authenticated user_id for multi-user isolation.
  */
 export class OverloadService {
   private static async getSessionBoundary(
     db: DbClient,
+    userId: number,
     sessionId?: number
   ): Promise<{ workout_date: string; id: number } | null> {
     if (!sessionId) return null;
     const row = await db.queryOne<{ id: number; workout_date: string }>(
-      'SELECT id, workout_date FROM workout_sessions WHERE id = ?',
-      [sessionId]
+      'SELECT id, workout_date FROM workout_sessions WHERE id = ? AND user_id = ?',
+      [sessionId, userId]
     );
     return row || null;
   }
 
-  /**
-   * Get the most recent prior performance for an exercise before a given session (or current time).
-   * Orders chronologically by (workout_date, id) so irregular/backdated entries compare accurately.
-   */
   static async getPreviousPerformance(
     db: DbClient,
+    userId: number,
     exerciseId: number,
     beforeSessionId?: number
   ) {
-    const boundary = await this.getSessionBoundary(db, beforeSessionId);
+    const boundary = await this.getSessionBoundary(db, userId, beforeSessionId);
     let query = `
       SELECT 
         ws.id as session_id,
@@ -37,10 +35,11 @@ export class OverloadService {
         el.weight_used
       FROM exercise_logs el
       JOIN workout_sessions ws ON el.session_id = ws.id
-      WHERE el.exercise_id = ? 
+      WHERE el.exercise_id = ?
+        AND ws.user_id = ?
         AND ws.status = 'completed'
     `;
-    const params: any[] = [exerciseId];
+    const params: any[] = [exerciseId, userId];
 
     if (boundary) {
       query += ` AND (ws.workout_date < ? OR (ws.workout_date = ? AND ws.id < ?))`;
@@ -85,23 +84,21 @@ export class OverloadService {
     };
   }
 
-  /**
-   * Get all-time personal record (PR) total reps for an exercise
-   */
   static async getPersonalRecord(
     db: DbClient,
+    userId: number,
     exerciseId: number,
     beforeSessionId?: number
   ): Promise<number> {
-    const boundary = await this.getSessionBoundary(db, beforeSessionId);
+    const boundary = await this.getSessionBoundary(db, userId, beforeSessionId);
     let query = `
       SELECT el.id as exercise_log_id, SUM(sl.repetitions) as total_reps
       FROM exercise_logs el
       JOIN workout_sessions ws ON el.session_id = ws.id
       JOIN set_logs sl ON sl.exercise_log_id = el.id
-      WHERE el.exercise_id = ? AND ws.status = 'completed'
+      WHERE el.exercise_id = ? AND ws.user_id = ? AND ws.status = 'completed'
     `;
-    const params: any[] = [exerciseId];
+    const params: any[] = [exerciseId, userId];
 
     if (boundary) {
       query += ` AND (ws.workout_date < ? OR (ws.workout_date = ? AND ws.id < ?))`;
@@ -114,11 +111,9 @@ export class OverloadService {
     return Number(record?.total_reps || 0);
   }
 
-  /**
-   * Compare an exercise's current session performance with its previous session
-   */
   static async analyzeExercisePerformance(
     db: DbClient,
+    userId: number,
     exerciseId: number,
     currentWeight: number,
     currentSets: { set_number: number; repetitions: number }[],
@@ -133,8 +128,8 @@ export class OverloadService {
     }>(
       `SELECT id, name, muscle_group, target_min_reps, target_max_reps 
        FROM exercises 
-       WHERE id = ?`,
-      [exerciseId]
+       WHERE id = ? AND user_id = ?`,
+      [exerciseId, userId]
     );
 
     if (!exercise) {
@@ -142,8 +137,8 @@ export class OverloadService {
     }
 
     const currentTotalReps = currentSets.reduce((sum, s) => sum + (Number(s.repetitions) || 0), 0);
-    const previous = await this.getPreviousPerformance(db, exerciseId, currentSessionId);
-    const previousBestReps = await this.getPersonalRecord(db, exerciseId, currentSessionId);
+    const previous = await this.getPreviousPerformance(db, userId, exerciseId, currentSessionId);
+    const previousBestReps = await this.getPersonalRecord(db, userId, exerciseId, currentSessionId);
 
     let performanceState: 'improved' | 'maintained' | 'decreased' | 'first_time' = 'first_time';
     let repDiff: number | undefined = undefined;
@@ -216,15 +211,16 @@ export class OverloadService {
     };
   }
 
-  /**
-   * Get full historical statistics and chart data for an exercise
-   */
   static async getExerciseStats(
     db: DbClient,
+    userId: number,
     exerciseId: number,
     rangeDays?: number
   ): Promise<ExerciseStats> {
-    const exercise = await db.queryOne<any>('SELECT * FROM exercises WHERE id = ?', [exerciseId]);
+    const exercise = await db.queryOne<any>(
+      'SELECT * FROM exercises WHERE id = ? AND user_id = ?',
+      [exerciseId, userId]
+    );
 
     if (!exercise) {
       throw new Error('Exercise not found');
@@ -238,9 +234,9 @@ export class OverloadService {
         el.weight_used
       FROM exercise_logs el
       JOIN workout_sessions ws ON el.session_id = ws.id
-      WHERE el.exercise_id = ? AND ws.status = 'completed'
+      WHERE el.exercise_id = ? AND ws.user_id = ? AND ws.status = 'completed'
     `;
-    const params: any[] = [exerciseId];
+    const params: any[] = [exerciseId, userId];
 
     if (rangeDays && rangeDays > 0) {
       query += ` AND ws.workout_date >= ?`;
@@ -283,7 +279,7 @@ export class OverloadService {
       })
     );
 
-    const prTotalReps = await this.getPersonalRecord(db, exerciseId);
+    const prTotalReps = await this.getPersonalRecord(db, userId, exerciseId);
 
     const totalSessions = history.length;
     const latest = totalSessions > 0 ? history[totalSessions - 1] : undefined;
