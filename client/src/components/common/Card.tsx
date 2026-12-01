@@ -23,21 +23,21 @@ export const Card: React.FC<CardProps> = ({
     <div
       onClick={onClick}
       className={`
-        bg-tracker-surface border border-tracker-border/80 rounded-2xl p-5 sm:p-6 transition-all duration-150 ease-out
-        ${hoverable ? 'hover:border-tracker-accent/45 hover:bg-tracker-surfaceLight/50 active:scale-[0.99] cursor-pointer' : ''}
+        bg-tracker-surface border border-tracker-border rounded-xl p-5 transition-colors duration-150
+        ${hoverable ? 'hover:border-tracker-textDim/50 hover:bg-tracker-surfaceLight/40 cursor-pointer' : ''}
         ${className}
       `}
     >
       {(title || action || subtitle) && (
-        <div className="flex flex-wrap items-start justify-between gap-4 mb-5 pb-3.5 border-b border-tracker-border/45">
-          <div className="space-y-1 max-w-2xl">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4 pb-3 border-b border-tracker-border/70">
+          <div className="space-y-0.5 min-w-0">
             {title && (
-              <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight text-tracker-text flex items-center gap-2 leading-snug">
+              <h3 className="text-[15px] font-semibold tracking-tight text-tracker-text flex items-center gap-2 leading-snug">
                 {title}
               </h3>
             )}
             {subtitle && (
-              <p className="text-[13px] text-tracker-textMuted leading-relaxed">{subtitle}</p>
+              <p className="text-xs text-tracker-textMuted leading-relaxed">{subtitle}</p>
             )}
           </div>
           {action && <div className="shrink-0">{action}</div>}

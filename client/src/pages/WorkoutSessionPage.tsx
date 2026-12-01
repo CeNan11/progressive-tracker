@@ -710,8 +710,8 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 
   return (
     <div className="space-y-5 max-w-4xl mx-auto pb-20">
-      {/* ─── Sticky Session Rail: Timer, Progress Bar & Actions (lifttrace & openGym inspired) ─── */}
-      <div className="sticky top-16 z-20 bg-tracker-bg/95 backdrop-blur-md pt-3 pb-3.5 border-b border-tracker-border/70 space-y-2.5">
+      {/* ─── Sticky Session Rail ─── */}
+      <div className="sticky top-14 z-20 bg-tracker-bg/95 backdrop-blur-sm pt-3 pb-3 border-b border-tracker-border space-y-2.5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <button
@@ -719,7 +719,7 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                 if (completedSetsCount > 0) setShowExitConfirm(true);
                 else onCancel();
               }}
-              className="p-2 rounded-xl bg-tracker-surface border border-tracker-border hover:bg-tracker-surfaceLight text-tracker-textMuted hover:text-tracker-text transition-colors"
+              className="p-2 rounded-lg bg-tracker-surface border border-tracker-border hover:bg-tracker-surfaceLight text-tracker-textMuted hover:text-tracker-text transition-colors"
               title="Leave workout"
             >
               <ArrowLeft className="w-4 h-4" />
@@ -727,13 +727,12 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
 
             <div>
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-lg font-bold text-tracker-text">
+                <h2 className="text-base font-semibold text-tracker-text">
                   {workoutType} Workout
                 </h2>
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
               </div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-tracker-textMuted font-mono-numbers">
-                <span className="font-semibold text-tracker-accent">
+                <span className="font-medium text-tracker-text">
                   {formatTimer(durationSeconds)}
                 </span>
                 <button
@@ -930,14 +929,14 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
             <div
               key={`${ex.exercise_id}-${exIdx}`}
               className={`
-                rounded-2xl border transition-all duration-200 p-4 sm:p-5
+                rounded-xl border transition-colors p-4 sm:p-5
                 ${ex.skipped
-                  ? 'bg-tracker-surface/40 border-tracker-border/40 opacity-60'
+                  ? 'bg-tracker-surface/40 border-tracker-border/50 opacity-55'
                   : isCompletedCard
-                    ? 'bg-emerald-950/15 border-emerald-500/45 shadow-sm'
+                    ? 'bg-tracker-surface border-emerald-500/35'
                     : isCurrentFocus
-                      ? 'bg-tracker-surface border-tracker-border border-l-4 border-l-tracker-accent shadow-md'
-                      : 'bg-tracker-surface border-tracker-border shadow-sm'
+                      ? 'bg-tracker-surface border-tracker-border border-l-2 border-l-tracker-accent'
+                      : 'bg-tracker-surface border-tracker-border'
                 }
               `}
             >
@@ -1281,9 +1280,9 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
                       {exStats.hasInput && (
                         <div className="flex flex-wrap items-center gap-1.5">
                           {exStats.isPR && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 animate-pulse">
-                              <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                              New PR!
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30">
+                              <Trophy className="w-3 h-3 text-amber-400" />
+                              New PR
                             </span>
                           )}
 
@@ -1350,10 +1349,10 @@ export const WorkoutSessionPage: React.FC<WorkoutSessionPageProps> = ({
         <Button
           variant="primary"
           size="lg"
-          icon={<CheckCircle2 className="w-5 h-5" />}
+          icon={<CheckCircle2 className="w-4 h-4" />}
           onClick={handleSaveWorkout}
           loading={saving}
-          className="px-8 shadow-lg shadow-tracker-accent/30"
+          className="px-6"
         >
           Finish &amp; Save Workout
         </Button>

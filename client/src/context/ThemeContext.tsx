@@ -1,12 +1,12 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 
 export type AppTheme =
-  | 'midnight-cyan'
-  | 'noir-indigo'
+  | 'graphite'
+  | 'warm-olive'
   | 'opengym-lime'
-  | 'obsidian-volt'
+  | 'noir-indigo'
   | 'titanium-amber'
-  | 'crimson-noir';
+  | 'midnight-cyan';
 
 export interface ThemeColors {
   bg: string;
@@ -34,38 +34,84 @@ export interface ThemeDefinition {
 }
 
 export const THEME_ORDER: AppTheme[] = [
-  'midnight-cyan',
-  'noir-indigo',
+  'graphite',
+  'warm-olive',
   'opengym-lime',
-  'obsidian-volt',
+  'noir-indigo',
   'titanium-amber',
-  'crimson-noir',
+  'midnight-cyan',
 ];
 
-export const DEFAULT_THEME: AppTheme = 'midnight-cyan';
+export const DEFAULT_THEME: AppTheme = 'graphite';
 
 export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
-  'midnight-cyan': {
-    id: 'midnight-cyan',
-    name: 'Midnight Cyan',
-    shortName: 'Midnight',
+  graphite: {
+    id: 'graphite',
+    name: 'Graphite',
+    shortName: 'Graphite',
     description:
-      'Inspired by Lyftr & Hevy: deep navy surfaces with crisp cyan accents for clear gym legibility.',
+      'Quiet matte charcoal with crisp off-white controls and hairline borders — zero visual noise.',
     colors: {
-      bg: '#090B10',
-      surface: '#111622',
-      surfaceLight: '#182032',
-      surfaceHover: '#1F2A40',
-      border: '#232D42',
-      accent: '#22D3EE',
-      accentHover: '#67E8F9',
-      accentDim: '#0891B2',
-      accentLight: '#A5F3FC',
-      accentText: '#04141D',
-      text: '#F1F5F9',
-      textMuted: '#A6B5C9',
-      textDim: '#8C9DB5',
-      chartGrid: '#1E293B',
+      bg: '#0B0B0C',
+      surface: '#121214',
+      surfaceLight: '#19191C',
+      surfaceHover: '#212125',
+      border: '#232327',
+      accent: '#E4E4E7',
+      accentHover: '#FFFFFF',
+      accentDim: '#A1A1AA',
+      accentLight: '#FAFAFA',
+      accentText: '#0B0B0C',
+      text: '#F4F4F5',
+      textMuted: '#A1A1AA',
+      textDim: '#71717A',
+      chartGrid: '#1F1F23',
+    },
+  },
+  'warm-olive': {
+    id: 'warm-olive',
+    name: 'Warm Olive',
+    shortName: 'Olive',
+    description:
+      'Matte dark olive slate with muted brass accents for a grounded, tactile training log.',
+    colors: {
+      bg: '#141711',
+      surface: '#1B2017',
+      surfaceLight: '#232A1E',
+      surfaceHover: '#2C3426',
+      border: '#2D3527',
+      accent: '#C9B472',
+      accentHover: '#DAC88D',
+      accentDim: '#9A864B',
+      accentLight: '#ECE3C3',
+      accentText: '#141711',
+      text: '#EEEDE4',
+      textMuted: '#A8AB9C',
+      textDim: '#7B7F71',
+      chartGrid: '#283022',
+    },
+  },
+  'opengym-lime': {
+    id: 'opengym-lime',
+    name: 'openGym Lime',
+    shortName: 'Lime',
+    description:
+      'Neutral dark surfaces on pure black with sharp lime accents.',
+    colors: {
+      bg: '#000000',
+      surface: '#161618',
+      surfaceLight: '#222225',
+      surfaceHover: '#2D2D31',
+      border: '#2B2B30',
+      accent: '#A3E635',
+      accentHover: '#BEF264',
+      accentDim: '#65A30D',
+      accentLight: '#ECFCCB',
+      accentText: '#0A0D06',
+      text: '#FFFFFF',
+      textMuted: '#A8A8B0',
+      textDim: '#7E7E86',
+      chartGrid: '#242428',
     },
   },
   'noir-indigo': {
@@ -73,7 +119,7 @@ export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
     name: 'Noir Indigo',
     shortName: 'Noir',
     description:
-      'Inspired by Ballast: pure OLED black surfaces, hairline borders, and focused indigo highlights.',
+      'Pure OLED black surfaces, hairline borders, and focused indigo highlights.',
     colors: {
       bg: '#000000',
       surface: '#0A0A0A',
@@ -91,58 +137,12 @@ export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
       chartGrid: '#1A1A1A',
     },
   },
-  'opengym-lime': {
-    id: 'opengym-lime',
-    name: 'openGym Lime',
-    shortName: 'Lime',
-    description:
-      'Inspired by openGym: neutral iOS-style dark grey cards on pure black with sharp electric lime.',
-    colors: {
-      bg: '#000000',
-      surface: '#1C1C1E',
-      surfaceLight: '#2C2C2E',
-      surfaceHover: '#3A3A3C',
-      border: '#323236',
-      accent: '#A3E635',
-      accentHover: '#BEF264',
-      accentDim: '#65A30D',
-      accentLight: '#ECFCCB',
-      accentText: '#0A0D06',
-      text: '#FFFFFF',
-      textMuted: '#B0B0B8',
-      textDim: '#8E8E93',
-      chartGrid: '#2C2C2E',
-    },
-  },
-  'obsidian-volt': {
-    id: 'obsidian-volt',
-    name: 'Obsidian Volt',
-    shortName: 'Volt',
-    description:
-      'Athletic performance charcoal paired with high-energy electric volt-lime highlights.',
-    colors: {
-      bg: '#0B0D10',
-      surface: '#14171C',
-      surfaceLight: '#1C2128',
-      surfaceHover: '#242B35',
-      border: '#272E3A',
-      accent: '#C8F902',
-      accentHover: '#D8FF3D',
-      accentDim: '#9BC200',
-      accentLight: '#E8FF99',
-      accentText: '#0B0D10',
-      text: '#F3F4F6',
-      textMuted: '#ADB5C2',
-      textDim: '#909AA9',
-      chartGrid: '#272E3A',
-    },
-  },
   'titanium-amber': {
     id: 'titanium-amber',
     name: 'Titanium Amber',
     shortName: 'Titanium',
     description:
-      'Garmin & Raycast inspired brushed dark steel with warm biometric amber-gold indicators.',
+      'Brushed dark steel with warm amber indicators.',
     colors: {
       bg: '#0E1014',
       surface: '#171A21',
@@ -160,37 +160,41 @@ export const THEME_DEFINITIONS: Record<AppTheme, ThemeDefinition> = {
       chartGrid: '#2C3340',
     },
   },
-  'crimson-noir': {
-    id: 'crimson-noir',
-    name: 'Crimson Noir',
-    shortName: 'Crimson',
+  'midnight-cyan': {
+    id: 'midnight-cyan',
+    name: 'Midnight Cyan',
+    shortName: 'Midnight',
     description:
-      'Stealth pitch-black obsidian with vibrant rose-crimson performance highlights.',
+      'Deep navy surfaces with crisp cyan accents.',
     colors: {
-      bg: '#0A0A0D',
-      surface: '#131318',
-      surfaceLight: '#1C1C24',
-      surfaceHover: '#24242F',
-      border: '#272732',
-      accent: '#F43F5E',
-      accentHover: '#FB7185',
-      accentDim: '#E11D48',
-      accentLight: '#FECDD3',
-      accentText: '#FFFFFF',
-      text: '#F4F4F6',
-      textMuted: '#B0B0BC',
-      textDim: '#91919F',
-      chartGrid: '#272732',
+      bg: '#090B10',
+      surface: '#111622',
+      surfaceLight: '#182032',
+      surfaceHover: '#1F2A40',
+      border: '#232D42',
+      accent: '#22D3EE',
+      accentHover: '#67E8F9',
+      accentDim: '#0891B2',
+      accentLight: '#A5F3FC',
+      accentText: '#04141D',
+      text: '#F1F5F9',
+      textMuted: '#A6B5C9',
+      textDim: '#8C9DB5',
+      chartGrid: '#1E293B',
     },
   },
 };
 
 function resolveSavedTheme(saved: string | null): AppTheme {
+  // Migrate users who previously only had the old default ('midnight-cyan' or 'olive') to the new calm default once
   if (!saved || saved === 'olive') return DEFAULT_THEME;
-  if (saved === 'red-black') return 'crimson-noir';
+  if (saved === 'obsidian-volt') return 'opengym-lime';
+  if (saved === 'crimson-noir' || saved === 'red-black') return DEFAULT_THEME;
   if (saved in THEME_DEFINITIONS) return saved as AppTheme;
   return DEFAULT_THEME;
 }
+
+const THEME_STORAGE_KEY = 'tracker_theme_v2';
 
 interface ThemeContextType {
   theme: AppTheme;
@@ -206,17 +210,17 @@ const ThemeContext = createContext<ThemeContextType>({
 
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [theme, setThemeState] = useState<AppTheme>(() =>
-    resolveSavedTheme(typeof window !== 'undefined' ? localStorage.getItem('tracker_theme') : null)
+    resolveSavedTheme(typeof window !== 'undefined' ? localStorage.getItem(THEME_STORAGE_KEY) : null)
   );
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('tracker_theme', theme);
+    localStorage.setItem(THEME_STORAGE_KEY, theme);
   }, [theme]);
 
   const setTheme = (newTheme: AppTheme) => {
     setThemeState(newTheme);
-    localStorage.setItem('tracker_theme', newTheme);
+    localStorage.setItem(THEME_STORAGE_KEY, newTheme);
     document.documentElement.setAttribute('data-theme', newTheme);
   };
 

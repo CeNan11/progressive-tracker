@@ -163,68 +163,55 @@ export const ProgressPage: React.FC<ProgressPageProps> = ({ initialExerciseId })
         </div>
       ) : stats ? (
         <div className="space-y-6">
-          {/* Key Metrics Overview Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            {/* PR Card */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1.5">
-              <span className="type-kicker text-tracker-textDim block">
-                All-Time PR
-              </span>
-              <p className="font-display text-2xl font-bold text-amber-300 font-mono-numbers flex items-center gap-1.5 leading-none">
-                <Trophy className="w-5 h-5 text-amber-400 shrink-0" />
+          {/* Key Metrics Overview Strip (flat hairline bar instead of 4 floating tiles) */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 border border-tracker-border rounded-xl bg-tracker-surface divide-y lg:divide-y-0 lg:divide-x divide-tracker-border">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-tracker-textDim block">All-time PR</span>
+              <p className="text-xl font-semibold text-tracker-text font-mono-numbers leading-tight">
                 {stats.personal_record_total_reps} reps
               </p>
-              <span className="text-xs text-tracker-textMuted block">
-                Highest session volume
+              <span className="text-[11px] text-tracker-textDim block">
+                Highest session total
               </span>
             </div>
 
-            {/* Current Weight Card */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1.5">
-              <span className="type-kicker text-tracker-textDim block">
-                Fixed Weight
-              </span>
-              <p className="font-display text-2xl font-bold text-tracker-accent font-mono-numbers leading-none">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-tracker-textDim block">Fixed weight</span>
+              <p className="text-xl font-semibold text-tracker-text font-mono-numbers leading-tight">
                 {stats.exercise.default_weight} kg
               </p>
-              <span className="text-xs text-tracker-textMuted block font-mono-numbers">
-                Target: {stats.exercise.target_min_reps}–{stats.exercise.target_max_reps} reps/set
+              <span className="text-[11px] text-tracker-textDim block font-mono-numbers">
+                Target {stats.exercise.target_min_reps}–{stats.exercise.target_max_reps} reps/set
               </span>
             </div>
 
-            {/* Total Times Performed */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1.5">
-              <span className="type-kicker text-tracker-textDim block">
-                Times Logged
-              </span>
-              <p className="font-display text-2xl font-bold text-tracker-text font-mono-numbers leading-none">
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-tracker-textDim block">Sessions logged</span>
+              <p className="text-xl font-semibold text-tracker-text font-mono-numbers leading-tight">
                 {stats.total_sessions_performed}
               </p>
-              <span className="text-xs text-tracker-textMuted block">
-                Completed workout logs
+              <span className="text-[11px] text-tracker-textDim block">
+                Completed workouts
               </span>
             </div>
 
-            {/* Latest Overload Delta */}
-            <div className="bg-tracker-surface border border-tracker-border rounded-2xl p-4 sm:p-5 shadow-sm space-y-1.5">
-              <span className="type-kicker text-tracker-textDim block">
-                Latest vs Previous
-              </span>
+            <div className="p-4 space-y-1">
+              <span className="text-xs text-tracker-textDim block">Latest vs previous</span>
               {repDelta !== null ? (
                 <>
-                  <p className={`font-display text-2xl font-bold font-mono-numbers flex items-center gap-1 leading-none ${
-                    repDelta > 0 ? 'text-emerald-400' : repDelta === 0 ? 'text-tracker-textMuted' : 'text-stone-300'
+                  <p className={`text-xl font-semibold font-mono-numbers leading-tight ${
+                    repDelta > 0 ? 'text-emerald-400' : repDelta === 0 ? 'text-tracker-textMuted' : 'text-stone-400'
                   }`}>
                     {repDelta > 0 ? `+${repDelta}` : repDelta} reps
                   </p>
-                  <span className="text-xs text-tracker-textMuted block font-mono-numbers">
+                  <span className="text-[11px] text-tracker-textDim block font-mono-numbers">
                     {latest?.total_reps} vs {previous?.total_reps} reps
                   </span>
                 </>
               ) : (
                 <>
-                  <p className="font-display text-base font-semibold text-tracker-textDim pt-0.5">Baseline session</p>
-                  <span className="text-xs text-tracker-textMuted block">Need 2+ sessions for delta</span>
+                  <p className="text-base font-medium text-tracker-textMuted pt-0.5">Baseline</p>
+                  <span className="text-[11px] text-tracker-textDim block">Need 2+ sessions</span>
                 </>
               )}
             </div>

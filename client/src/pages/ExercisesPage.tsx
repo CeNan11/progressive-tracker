@@ -268,104 +268,88 @@ export const ExercisesPage: React.FC<ExercisesPageProps> = ({ onViewExerciseProg
           <p className="text-sm text-tracker-textMuted">Loading exercises...</p>
         </div>
       ) : filteredExercises.length > 0 ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="border border-tracker-border rounded-xl bg-tracker-surface divide-y divide-tracker-border/80 overflow-hidden">
+          <div className="hidden md:grid grid-cols-12 gap-3 px-4 py-2.5 text-[11px] font-medium text-tracker-textDim bg-tracker-bg/40">
+            <div className="col-span-4">Exercise</div>
+            <div className="col-span-2">Weight / Range</div>
+            <div className="col-span-3">Last Session</div>
+            <div className="col-span-1 text-right">PR</div>
+            <div className="col-span-2 text-right">Actions</div>
+          </div>
+
           {filteredExercises.map((ex) => {
             const statusPill = getStatusPill(ex);
             return (
-            <Card
-              key={ex.id}
-              hoverable
-              className="flex flex-col justify-between cursor-default"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2 mb-2">
-                  <div className="min-w-0 space-y-1">
-                    <h3 className="font-display text-base font-semibold text-tracker-text leading-snug">
+              <div
+                key={ex.id}
+                className="px-4 py-3.5 hover:bg-tracker-surfaceLight/40 transition-colors grid grid-cols-1 md:grid-cols-12 gap-3 items-center"
+              >
+                <div className="md:col-span-4 min-w-0 space-y-0.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="text-[14px] font-medium text-tracker-text truncate">
                       {ex.name}
                     </h3>
-                    <span className={`inline-block px-2 py-0.5 rounded-md border text-[10px] font-bold ${statusPill.className}`}>
+                    <span className={`px-1.5 py-0.5 rounded border text-[10px] font-medium ${statusPill.className}`}>
                       {statusPill.label}
                     </span>
                   </div>
-                  <Badge variant="gold" size="sm" className="shrink-0">
+                  <p className="text-xs text-tracker-textDim">
                     {ex.muscle_group}
-                  </Badge>
-                </div>
-
-                <div className="space-y-2 text-[13px] text-tracker-textMuted my-3.5">
-                  <div className="flex justify-between items-center py-1.5 border-b border-tracker-border/40">
-                    <span className="text-tracker-textDim">Default Weight</span>
-                    <span className="font-semibold text-tracker-accent font-mono-numbers">{ex.default_weight} kg</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1.5 border-b border-tracker-border/40">
-                    <span className="text-tracker-textDim">Target Rep Range</span>
-                    <span className="font-semibold text-tracker-text font-mono-numbers">{ex.target_min_reps}–{ex.target_max_reps} reps</span>
-                  </div>
-                  <div className="flex justify-between items-center py-1.5 border-b border-tracker-border/40">
-                    <span className="text-tracker-textDim">Personal Record</span>
-                    <span className="font-semibold text-amber-300 font-mono-numbers flex items-center gap-1">
-                      <Trophy className="w-3.5 h-3.5 text-amber-400" />
-                      {ex.personal_record_reps ? `${ex.personal_record_reps} reps` : 'None yet'}
-                    </span>
-                  </div>
-                  <div className="py-1.5 border-b border-tracker-border/40">
-                    <div className="flex justify-between items-center gap-2">
-                      <span className="text-tracker-textDim">Last Reps</span>
-                      {ex.last_performance ? (
-                        <span className="font-semibold text-tracker-text font-mono-numbers">
-                          {ex.last_performance.sets.map(s => s.repetitions).join(' / ')} ({ex.last_performance.total_reps})
-                        </span>
-                      ) : (
-                        <span className="text-tracker-textDim">No logs yet</span>
-                      )}
-                    </div>
-                    {ex.last_performance && (
-                      <div className="flex justify-between items-center text-xs text-tracker-textDim mt-1 font-mono-numbers">
-                        <span>{ex.last_performance.weight_used} kg · {formatDaysAgo(ex.last_performance.workout_date)}</span>
-                        {ex.last_performance.last_set_reps !== null && (
-                          <span className="text-amber-300 font-medium">
-                            Last set: {ex.last_performance.last_set_reps}
-                          </span>
-                        )}
-                      </div>
-                    )}
-                  </div>
-                </div>
-
-                {ex.notes && (
-                  <p className="text-xs text-tracker-textMuted italic leading-relaxed line-clamp-2 mb-3 bg-tracker-bg/50 p-2.5 rounded-lg">
-                    "{ex.notes}"
+                    {ex.notes ? ` · ${ex.notes}` : ''}
                   </p>
-                )}
-              </div>
+                </div>
 
-              {/* Action buttons */}
-              <div className="flex items-center justify-between pt-3 border-t border-tracker-border/60">
-                <button
-                  onClick={() => onViewExerciseProgress(ex.id)}
-                  className="text-xs font-semibold text-tracker-accent hover:underline flex items-center gap-1"
-                >
-                  <Eye className="w-3.5 h-3.5" /> Progress & History
-                </button>
+                <div className="md:col-span-2 font-mono-numbers text-xs text-tracker-textMuted">
+                  <span className="text-tracker-text font-medium">{ex.default_weight} kg</span>
+                  <span className="text-tracker-textDim ml-1.5">({ex.target_min_reps}–{ex.target_max_reps}r)</span>
+                </div>
 
-                <div className="flex items-center gap-1">
+                <div className="md:col-span-3 font-mono-numbers text-xs text-tracker-textMuted">
+                  {ex.last_performance ? (
+                    <div>
+                      <span className="text-tracker-text">
+                        {ex.last_performance.sets.map((s) => s.repetitions).join(' · ')}
+                      </span>
+                      <span className="text-tracker-textDim ml-1.5">
+                        ({ex.last_performance.total_reps}r · {formatDaysAgo(ex.last_performance.workout_date)})
+                      </span>
+                    </div>
+                  ) : (
+                    <span className="text-tracker-textDim">No logs yet</span>
+                  )}
+                </div>
+
+                <div className="md:col-span-1 md:text-right font-mono-numbers text-xs">
+                  {ex.personal_record_reps ? (
+                    <span className="font-semibold text-tracker-text">{ex.personal_record_reps} r</span>
+                  ) : (
+                    <span className="text-tracker-textDim">—</span>
+                  )}
+                </div>
+
+                <div className="md:col-span-2 flex items-center md:justify-end gap-2">
+                  <button
+                    onClick={() => onViewExerciseProgress(ex.id)}
+                    className="text-xs text-tracker-textMuted hover:text-tracker-text px-2 py-1 rounded-md hover:bg-tracker-surfaceLight transition-colors"
+                  >
+                    Progress
+                  </button>
                   <button
                     onClick={() => openEditModal(ex)}
-                    className="p-1.5 rounded-lg text-tracker-textMuted hover:text-tracker-text hover:bg-tracker-surfaceLight"
+                    className="p-1.5 rounded-md text-tracker-textDim hover:text-tracker-text hover:bg-tracker-surfaceLight transition-colors"
                     title="Edit exercise"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                   </button>
                   <button
                     onClick={() => setDeleteTarget(ex)}
-                    className="p-1.5 rounded-lg text-tracker-textMuted hover:text-red-300 hover:bg-tracker-danger/20"
+                    className="p-1.5 rounded-md text-tracker-textDim hover:text-red-400 hover:bg-red-500/10 transition-colors"
                     title="Delete exercise"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                   </button>
                 </div>
               </div>
-            </Card>
             );
           })}
         </div>
