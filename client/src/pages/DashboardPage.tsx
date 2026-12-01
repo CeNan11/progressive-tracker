@@ -329,26 +329,11 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </div>
 
                 <h1 className="font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-tracker-text leading-[1.08]">
-                  {today_schedule.is_rest ? 'Recovery Day' : `${today_schedule.workout_type} Day`}
+                  {today_schedule.is_rest ? 'Rest Day' : `${today_schedule.workout_type} Day`}
                 </h1>
-
-                <p className="text-sm text-tracker-textMuted">
-                  {exercisesWithHistory.length > 0 ? (
-                    <>
-                      Target{' '}
-                      <span className="text-tracker-text font-semibold font-mono-numbers">
-                        {targetSplitTotal}+ total reps
-                      </span>{' '}
-                      across {visibleExercises.length} exercises to beat your last{' '}
-                      <span className="font-mono-numbers">{prevSplitTotal}</span> reps.
-                    </>
-                  ) : (
-                    <>Ready to establish your progressive overload baseline for {primaryTarget.workout_type}.</>
-                  )}
-                </p>
               </div>
 
-              {/* Single Unmistakable Primary Action */}
+              {/* Single Primary Action */}
               <div className="flex items-center gap-2.5 shrink-0">
                 {today_schedule.is_rest && (
                   <Button
@@ -369,7 +354,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 >
                   {today_schedule.is_rest
                     ? `Train ${primaryTarget.workout_type}`
-                    : `Start ${primaryTarget.workout_type} Session`}
+                    : `Start ${primaryTarget.workout_type}`}
                 </Button>
               </div>
             </div>
@@ -422,10 +407,8 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                           </div>
                           {last && (
                             <p className="text-xs text-tracker-textDim mt-0.5 font-mono-numbers">
-                              Last ({formatDaysAgo(last.workout_date)}):{' '}
-                              <span className="text-tracker-textMuted">
-                                {last.sets.map((s) => s.repetitions).join(' · ')}
-                              </span>
+                              {last.sets.map((s) => s.repetitions).join(' · ')}
+                              <span className="ml-2 opacity-70">{formatDaysAgo(last.workout_date)}</span>
                             </p>
                           )}
                         </div>
@@ -456,27 +439,24 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
               )}
 
               {/* Quick Split Launch Footer */}
-              <div className="px-4 py-2.5 bg-white/[0.02] border-t border-white/[0.05] flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex flex-wrap items-center gap-2 text-tracker-textDim">
-                  <span>Train another split:</span>
-                  {templates.map((tpl) => (
-                    <button
-                      key={tpl.id}
-                      type="button"
-                      onClick={() => onStartWorkout(tpl.id, tpl.name)}
-                      className="px-2 py-0.5 rounded-md bg-white/[0.04] hover:bg-white/[0.09] text-tracker-textMuted hover:text-tracker-text transition-colors font-medium"
-                    >
-                      {tpl.name}
-                    </button>
-                  ))}
+              <div className="px-4 py-2.5 bg-white/[0.02] border-t border-white/[0.05] flex flex-wrap items-center gap-2 text-xs">
+                {templates.map((tpl) => (
                   <button
+                    key={tpl.id}
                     type="button"
-                    onClick={() => onStartWorkout(undefined, 'Custom')}
-                    className="px-2 py-0.5 rounded-md text-tracker-accent hover:bg-tracker-accent/10 transition-colors font-medium"
+                    onClick={() => onStartWorkout(tpl.id, tpl.name)}
+                    className="px-2.5 py-1 rounded-md bg-white/[0.04] hover:bg-white/[0.09] text-tracker-textMuted hover:text-tracker-text transition-colors font-medium"
                   >
-                    + Custom
+                    {tpl.name}
                   </button>
-                </div>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => onStartWorkout(undefined, 'Custom')}
+                  className="px-2.5 py-1 rounded-md text-tracker-accent hover:bg-tracker-accent/10 transition-colors font-medium"
+                >
+                  + Custom
+                </button>
               </div>
             </div>
           </div>
@@ -484,9 +464,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           {/* RIGHT (35%): Asymmetric Athletic Telemetry Cluster */}
           <div className="xl:col-span-4 space-y-3">
             {/* Dominant Focal KPI */}
-            <div className="rounded-xl bg-[#0F1117]/85 border border-white/[0.07] p-5 space-y-2">
+            <div className="rounded-xl bg-[#0F1117]/85 border border-white/[0.07] p-5 space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="type-kicker text-tracker-textDim">Total Volume Logged</span>
+                <span className="type-kicker text-tracker-textDim">Total Volume</span>
                 {latestVsAvgPct !== null && (
                   <span
                     className={`text-xs font-semibold font-mono-numbers px-2 py-0.5 rounded-md ${
@@ -495,7 +475,7 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                         : 'bg-white/[0.06] text-tracker-textMuted'
                     }`}
                   >
-                    {latestVsAvgPct >= 0 ? `+${latestVsAvgPct}%` : `${latestVsAvgPct}%`} vs avg
+                    {latestVsAvgPct >= 0 ? `+${latestVsAvgPct}%` : `${latestVsAvgPct}%`}
                   </span>
                 )}
               </div>
@@ -505,41 +485,31 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 </span>
                 <span className="text-sm font-medium text-tracker-textMuted">reps</span>
               </div>
-              <p className="text-xs text-tracker-textDim">
-                Across{' '}
-                <span className="text-tracker-textMuted font-medium font-mono-numbers">
-                  {stats.total_workouts}
-                </span>{' '}
-                completed {stats.total_workouts === 1 ? 'session' : 'sessions'}
-                {avgSessionReps > 0 ? ` · ~${avgSessionReps} reps/session` : ''}
+              <p className="text-xs text-tracker-textDim font-mono-numbers">
+                {stats.total_workouts} {stats.total_workouts === 1 ? 'session' : 'sessions'}
               </p>
             </div>
 
             {/* 3 Supporting Telemetry Wells */}
             <div className="grid grid-cols-3 gap-2.5">
               <div className="rounded-xl bg-[#0F1117]/75 border border-white/[0.06] p-3.5">
-                <p className="text-[11px] font-medium text-tracker-textDim">Rep PRs</p>
+                <p className="text-[11px] font-medium text-tracker-textDim">PRs</p>
                 <p className="font-display text-2xl font-bold text-tracker-text font-mono-numbers mt-1 leading-none">
                   {stats.total_personal_records}
                 </p>
-                <p className="text-[11px] text-tracker-textDim mt-1.5">Unlocked</p>
               </div>
 
               <div className="rounded-xl bg-[#0F1117]/75 border border-white/[0.06] p-3.5">
-                <p className="text-[11px] font-medium text-tracker-textDim">14d Pace</p>
+                <p className="text-[11px] font-medium text-tracker-textDim">14d</p>
                 <p className="font-display text-2xl font-bold text-[#22E58B] font-mono-numbers mt-1 leading-none">
                   {trainedLast14}
                 </p>
-                <p className="text-[11px] text-tracker-textDim mt-1.5">Sessions</p>
               </div>
 
               <div className="rounded-xl bg-[#0F1117]/75 border border-white/[0.06] p-3.5">
-                <p className="text-[11px] font-medium text-tracker-textDim">Last Log</p>
-                <p className="font-display text-lg font-bold text-tracker-text mt-1 leading-tight truncate">
+                <p className="text-[11px] font-medium text-tracker-textDim">Last</p>
+                <p className="font-display text-base font-bold text-tracker-text mt-1.5 leading-tight truncate">
                   {stats.last_workout ? formatDaysAgo(stats.last_workout.workout_date) : '—'}
-                </p>
-                <p className="text-[11px] text-tracker-textDim mt-1 truncate">
-                  {stats.last_workout?.workout_type || 'None yet'}
                 </p>
               </div>
             </div>
@@ -592,17 +562,10 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         <div className="xl:col-span-7 space-y-6">
           {/* Rep Volume Chart */}
           <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 className="font-display text-base font-bold text-tracker-text">
-                  Rep Volume Progression
-                </h2>
-                <p className="text-xs text-tracker-textMuted mt-0.5">
-                  {latestTrendReps !== null && avgSessionReps > 0
-                    ? `Latest session hit ${latestTrendReps} reps (avg ${avgSessionReps} reps/session)`
-                    : 'Total repetitions logged per session'}
-                </p>
-              </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="font-display text-base font-bold text-tracker-text">
+                Rep Volume
+              </h2>
               <div className="flex items-center gap-1 bg-[#0F1117] p-1 rounded-lg border border-white/[0.06]">
                 {([
                   { key: '7', label: '7S' },
@@ -694,20 +657,15 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           {/* Muscle Distribution (High-Contrast Athletic Bars) */}
           <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <div>
-                <h2 className="font-display text-base font-bold text-tracker-text">
-                  Muscle Focus
-                </h2>
-                <p className="text-xs text-tracker-textMuted mt-0.5">
-                  Share of logged sets across muscle groups
-                </p>
-              </div>
+              <h2 className="font-display text-base font-bold text-tracker-text">
+                Muscle Focus
+              </h2>
               <button
                 type="button"
                 onClick={() => onNavigateToProgress()}
                 className="text-xs font-medium text-tracker-textMuted hover:text-tracker-text inline-flex items-center gap-1"
               >
-                Full analytics <ArrowRight className="w-3.5 h-3.5" />
+                Analytics <ArrowRight className="w-3.5 h-3.5" />
               </button>
             </div>
 
@@ -755,14 +713,9 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
           {/* 14-Day Athletic Cadence (Replaces 98%-empty commit grid as default) */}
           <section className="surface-card rounded-2xl p-5 sm:p-6 space-y-4">
             <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="font-display text-base font-bold text-tracker-text">
-                  Training Cadence
-                </h2>
-                <p className="text-xs text-tracker-textMuted mt-0.5">
-                  {trainedLast14} workouts in the last 14 days
-                </p>
-              </div>
+              <h2 className="font-display text-base font-bold text-tracker-text">
+                Cadence
+              </h2>
               <div className="flex items-center gap-1 bg-[#0F1117] p-1 rounded-lg border border-white/[0.06]">
                 <button
                   type="button"
