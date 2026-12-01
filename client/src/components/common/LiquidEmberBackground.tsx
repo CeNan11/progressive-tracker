@@ -9,7 +9,7 @@ void main() {
 }
 `;
 
-// Calm, uniform, slow diagonal silk gradient wave — no chaotic turbulence, no cursor warp
+// Continuous, uniform diagonal ember gradient — mathematically guaranteed to never fade out or go blank
 const FRAGMENT_SHADER = `
 precision highp float;
 
@@ -22,34 +22,39 @@ void main() {
   float aspect = u_resolution.x / max(u_resolution.y, 1.0);
   vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
 
-  // Slow, uniform diagonal drift
-  float t = u_time * 0.28;
+  // Steady, uniform diagonal drift (never stalls, never resets)
+  float t = u_time * 0.32;
 
-  // Broad, gentle layered wave bands (smooth silk gradient, not busy liquid noise)
-  float diag = p.x * 0.72 + p.y * 0.58;
-  float wave1 = sin(diag * 2.1 - t) * 0.5 + 0.5;
-  float wave2 = sin((p.x * 0.45 - p.y * 0.65) * 1.8 - t * 0.72 + 1.4) * 0.5 + 0.5;
-  float wave3 = sin(diag * 1.15 + wave2 * 0.55 - t * 0.55) * 0.5 + 0.5;
+  // Normalized diagonal coordinate across the viewport (~[-1.0, +1.0])
+  float diag = p.x * 0.68 + p.y * 0.55;
+  float cross = p.x * 0.35 - p.y * 0.62;
 
-  float flow = mix(wave1, wave3, 0.55);
-  flow = smoothstep(0.08, 0.96, flow);
+  // Two smooth phase-offset traveling bands whose wavelength fits inside the viewport,
+  // so as one crest exits, the next is always visibly gliding across the screen.
+  float bandA = sin(diag * 3.2 - t + sin(cross * 1.4 - t * 0.35) * 0.25) * 0.5 + 0.5;
+  float bandB = sin(diag * 3.2 - t + 3.14159) * 0.5 + 0.5;
 
-  // Restrained Forge Obsidian -> Deep Warm Ember -> Kinetic Orange
-  vec3 colObsidian = vec3(0.039, 0.043, 0.055); // #0A0B0E
-  vec3 colDeepWarm = vec3(0.11, 0.042, 0.025);  // subtle warm dark iron
-  vec3 colCopper   = vec3(0.38, 0.11, 0.028);   // muted burnt copper
-  vec3 colEmber    = vec3(0.95, 0.33, 0.11);    // #F2541C smooth ember
+  // Permanent diagonal depth floor + continuously conserved moving crest
+  float baseSlope = clamp((uv.x * 0.6 + (1.0 - uv.y) * 0.4), 0.0, 1.0);
+  float crest = max(pow(bandA, 1.35), pow(bandB, 2.2) * 0.52);
+  float flow = clamp(baseSlope * 0.32 + crest * 0.78, 0.0, 1.0);
 
-  vec3 col = mix(colObsidian, colDeepWarm, smoothstep(0.05, 0.55, flow));
-  col = mix(col, colCopper, smoothstep(0.45, 0.82, flow));
-  col = mix(col, colEmber, smoothstep(0.76, 1.0, flow) * 0.68);
+  // Forge Obsidian -> Warm Iron -> Burnt Copper -> Smooth Kinetic Ember
+  vec3 colObsidian = vec3(0.043, 0.045, 0.058); // #0B0C0F
+  vec3 colDeepWarm = vec3(0.14, 0.052, 0.028);  // warm dark iron
+  vec3 colCopper   = vec3(0.42, 0.125, 0.032);  // rich burnt copper
+  vec3 colEmber    = vec3(0.96, 0.34, 0.115);   // #F5571D smooth ember
 
-  // Soft edge vignette so the dark canvas stays grounded and readable
-  float vignette = 1.0 - smoothstep(0.45, 1.45, length(p * vec2(0.68, 0.95)));
-  col = mix(colObsidian, col, 0.45 + 0.55 * vignette);
+  vec3 col = mix(colObsidian, colDeepWarm, smoothstep(0.05, 0.48, flow));
+  col = mix(col, colCopper, smoothstep(0.38, 0.78, flow));
+  col = mix(col, colEmber, smoothstep(0.70, 1.0, flow) * 0.72);
 
-  // Micro-dither to prevent banding
-  float grain = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.014;
+  // Gentle vignette keeping edges rich without extinguishing the gradient
+  float vignette = 1.0 - smoothstep(0.65, 1.65, length(p * vec2(0.62, 0.88)));
+  col = mix(colObsidian, col, 0.62 + 0.38 * vignette);
+
+  // Subtle dither to keep dark gradients silky smooth
+  float grain = (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) * 0.012;
   col += grain;
 
   gl_FragColor = vec4(clamp(col, 0.0, 1.0), 1.0);
