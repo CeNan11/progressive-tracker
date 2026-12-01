@@ -287,28 +287,6 @@ export const AuthPage: React.FC = () => {
           </div>
         </div>
       </main>
-
-      {/* Full-Width Bottom Editorial Anchor Strip (Zero prose — pure bold anchors) */}
-      <footer className="relative z-10 w-full px-6 sm:px-10 lg:px-14 xl:px-20 py-5 border-t border-white/[0.07] grid grid-cols-3 gap-4 select-none">
-        <div className="flex items-baseline gap-2.5">
-          <span className="font-mono-numbers text-xs font-bold text-[#FF6B35]">01</span>
-          <span className="font-display text-xs sm:text-sm font-bold tracking-[0.12em] uppercase text-white/75 truncate">
-            Rep Overload
-          </span>
-        </div>
-        <div className="flex items-baseline justify-center gap-2.5">
-          <span className="font-mono-numbers text-xs font-bold text-[#FF6B35]">02</span>
-          <span className="font-display text-xs sm:text-sm font-bold tracking-[0.12em] uppercase text-white/75 truncate">
-            6-Day Split
-          </span>
-        </div>
-        <div className="flex items-baseline justify-end gap-2.5">
-          <span className="font-mono-numbers text-xs font-bold text-[#FF6B35]">03</span>
-          <span className="font-display text-xs sm:text-sm font-bold tracking-[0.12em] uppercase text-white/75 truncate">
-            Cloud Sync
-          </span>
-        </div>
-      </footer>
     </div>
   );
 };
