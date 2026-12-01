@@ -146,31 +146,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
             );
           })}
         </nav>
-
-        {/* Footer Info */}
-        <div className="m-3 px-3 py-2.5 rounded-lg border border-tracker-border/70 text-xs overflow-hidden">
-          <div className="flex items-center gap-2.5">
-            <span className="w-5 shrink-0 flex items-center justify-center">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-            </span>
-            <span
-              className={`
-                font-medium text-tracker-textMuted whitespace-nowrap transition-all duration-200
-                ${isExpanded ? 'opacity-100 translate-x-0 delay-75' : 'opacity-0 -translate-x-2 pointer-events-none'}
-              `}
-            >
-              Fixed-Weight Mode
-            </span>
-          </div>
-          <p
-            className={`
-              text-xs text-tracker-textMuted mt-1.5 leading-relaxed whitespace-nowrap transition-all duration-200
-              ${isExpanded ? 'opacity-100 max-h-12 delay-75' : 'opacity-0 max-h-0 mt-0 pointer-events-none'}
-            `}
-          >
-            Rep volume &amp; personal records.
-          </p>
-        </div>
       </aside>
     </div>
   );
