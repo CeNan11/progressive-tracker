@@ -1885,6 +1885,8 @@ var SEQUENCE_TABLES = [
 ];
 function getPostgresConnectionString() {
   const candidates = [
+    process.env.NETLIFY_DATABASE_URL,
+    process.env.NETLIFY_DATABASE_URL_UNPOOLED,
     process.env.DATABASE_URL,
     process.env.POSTGRES_URL,
     process.env.POSTGRES_PRISMA_URL,
