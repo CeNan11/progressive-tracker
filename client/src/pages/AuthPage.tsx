@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dumbbell, Eye, EyeOff, ArrowRight } from 'lucide-react';
+import { Dumbbell, Eye, EyeOff, ArrowRight, User, Lock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { LiquidEmberBackground } from '../components/common/LiquidEmberBackground';
 
@@ -53,7 +53,7 @@ export const AuthPage: React.FC = () => {
       {/* Cursor-Responsive Liquid Molten-Ember Shader Background */}
       <LiquidEmberBackground />
       <div
-        className="pointer-events-none fixed inset-0 z-[1] opacity-40"
+        className="pointer-events-none fixed inset-0 z-[1] opacity-35"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
@@ -63,14 +63,14 @@ export const AuthPage: React.FC = () => {
         }}
       />
 
-      <div className="relative z-10 w-full max-w-[1320px] grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
-        {/* Left: Monumental Poster Typography with Forged Metallic + Ember Gradient */}
+      <div className="relative z-10 w-full max-w-[1280px] grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-center">
+        {/* Left: Monumental Poster Typography */}
         <div className="lg:col-span-7 space-y-7 select-none">
           <div className="inline-flex items-center gap-3">
-            <div className="w-11 h-11 rounded-xl bg-gradient-to-b from-[#FF6B35]/20 to-[#FF5A1F]/5 border border-[#FF5A1F]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center justify-center text-[#FF6B35]">
+            <div className="w-11 h-11 rounded-xl bg-white/[0.06] backdrop-blur-md border border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] flex items-center justify-center text-[#FF6B35]">
               <Dumbbell className="w-5 h-5" />
             </div>
-            <span className="font-display text-xs font-bold tracking-[0.22em] uppercase text-[#98A2B3]">
+            <span className="font-display text-xs font-bold tracking-[0.22em] uppercase text-white/60">
               OVERLOAD
             </span>
           </div>
@@ -80,7 +80,7 @@ export const AuthPage: React.FC = () => {
               className="block bg-clip-text text-transparent"
               style={{
                 backgroundImage:
-                  'linear-gradient(180deg, #FFFFFF 0%, #D9DDE7 56%, #8891A3 100%)',
+                  'linear-gradient(180deg, #FFFFFF 0%, #E2E5EC 58%, #9AA1B0 100%)',
               }}
             >
               BEAT
@@ -89,7 +89,7 @@ export const AuthPage: React.FC = () => {
               className="block bg-clip-text text-transparent"
               style={{
                 backgroundImage:
-                  'linear-gradient(180deg, #F5F7FA 0%, #CFD4E0 55%, #7D8698 100%)',
+                  'linear-gradient(180deg, #F5F7FA 0%, #D4D8E2 55%, #8991A3 100%)',
               }}
             >
               YOUR LAST
@@ -107,87 +107,57 @@ export const AuthPage: React.FC = () => {
           </h1>
         </div>
 
-        {/* Right: Layered Frosted Obsidian Login Card with Specular Top Rim */}
-        <div className="lg:col-span-5 w-full max-w-[420px] lg:ml-auto">
-          <div className="relative rounded-2xl bg-[#111318]/85 backdrop-blur-xl border border-white/[0.08] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_28px_70px_-14px_rgba(0,0,0,0.8)] overflow-hidden">
-            {/* Centered Top-Edge Ember-to-White Specular Hairline */}
+        {/* Right: Warm Obsidian Smoked-Glass Monolith (Dribbble 26137348 / Vercel / Linear craft) */}
+        <div className="lg:col-span-5 w-full max-w-[368px] lg:ml-auto">
+          <div
+            className="relative rounded-3xl overflow-hidden border border-white/[0.11] shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_32px_72px_-12px_rgba(0,0,0,0.68)]"
+            style={{
+              backgroundColor: 'rgba(13, 9, 8, 0.54)',
+              backdropFilter: 'blur(28px) saturate(130%)',
+              WebkitBackdropFilter: 'blur(28px) saturate(130%)',
+            }}
+          >
+            {/* Subtle Top Specular Glass Edge */}
             <div
-              className="pointer-events-none absolute top-0 left-6 right-6 h-px"
+              className="pointer-events-none absolute top-0 left-8 right-8 h-px"
               style={{
                 background:
-                  'linear-gradient(90deg, transparent 0%, rgba(255,90,31,0.55) 35%, rgba(255,255,255,0.28) 65%, transparent 100%)',
+                  'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.28) 50%, transparent 100%)',
               }}
             />
 
-            <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6">
-              {/* Sleek Recessed Segmented Switcher */}
-              <div className="flex items-center gap-1 p-1 rounded-xl bg-[#0A0B0E]/85 border border-white/[0.06] shadow-[inset_0_1px_2px_rgba(0,0,0,0.5)]">
-                {hasUnclaimedOwner && (
-                  <button
-                    type="button"
-                    onClick={() => switchMode('claim')}
-                    className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 ${
-                      mode === 'claim'
-                        ? 'bg-[#1C202A] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_8px_rgba(0,0,0,0.4)]'
-                        : 'text-[#7C8394] hover:text-[#D4D8E2]'
-                    }`}
-                  >
-                    Claim
-                  </button>
-                )}
-                <button
-                  type="button"
-                  onClick={() => switchMode('login')}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 ${
-                    mode === 'login'
-                      ? 'bg-[#1C202A] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_8px_rgba(0,0,0,0.4)]'
-                      : 'text-[#7C8394] hover:text-[#D4D8E2]'
-                  }`}
-                >
-                  Sign in
-                </button>
-                <button
-                  type="button"
-                  onClick={() => switchMode('register')}
-                  className={`flex-1 py-2 px-3 rounded-lg text-xs font-semibold transition-all duration-150 ${
-                    mode === 'register'
-                      ? 'bg-[#1C202A] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.1),0_2px_8px_rgba(0,0,0,0.4)]'
-                      : 'text-[#7C8394] hover:text-[#D4D8E2]'
-                  }`}
-                >
-                  Create account
-                </button>
-              </div>
-
-              {/* Card Title */}
+            <form onSubmit={handleSubmit} className="p-7 sm:p-8 space-y-6">
+              {/* Single Clean Header — zero repeated mode labels */}
               <div className="flex items-baseline justify-between gap-3">
-                <h2 className="font-display text-2xl font-bold tracking-tight text-white">
+                <h2 className="font-display text-2xl font-bold tracking-[-0.025em] text-white">
                   {mode === 'claim'
                     ? 'Claim your log'
                     : mode === 'login'
-                      ? 'Sign in'
-                      : 'Create account'}
+                      ? 'Welcome back'
+                      : 'Start your log'}
                 </h2>
                 {mode === 'claim' && hasUnclaimedOwner && ownerWorkoutCount > 0 && (
-                  <span className="text-[11px] font-semibold font-mono-numbers px-2 py-0.5 rounded-md bg-[#FF5A1F]/15 border border-[#FF5A1F]/30 text-[#FF8A4C] whitespace-nowrap">
-                    {ownerWorkoutCount} workouts
+                  <span className="text-[11px] font-semibold font-mono-numbers px-2 py-0.5 rounded-full bg-[#FF5A1F]/18 border border-[#FF5A1F]/35 text-[#FF9B66] whitespace-nowrap">
+                    {ownerWorkoutCount} saved
                   </span>
                 )}
               </div>
 
               {error && (
-                <p className="text-xs text-red-400 bg-red-500/10 border border-red-500/25 rounded-xl px-3.5 py-2.5">
+                <p className="text-xs text-red-300 bg-red-500/12 border border-red-400/25 rounded-xl px-3.5 py-2.5">
                   {error}
                 </p>
               )}
 
-              {/* Recessed Obsidian Inputs */}
-              <div className="space-y-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#98A2B3] block">
+              {/* Tactile Translucent Smoked-Glass Inputs with Quiet Left Icons */}
+              <div className="space-y-3">
+                <div className="relative">
+                  <label htmlFor="auth-username" className="sr-only">
                     {mode === 'login' ? 'Username or email' : 'Username'}
                   </label>
+                  <User className="pointer-events-none w-4 h-4 text-white/35 absolute left-3.5 top-1/2 -translate-y-1/2" />
                   <input
+                    id="auth-username"
                     type="text"
                     required
                     minLength={2}
@@ -196,78 +166,117 @@ export const AuthPage: React.FC = () => {
                     autoComplete="username"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
-                    placeholder="conan"
-                    className="w-full h-11 rounded-xl bg-[#0A0B0E]/80 border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] px-4 text-sm text-white placeholder:text-[#555B6A] transition-all focus:outline-none focus:border-[#FF5A1F]/70 focus:ring-2 focus:ring-[#FF5A1F]/20"
+                    placeholder={mode === 'login' ? 'Username or email' : 'Username'}
+                    className="w-full h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.07] border border-white/[0.09] pl-10 pr-4 text-sm text-white placeholder:text-white/35 transition-all focus:outline-none focus:bg-white/[0.08] focus:border-white/35 focus:ring-4 focus:ring-white/[0.06]"
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label className="text-xs font-medium text-[#98A2B3] block">
+                <div className="relative">
+                  <label htmlFor="auth-password" className="sr-only">
                     Password
                   </label>
-                  <div className="relative">
-                    <input
-                      type={showPassword ? 'text' : 'password'}
-                      required
-                      minLength={6}
-                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full h-11 rounded-xl bg-[#0A0B0E]/80 border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] pl-4 pr-11 text-sm text-white placeholder:text-[#555B6A] transition-all focus:outline-none focus:border-[#FF5A1F]/70 focus:ring-2 focus:ring-[#FF5A1F]/20"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((prev) => !prev)}
-                      tabIndex={-1}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-[#7C8291] hover:text-white transition-colors"
-                    >
-                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                    </button>
-                  </div>
+                  <Lock className="pointer-events-none w-4 h-4 text-white/35 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    minLength={6}
+                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="Password"
+                    className="w-full h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.07] border border-white/[0.09] pl-10 pr-11 text-sm text-white placeholder:text-white/35 transition-all focus:outline-none focus:bg-white/[0.08] focus:border-white/35 focus:ring-4 focus:ring-white/[0.06]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    tabIndex={-1}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-white/40 hover:text-white transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
 
                 {mode !== 'login' && (
-                  <div className="space-y-1.5">
-                    <label className="text-xs font-medium text-[#98A2B3] block">
+                  <div className="relative">
+                    <label htmlFor="auth-confirm" className="sr-only">
                       Confirm password
                     </label>
+                    <Lock className="pointer-events-none w-4 h-4 text-white/35 absolute left-3.5 top-1/2 -translate-y-1/2" />
                     <input
+                      id="auth-confirm"
                       type={showPassword ? 'text' : 'password'}
                       required
                       minLength={6}
                       autoComplete="new-password"
                       value={confirmPassword}
                       onChange={(e) => setConfirmPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full h-11 rounded-xl bg-[#0A0B0E]/80 border border-white/[0.08] shadow-[inset_0_1px_2px_rgba(0,0,0,0.55)] px-4 text-sm text-white placeholder:text-[#555B6A] transition-all focus:outline-none focus:border-[#FF5A1F]/70 focus:ring-2 focus:ring-[#FF5A1F]/20"
+                      placeholder="Confirm password"
+                      className="w-full h-12 rounded-xl bg-white/[0.05] hover:bg-white/[0.07] border border-white/[0.09] pl-10 pr-4 text-sm text-white placeholder:text-white/35 transition-all focus:outline-none focus:bg-white/[0.08] focus:border-white/35 focus:ring-4 focus:ring-white/[0.06]"
                     />
                   </div>
                 )}
               </div>
 
-              {/* Forged Ember Gradient CTA with Top Sheen */}
+              {/* High-Contrast Pure White Primary CTA (Vercel / Linear contrast over warm ember) */}
               <button
                 type="submit"
                 disabled={submitting}
-                className="w-full h-11 rounded-xl font-semibold text-sm text-white inline-flex items-center justify-center gap-2 bg-gradient-to-b from-[#FF6D38] to-[#E3460E] hover:from-[#FF7A49] hover:to-[#F04D12] shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_10px_28px_-6px_rgba(255,90,31,0.45)] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.36),0_14px_32px_-4px_rgba(255,90,31,0.58)] active:scale-[0.99] transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
+                className="w-full h-12 rounded-xl font-semibold text-sm text-[#0B0A0A] bg-white hover:bg-white/90 shadow-[0_10px_28px_-6px_rgba(255,255,255,0.22)] active:scale-[0.99] inline-flex items-center justify-center gap-2 transition-all duration-150 disabled:opacity-50 disabled:pointer-events-none cursor-pointer"
               >
                 {submitting ? (
-                  <span className="animate-spin inline-block w-4 h-4 border-2 border-white border-t-transparent rounded-full" />
+                  <span className="animate-spin inline-block w-4 h-4 border-2 border-[#0B0A0A] border-t-transparent rounded-full" />
                 ) : (
                   <>
                     <span>
                       {mode === 'claim'
                         ? 'Save & continue'
                         : mode === 'login'
-                          ? 'Sign in'
+                          ? 'Continue'
                           : 'Create account'}
                     </span>
                     <ArrowRight className="w-4 h-4" />
                   </>
                 )}
               </button>
+
+              {/* Quiet Inline Mode Toggle at Bottom */}
+              <div className="pt-2 border-t border-white/[0.08] flex items-center justify-between text-xs text-white/50">
+                {mode === 'login' ? (
+                  <>
+                    <span>New here?</span>
+                    <button
+                      type="button"
+                      onClick={() => switchMode('register')}
+                      className="font-semibold text-white hover:text-white/80 transition-colors"
+                    >
+                      Create account
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <span>Have an account?</span>
+                    <button
+                      type="button"
+                      onClick={() => switchMode('login')}
+                      className="font-semibold text-white hover:text-white/80 transition-colors"
+                    >
+                      Sign in
+                    </button>
+                  </>
+                )}
+              </div>
+
+              {hasUnclaimedOwner && mode !== 'claim' && (
+                <button
+                  type="button"
+                  onClick={() => switchMode('claim')}
+                  className="w-full text-center text-xs font-medium text-[#FF8A4C] hover:text-[#FFB067] transition-colors -mt-2"
+                >
+                  Claim existing log ({ownerWorkoutCount} saved)
+                </button>
+              )}
             </form>
           </div>
         </div>
