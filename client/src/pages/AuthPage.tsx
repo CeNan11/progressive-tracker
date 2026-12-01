@@ -49,18 +49,33 @@ export const AuthPage: React.FC = () => {
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#0A0B0E] text-tracker-text flex items-center justify-center px-6 py-10 sm:px-10 lg:px-16">
-      {/* Subtle Architectural Grid + Directional Ember Light Backdrop (Resend / Linear / Dribbble craft) */}
+      {/* Moving Orange / Ember Ambient Gradient Mesh */}
+      <div className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="animate-ember-drift-a absolute -top-32 -left-24 w-[620px] h-[620px] rounded-full blur-[110px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255, 90, 31, 0.34) 0%, rgba(255, 138, 60, 0.16) 42%, transparent 72%)',
+          }}
+        />
+        <div
+          className="animate-ember-drift-b absolute -bottom-40 -right-20 w-[700px] h-[700px] rounded-full blur-[125px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(255, 106, 43, 0.30) 0%, rgba(217, 59, 8, 0.14) 45%, transparent 72%)',
+          }}
+        />
+        <div
+          className="animate-ember-drift-a absolute top-1/3 left-1/2 -translate-x-1/2 w-[520px] h-[360px] rounded-full blur-[100px]"
+          style={{
+            animationDelay: '-6s',
+            background:
+              'radial-gradient(circle, rgba(255, 160, 82, 0.14) 0%, rgba(255, 90, 31, 0.06) 50%, transparent 75%)',
+          }}
+        />
+      </div>
       <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          backgroundImage: `
-            radial-gradient(640px circle at 76% 36%, rgba(255, 90, 31, 0.14), transparent 68%),
-            radial-gradient(560px circle at 18% 58%, rgba(255, 138, 76, 0.08), transparent 72%)
-          `,
-        }}
-      />
-      <div
-        className="pointer-events-none absolute inset-0 opacity-70"
+        className="pointer-events-none absolute inset-0 opacity-65"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)',
@@ -102,11 +117,11 @@ export const AuthPage: React.FC = () => {
               YOUR LAST
             </span>
             <span
-              className="block bg-clip-text text-transparent"
+              className="block bg-clip-text text-transparent animate-ember-text"
               style={{
                 backgroundImage:
-                  'linear-gradient(135deg, #FFF1E6 0%, #FF965A 34%, #FF5A1F 74%, #D83B08 100%)',
-                filter: 'drop-shadow(0 12px 32px rgba(255, 90, 31, 0.22))',
+                  'linear-gradient(120deg, #FF5A1F 0%, #FFB067 28%, #FFF0E3 50%, #FF6B2B 72%, #D93B08 100%)',
+                filter: 'drop-shadow(0 12px 32px rgba(255, 90, 31, 0.28))',
               }}
             >
               SESSION.
